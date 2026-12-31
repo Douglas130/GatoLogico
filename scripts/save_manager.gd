@@ -1,10 +1,37 @@
 class_name SaveManager
 extends RefCounted
 ## Salvamento local do Gato Lógico: arquivo JSON único, sem cadastro e sem coleta.
-## Inclui progresso, partida em andamento e histórico de desfazer.
+## Inclui progresso, pontuação, contadores de uso de dicas/revelações,
+## nivelamento adaptativo do jogador (janela dos últimos resultados),
+## perfil (nome/avatar/moldura), configurações, desafio diário e partida.
 
 const SAVE_PATH := "user://gato_logico_save.json"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 4
+
+## Nivelamento adaptativo (documentado no README):
+## janela = últimos 8 resultados; acerto rápido (até 10 s) vale +2,
+## acerto lento vale +1 e erro vale -2.
+## score <= -3 => nível Fácil (0); score >= +5 => Avançado (2); senão Médio (1).
+const CHALLENGE_WINDOW := 8
+const FAST_RESPONSE_MS := 10000
+const FAST_CORRECT_POINTS := 2
+const SLOW_CORRECT_POINTS := 1
+const WRONG_POINTS := -2
+const EASY_MAX_SCORE := -3
+const ADVANCED_MIN_SCORE := 5
+const PLAYER_LEVEL_MIN := 0
+const PLAYER_LEVEL_MAX := 2
+
+const DEFAULT_SETTINGS := {
+	"music": true,
+	"sounds": true,
+	"vibration": true,
+}
+const DEFAULT_PROFILE := {
+	"player_name": "Jogador",
+	"avatar": "cat",
+	"frame": "teal",
+}
 
 static func default_data() -> Dictionary:
 	return {
@@ -12,6 +39,21 @@ static func default_data() -> Dictionary:
 		"current_level": 1,
 		"completed_levels": 0,
 		"total_wins": 0,
+		"total_score": 0,
+		"hints_used_total": 0,
+		"reveals_used_total": 0,
+		"player_level": 1,
+		"recent_results": [],
+		"recent_question_ids": [],
+		"player_name": DEFAULT_PROFILE["player_name"],
+		"avatar": DEFAULT_PROFILE["avatar"],
+		"frame": DEFAULT_PROFILE["frame"],
+		"settings": DEFAULT_SETTINGS.duplicate(),
+		"daily": {
+			"completed_dates": [],
+			"last_completed": "",
+			"completed_count": 0,
+		},
 		"session": null,
 	}
 
@@ -28,11 +70,24 @@ static func load_data() -> Dictionary:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return data
 	var raw: Dictionary = parsed
-	if int(raw.get("version", 0)) != SAVE_VERSION:
+	var version: int = int(raw.get("version", 0))
+	# Aceita versões anteriores para preservar o progresso de quem já jogou.
+	if version < 1 or version > SAVE_VERSION:
 		return data
 	data["current_level"] = maxi(1, int(raw.get("current_level", 1)))
 	data["completed_levels"] = maxi(0, int(raw.get("completed_levels", 0)))
 	data["total_wins"] = maxi(0, int(raw.get("total_wins", 0)))
+	data["total_score"] = maxi(0, int(raw.get("total_score", 0)))
+	data["hints_used_total"] = maxi(0, int(raw.get("hints_used_total", 0)))
+	data["reveals_used_total"] = maxi(0, int(raw.get("reveals_used_total", 0)))
+	data["player_level"] = clampi(int(raw.get("player_level", 1)), PLAYER_LEVEL_MIN, PLAYER_LEVEL_MAX)
+	data["recent_results"] = _sanitize_results(raw.get("recent_results", []))
+	data["recent_question_ids"] = _sanitize_recent_ids(raw.get("recent_question_ids", []))
+	data["player_name"] = _sanitize_name(raw.get("player_name", DEFAULT_PROFILE["player_name"]))
+	data["avatar"] = _sanitize_avatar(raw.get("avatar", DEFAULT_PROFILE["avatar"]))
+	data["frame"] = _sanitize_frame(raw.get("frame", DEFAULT_PROFILE["frame"]))
+	data["settings"] = _sanitize_settings(raw.get("settings", {}))
+	data["daily"] = _sanitize_daily(raw.get("daily", {}))
 	var session: Variant = raw.get("session", null)
 	if typeof(session) == TYPE_DICTIONARY:
 		data["session"] = session
@@ -45,6 +100,17 @@ static func save_data(data: Dictionary) -> bool:
 	payload["current_level"] = maxi(1, int(payload.get("current_level", 1)))
 	payload["completed_levels"] = maxi(0, int(payload.get("completed_levels", 0)))
 	payload["total_wins"] = maxi(0, int(payload.get("total_wins", 0)))
+	payload["total_score"] = maxi(0, int(payload.get("total_score", 0)))
+	payload["hints_used_total"] = maxi(0, int(payload.get("hints_used_total", 0)))
+	payload["reveals_used_total"] = maxi(0, int(payload.get("reveals_used_total", 0)))
+	payload["player_level"] = clampi(int(payload.get("player_level", 1)), PLAYER_LEVEL_MIN, PLAYER_LEVEL_MAX)
+	payload["recent_results"] = _sanitize_results(payload.get("recent_results", []))
+	payload["recent_question_ids"] = _sanitize_recent_ids(payload.get("recent_question_ids", []))
+	payload["player_name"] = _sanitize_name(payload.get("player_name", DEFAULT_PROFILE["player_name"]))
+	payload["avatar"] = _sanitize_avatar(payload.get("avatar", DEFAULT_PROFILE["avatar"]))
+	payload["frame"] = _sanitize_frame(payload.get("frame", DEFAULT_PROFILE["frame"]))
+	payload["settings"] = _sanitize_settings(payload.get("settings", {}))
+	payload["daily"] = _sanitize_daily(payload.get("daily", {}))
 	var tmp_path := SAVE_PATH + ".tmp"
 	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:
@@ -67,3 +133,115 @@ static func delete_save() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	if FileAccess.file_exists(SAVE_PATH + ".tmp"):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH + ".tmp"))
+
+static func _sanitize_name(value: Variant) -> String:
+	var name: String = str(value).strip_edges()
+	if name == "":
+		return String(DEFAULT_PROFILE["player_name"])
+	return name.substr(0, 24)
+
+static func _sanitize_avatar(value: Variant) -> String:
+	var avatar: String = str(value)
+	if AvatarArt.ANIMALS.has(avatar):
+		return avatar
+	return String(DEFAULT_PROFILE["avatar"])
+
+static func _sanitize_frame(value: Variant) -> String:
+	var frame: String = str(value)
+	if AvatarArt.FRAMES.has(frame):
+		return frame
+	return String(DEFAULT_PROFILE["frame"])
+
+static func _sanitize_settings(raw: Variant) -> Dictionary:
+	var out: Dictionary = DEFAULT_SETTINGS.duplicate()
+	if typeof(raw) == TYPE_DICTIONARY:
+		var d: Dictionary = raw
+		for key in DEFAULT_SETTINGS.keys():
+			if d.has(key):
+				out[key] = bool(d[key])
+	return out
+
+static func _sanitize_daily(raw: Variant) -> Dictionary:
+	var out := {
+		"completed_dates": [],
+		"last_completed": "",
+		"completed_count": 0,
+	}
+	if typeof(raw) != TYPE_DICTIONARY:
+		return out
+	var d: Dictionary = raw
+	var dates: Array = []
+	var raw_dates: Variant = d.get("completed_dates", [])
+	if raw_dates is Array:
+		for item in raw_dates:
+			var key: String = str(item)
+			if DailyChallenge.valid_key(key) and not dates.has(key):
+				dates.append(key)
+	dates.sort()
+	out["completed_dates"] = dates
+	out["last_completed"] = str(d.get("last_completed", "")) if DailyChallenge.valid_key(str(d.get("last_completed", ""))) else (dates[-1] if not dates.is_empty() else "")
+	out["completed_count"] = maxi(dates.size(), int(d.get("completed_count", dates.size())))
+	return out
+
+static func _sanitize_recent_ids(raw: Variant) -> Array:
+	var out: Array = []
+	if raw is Array:
+		for item in raw:
+			var qid: String = str(item)
+			if qid != "" and not out.has(qid):
+				out.append(qid)
+	return out.slice(maxi(0, out.size() - 40))
+
+static func _sanitize_results(raw: Variant) -> Array:
+	var out: Array = []
+	if not (raw is Array):
+		return out
+	var list: Array = raw
+	var start: int = maxi(0, list.size() - CHALLENGE_WINDOW)
+	for i in range(start, list.size()):
+		var item: Variant = list[i]
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var d: Dictionary = item
+		var ms: int = maxi(0, int(d.get("ms", 0)))
+		var correct: bool = bool(d.get("correct", false))
+		var fast: bool = bool(d.get("fast", correct and ms <= FAST_RESPONSE_MS))
+		out.append({"correct": correct, "fast": fast, "ms": ms})
+	return out
+
+## Pontuação da janela atual de resultados.
+static func recent_score(results: Array) -> int:
+	var score: int = 0
+	for item_variant in results:
+		if typeof(item_variant) != TYPE_DICTIONARY:
+			continue
+		var item: Dictionary = item_variant
+		if bool(item.get("correct", false)):
+			score += FAST_CORRECT_POINTS if bool(item.get("fast", false)) else SLOW_CORRECT_POINTS
+		else:
+			score += WRONG_POINTS
+	return score
+
+## Converte a pontuação da janela em nível adaptativo: 0 Fácil, 1 Médio, 2 Avançado.
+static func level_from_score(score: int) -> int:
+	if score <= EASY_MAX_SCORE:
+		return 0
+	if score >= ADVANCED_MIN_SCORE:
+		return 2
+	return 1
+
+## Registra o resultado de uma conta ou pergunta e recalcula o nível do jogador.
+## Muta o dicionário do perfil e devolve o próprio perfil para encadear.
+static func record_challenge_result(profile: Dictionary, correct: bool, elapsed_ms: int) -> Dictionary:
+	var results: Array = _sanitize_results(profile.get("recent_results", []))
+	var elapsed: int = maxi(0, elapsed_ms)
+	results.append({
+		"correct": correct,
+		"fast": correct and elapsed <= FAST_RESPONSE_MS,
+		"ms": elapsed,
+	})
+	if results.size() > CHALLENGE_WINDOW:
+		results = results.slice(results.size() - CHALLENGE_WINDOW)
+	profile["recent_results"] = results
+	profile["player_level"] = level_from_score(recent_score(results))
+	return profile

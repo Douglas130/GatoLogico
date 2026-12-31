@@ -1,92 +1,265 @@
 extends Control
-## Interface e fluxo do Gato Lógico: tela inicial, tabuleiro, vitória e falha.
+## Interface e fluxo do Gato Lógico: tela inicial, tabuleiro com gestos,
+## dica explicada, desafio de matemática, revelação de gato, vitória e falha.
+
+const COLOR_OK := Color("#2F8F5B")
+const COLOR_ERR := Color("#C24B4B")
+const APP_VERSION := "1.1.0"
 
 var _profile: Dictionary = {}
 var _game: GameLogic = null
 var _in_session: bool = false
-var _mark_mode: bool = false
+var _sound: SoundFx = null
+var _rng := RandomNumberGenerator.new()
+
 var _overlay_mode: String = ""
 var _overlay_token: int = 0
+var _hint_token: int = 0
+var _challenge_token: int = 0
+
+var _pending_hint: Dictionary = {}
+var _hint_mode: String = ""
+var _recent_questions: Array = []
 
 # Tela inicial
 var _home_root: MarginContainer
 var _progress_label: Label
+var _play_btn: Button
+var _daily_btn: Button
+var _home_name_label: Label
+var _home_avatar: AvatarArt
+
+# Configurações, perfil e termos
+var _settings_root: Control
+var _music_switch: CheckButton
+var _sounds_switch: CheckButton
+var _vibration_switch: CheckButton
+var _settings_status: Label
+var _profile_root: Control
+var _name_edit: LineEdit
+var _profile_preview: AvatarArt
+var _profile_status: Label
+var _avatar_choice_buttons: Array = []
+var _frame_choice_buttons: Array = []
+var _terms_root: Control
+var _terms_scroll: ScrollContainer
+var _terms_label: Label
 
 # Tela do jogo
 var _game_root: MarginContainer
 var _level_label: Label
 var _size_label: Label
+var _score_label: Label
 var _hearts: Array = []
 var _board: BoardView
 var _hint_label: Label
-var _mode_cat_btn: Button
-var _mode_x_btn: Button
+var _hint_btn: Button
+var _reveal_btn: Button
 var _undo_btn: Button
+var _drag_painted: bool = false
+var _drag_count: int = 0
 
 # Sobreposição de vitória/falha
 var _overlay_root: Control
 var _overlay_title: Label
 var _overlay_subtitle: Label
+var _overlay_stats_label: Label
 var _coords_panel: PanelContainer
 var _coords_label: Label
 var _overlay_primary: Button
 var _overlay_secondary: Button
 
+# Sobreposição de dica explicada
+var _hint_root: Control
+var _hint_glow: HintGlow
+var _hint_kind_label: Label
+var _hint_title: Label
+var _hint_text: Label
+var _hint_primary: Button
+var _hint_secondary: Button
+
+# Sobreposição de desafio (conta ou múltipla escolha)
+var _challenge_root: Control
+var _player_level_badge: Label
+var _challenge_level_badge: Label
+var _challenge_title: Label
+var _challenge_subtitle: Label
+var _challenge_back_btn: Button
+var _challenge_feedback: Label
+var _challenge_hearts: Array = []
+var _math_box: VBoxContainer
+var _math_prompt: Label
+var _answer_label: Label
+var _math_check_btn: Button
+var _mc_box: VBoxContainer
+var _mc_question_label: Label
+var _mc_options_box: VBoxContainer
+var _mc_buttons: Array = []
+var _challenge_mode: String = ""  # "hint_math" | "reveal_mc"
+var _challenge_band: int = 1
+var _challenge_shown_ms: int = 0
+var _math_input: String = ""
+var _math_locked: bool = false
+var _math_current: Dictionary = {}
+var _mc_current: Dictionary = {}
+var _mc_locked: bool = false
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(queue_redraw)
+	_rng.randomize()
 	_profile = SaveManager.load_data()
+	_recent_questions = (_profile.get("recent_question_ids", []) as Array).duplicate()
+	_sound = SoundFx.new()
+	_sound.name = "SoundFx"
+	add_child(_sound)
+	_sound.configure(_profile.get("settings", {}))
 	_build_home()
 	_build_game()
 	_build_overlay()
+	_build_hint_overlay()
+	_build_challenge_overlay()
+	_build_profile_overlay()
+	_build_settings_overlay()
+	_build_terms_overlay()
+	_wire_button_sounds(self)
+	_refresh_profile_header()
+	_update_home_progress()
 	_show_home()
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), AppTheme.BG, true)
+	# Padrão discreto de patinhas de gato no fundo.
+	_draw_paw_pattern()
 	# Formas suaves de fundo, desenhadas por código.
 	draw_circle(Vector2(size.x * 1.02, -size.y * 0.015), 190.0, Color(0.96, 0.79, 0.67, 0.34))
 	draw_circle(Vector2(-size.x * 0.05, size.y * 0.80), 170.0, Color(0.64, 0.82, 0.80, 0.26))
 	draw_circle(Vector2(size.x * 0.94, size.y * 0.985), 125.0, Color(0.93, 0.86, 0.55, 0.24))
 
-# ---------------------------------------------------------------------------
-# Construção da interface
-# ---------------------------------------------------------------------------
+func _draw_paw_pattern() -> void:
+	var step_x: float = 118.0
+	var step_y: float = 126.0
+	var row := 0
+	var y: float = 42.0
+	while y < size.y + 80.0:
+		var x: float = 34.0 + (step_x * 0.5 if row % 2 else 0.0)
+		while x < size.x + 80.0:
+			_draw_paw(Vector2(x, y), 1.0, Color(0.55, 0.43, 0.32, 0.055))
+			x += step_x
+		y += step_y
+		row += 1
+
+func _draw_paw(center: Vector2, scale_value: float, color: Color) -> void:
+	var pad := Vector2(0, 5) * scale_value
+	draw_circle(center + pad, 8.0 * scale_value, color)
+	for offset in [Vector2(-10, -5), Vector2(-3.5, -10), Vector2(3.5, -10), Vector2(10, -5)]:
+		draw_circle(center + offset * scale_value, 3.6 * scale_value, color)
 
 func _full_rect(node: Control) -> void:
 	add_child(node)
 	node.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+func _wire_button_sounds(node: Node) -> void:
+	for child in node.get_children():
+		if child is Button:
+			var button: Button = child
+			if not button.pressed.is_connected(_play_button_sound):
+				button.pressed.connect(_play_button_sound)
+		_wire_button_sounds(child)
+
+func _play_button_sound() -> void:
+	if _sound != null:
+		_sound.play_button()
+
+# ---------------------------------------------------------------------------
+# Construção da interface
+# ---------------------------------------------------------------------------
+
 func _build_home() -> void:
 	_home_root = MarginContainer.new()
 	_full_rect(_home_root)
-	_home_root.add_theme_constant_override("margin_left", 28)
-	_home_root.add_theme_constant_override("margin_right", 28)
-	_home_root.add_theme_constant_override("margin_top", 26)
-	_home_root.add_theme_constant_override("margin_bottom", 24)
+	_home_root.add_theme_constant_override("margin_left", 24)
+	_home_root.add_theme_constant_override("margin_right", 24)
+	_home_root.add_theme_constant_override("margin_top", 20)
+	_home_root.add_theme_constant_override("margin_bottom", 16)
 	var vbox := VBoxContainer.new()
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 10)
+	vbox.add_theme_constant_override("separation", 7)
 	_home_root.add_child(vbox)
+
+	# Topo com perfil/avatar e engrenagem de configurações.
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 10)
+	header.custom_minimum_size = Vector2(0, 66)
+	vbox.add_child(header)
+	var profile_btn := Button.new()
+	profile_btn.flat = true
+	profile_btn.focus_mode = Control.FOCUS_NONE
+	profile_btn.custom_minimum_size = Vector2(230, 64)
+	profile_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	profile_btn.pressed.connect(_open_profile_overlay)
+	header.add_child(profile_btn)
+	var profile_row := HBoxContainer.new()
+	profile_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	profile_row.add_theme_constant_override("separation", 10)
+	profile_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	profile_btn.add_child(profile_row)
+	_home_avatar = AvatarArt.new()
+	_home_avatar.animal = String(_profile.get("avatar", "cat"))
+	_home_avatar.frame = String(_profile.get("frame", "teal"))
+	_home_avatar.custom_minimum_size = Vector2(58, 58)
+	_home_avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	profile_row.add_child(_home_avatar)
+	var name_box := VBoxContainer.new()
+	name_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	name_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	name_box.add_theme_constant_override("separation", -2)
+	profile_row.add_child(name_box)
+	_home_name_label = Label.new()
+	_home_name_label.text = String(_profile.get("player_name", "Jogador"))
+	_home_name_label.add_theme_font_size_override("font_size", 21)
+	_home_name_label.add_theme_color_override("font_color", AppTheme.INK)
+	name_box.add_child(_home_name_label)
+	var profile_hint := Label.new()
+	profile_hint.text = "Toque para editar perfil"
+	profile_hint.add_theme_font_size_override("font_size", 13)
+	profile_hint.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	name_box.add_child(profile_hint)
+	var settings_btn := Button.new()
+	settings_btn.flat = true
+	settings_btn.focus_mode = Control.FOCUS_NONE
+	settings_btn.custom_minimum_size = Vector2(62, 62)
+	settings_btn.tooltip_text = "Configurações"
+	settings_btn.pressed.connect(_open_settings_overlay)
+	header.add_child(settings_btn)
+	var gear := GearArt.new()
+	gear.color = AppTheme.INK
+	gear.custom_minimum_size = Vector2(38, 38)
+	gear.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	gear.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	gear.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	settings_btn.add_child(gear)
 
 	var top_spacer := Control.new()
 	top_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	top_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_spacer.size_flags_stretch_ratio = 0.55
+	top_spacer.size_flags_stretch_ratio = 0.40
 	vbox.add_child(top_spacer)
 
 	var cat_wrap := CenterContainer.new()
-	cat_wrap.custom_minimum_size = Vector2(0, 168)
+	cat_wrap.custom_minimum_size = Vector2(0, 150)
 	vbox.add_child(cat_wrap)
 	var cat := CatArt.new()
 	cat.glow = true
-	cat.custom_minimum_size = Vector2(168, 168)
+	cat.custom_minimum_size = Vector2(150, 150)
 	cat.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	cat_wrap.add_child(cat)
 
 	var title := Label.new()
 	title.text = "Gato Lógico"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 56)
+	title.add_theme_font_size_override("font_size", 54)
 	title.add_theme_color_override("font_color", AppTheme.INK)
 	title.add_theme_color_override("font_shadow_color", Color(0.91, 0.53, 0.35, 0.30))
 	title.add_theme_constant_override("shadow_offset_x", 0)
@@ -94,47 +267,54 @@ func _build_home() -> void:
 	vbox.add_child(title)
 
 	var subtitle := Label.new()
-	subtitle.text = "Gatos, lógica e coordenadas."
+	subtitle.text = "Gatos, lógica, coordenadas e um pouquinho de matemática."
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 21)
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	subtitle.add_theme_font_size_override("font_size", 18)
 	subtitle.add_theme_color_override("font_color", AppTheme.INK_SOFT)
 	vbox.add_child(subtitle)
 
 	var rules := PanelContainer.new()
-	AppTheme.style_panel(rules, AppTheme.SURFACE, 24, AppTheme.BORDER, 2, true, 20, 18)
+	AppTheme.style_panel(rules, AppTheme.SURFACE, 24, AppTheme.BORDER, 2, true, 18, 14)
 	vbox.add_child(rules)
 	var rules_vbox := VBoxContainer.new()
-	rules_vbox.add_theme_constant_override("separation", 12)
+	rules_vbox.add_theme_constant_override("separation", 9)
 	rules.add_child(rules_vbox)
+	var rules_title := Label.new()
+	rules_title.text = "Como jogar"
+	rules_title.add_theme_font_size_override("font_size", 18)
+	rules_title.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	rules_vbox.add_child(rules_title)
 	var lines: Array = [
-		"Toque numa casa para colocar um gato: um por linha, coluna e região, sem encostar na diagonal.",
-		"Toque de novo para marcar X. O modo X marca sem arriscar um coração.",
-		"Gato errado custa 1 dos 3 corações. Dica, Desfazer e Reiniciar ajudam você.",
+		"Toque uma vez para marcar X. Toque duas vezes para colocar um gato.",
+		"Arraste o dedo para pintar vários X. Toque de novo numa casa para limpar.",
+		"Um gato por linha, coluna e região — sem encostar nem na diagonal. Gato errado custa um coração.",
+		"Dica explicada e Revelar gato pedem uma conta ou pergunta. Errar a resposta custa um coração.",
 	]
 	for i in range(lines.size()):
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
+		row.add_theme_constant_override("separation", 10)
 		rules_vbox.add_child(row)
 		var badge := Label.new()
 		badge.text = str(i + 1)
-		badge.custom_minimum_size = Vector2(30, 30)
+		badge.custom_minimum_size = Vector2(28, 28)
 		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		badge.add_theme_font_size_override("font_size", 17)
+		badge.add_theme_font_size_override("font_size", 16)
 		badge.add_theme_color_override("font_color", Color.WHITE)
 		var badge_sb := StyleBoxFlat.new()
 		badge_sb.bg_color = AppTheme.TEAL
-		badge_sb.set_corner_radius_all(15)
+		badge_sb.set_corner_radius_all(14)
 		badge.add_theme_stylebox_override("normal", badge_sb)
 		row.add_child(badge)
 		var text := Label.new()
 		text.text = String(lines[i])
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		text.add_theme_font_size_override("font_size", 19)
+		text.add_theme_font_size_override("font_size", 17)
 		text.add_theme_color_override("font_color", AppTheme.INK)
-		text.add_theme_constant_override("line_spacing", 2)
+		text.add_theme_constant_override("line_spacing", 1)
 		row.add_child(text)
 
 	var progress_pill := PanelContainer.new()
@@ -149,15 +329,20 @@ func _build_home() -> void:
 	progress_pill.add_theme_stylebox_override("panel", pill_sb)
 	_progress_label = Label.new()
 	_progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_progress_label.add_theme_font_size_override("font_size", 17)
+	_progress_label.add_theme_font_size_override("font_size", 16)
 	_progress_label.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
 	progress_pill.add_child(_progress_label)
 	vbox.add_child(progress_pill)
 
-	var play_btn := AppTheme.make_button("Jogar", true, 28)
-	play_btn.custom_minimum_size = Vector2(0, 76)
-	play_btn.pressed.connect(_on_play_pressed)
-	vbox.add_child(play_btn)
+	_play_btn = AppTheme.make_button("Jogar", true, 27)
+	_play_btn.custom_minimum_size = Vector2(0, 68)
+	_play_btn.pressed.connect(_on_play_pressed)
+	vbox.add_child(_play_btn)
+
+	_daily_btn = AppTheme.make_button("Desafio diário", false, 19, AppTheme.TEAL)
+	_daily_btn.custom_minimum_size = Vector2(0, 56)
+	_daily_btn.pressed.connect(_on_daily_pressed)
+	vbox.add_child(_daily_btn)
 
 	var footer := Label.new()
 	footer.text = "Sem anúncios • Sem cadastro • Progresso salvo no aparelho"
@@ -170,44 +355,46 @@ func _build_home() -> void:
 	var bottom_spacer := Control.new()
 	bottom_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	bottom_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bottom_spacer.size_flags_stretch_ratio = 0.70
+	bottom_spacer.size_flags_stretch_ratio = 0.55
 	vbox.add_child(bottom_spacer)
 
 func _build_game() -> void:
 	_game_root = MarginContainer.new()
 	_game_root.visible = false
 	_full_rect(_game_root)
-	_game_root.add_theme_constant_override("margin_left", 16)
-	_game_root.add_theme_constant_override("margin_right", 16)
-	_game_root.add_theme_constant_override("margin_top", 16)
-	_game_root.add_theme_constant_override("margin_bottom", 18)
+	_game_root.add_theme_constant_override("margin_left", 14)
+	_game_root.add_theme_constant_override("margin_right", 14)
+	_game_root.add_theme_constant_override("margin_top", 12)
+	_game_root.add_theme_constant_override("margin_bottom", 12)
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 10)
+	vbox.add_theme_constant_override("separation", 8)
 	_game_root.add_child(vbox)
 
 	# Barra superior: início, nível e corações.
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 10)
-	top.custom_minimum_size = Vector2(0, 52)
+	top.add_theme_constant_override("separation", 8)
+	top.custom_minimum_size = Vector2(0, 54)
 	vbox.add_child(top)
-	var home_btn := AppTheme.make_button("Início", false, 17)
-	home_btn.custom_minimum_size = Vector2(86, 48)
+	var home_btn := AppTheme.make_button("Início", false, 16)
+	home_btn.custom_minimum_size = Vector2(80, 46)
 	home_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	home_btn.pressed.connect(_on_home_pressed)
 	top.add_child(home_btn)
 	var title_box := VBoxContainer.new()
 	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	title_box.add_theme_constant_override("separation", 0)
+	title_box.add_theme_constant_override("separation", -1)
 	top.add_child(title_box)
 	_level_label = Label.new()
 	_level_label.text = "Nível 1"
-	_level_label.add_theme_font_size_override("font_size", 25)
+	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_level_label.add_theme_font_size_override("font_size", 26)
 	_level_label.add_theme_color_override("font_color", AppTheme.INK)
 	title_box.add_child(_level_label)
 	_size_label = Label.new()
 	_size_label.text = "Tabuleiro 5x5"
-	_size_label.add_theme_font_size_override("font_size", 15)
+	_size_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_size_label.add_theme_font_size_override("font_size", 14)
 	_size_label.add_theme_color_override("font_color", AppTheme.INK_SOFT)
 	title_box.add_child(_size_label)
 	var hearts_box := HBoxContainer.new()
@@ -220,6 +407,40 @@ func _build_game() -> void:
 		hearts_box.add_child(heart)
 		_hearts.append(heart)
 
+	# Faixa de pontuação e lembrete dos gestos.
+	var hud_panel := PanelContainer.new()
+	var hud_sb := StyleBoxFlat.new()
+	hud_sb.bg_color = Color(1, 0.99, 0.97, 0.78)
+	hud_sb.set_corner_radius_all(14)
+	hud_sb.border_color = AppTheme.BORDER
+	hud_sb.set_border_width_all(1)
+	hud_sb.content_margin_left = 12
+	hud_sb.content_margin_right = 12
+	hud_sb.content_margin_top = 5
+	hud_sb.content_margin_bottom = 5
+	hud_panel.add_theme_stylebox_override("panel", hud_sb)
+	vbox.add_child(hud_panel)
+	var hud_row := HBoxContainer.new()
+	hud_row.add_theme_constant_override("separation", 10)
+	hud_panel.add_child(hud_row)
+	_score_label = Label.new()
+	_score_label.text = "Pontos: 0"
+	_score_label.add_theme_font_size_override("font_size", 15)
+	_score_label.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	hud_row.add_child(_score_label)
+	var hud_sep := Label.new()
+	hud_sep.text = "•"
+	hud_sep.add_theme_font_size_override("font_size", 15)
+	hud_sep.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	hud_row.add_child(hud_sep)
+	var gesture_label := Label.new()
+	gesture_label.text = "Toque = X  •  Duplo = gato  •  Arraste = X"
+	gesture_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gesture_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	gesture_label.add_theme_font_size_override("font_size", 13)
+	gesture_label.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	hud_row.add_child(gesture_label)
+
 	# Tabuleiro quadrado que cresce para ocupar o espaço disponível.
 	var aspect := AspectRatioContainer.new()
 	aspect.ratio = 1.0
@@ -231,62 +452,49 @@ func _build_game() -> void:
 	_board.custom_minimum_size = Vector2(120, 120)
 	_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_board.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_board.cell_tapped.connect(_on_cell_tapped)
+	_board.single_tapped.connect(_on_single_tapped)
+	_board.double_tapped.connect(_on_double_tapped)
+	_board.drag_begin.connect(_on_drag_begin)
+	_board.drag_cells.connect(_on_drag_cells)
+	_board.drag_finished.connect(_on_drag_finished)
 	aspect.add_child(_board)
 
-	# Seletor de modo: colocar gato ou marcar X com segurança.
-	var mode_row := HBoxContainer.new()
-	mode_row.add_theme_constant_override("separation", 8)
-	vbox.add_child(mode_row)
-	var mode_label := Label.new()
-	mode_label.text = "Modo:"
-	mode_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	mode_label.add_theme_font_size_override("font_size", 17)
-	mode_label.add_theme_color_override("font_color", AppTheme.INK_SOFT)
-	mode_row.add_child(mode_label)
-	var mode_group := ButtonGroup.new()
-	_mode_cat_btn = AppTheme.make_toggle_button("Gato", 18)
-	_mode_cat_btn.button_group = mode_group
-	_mode_cat_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_mode_cat_btn.toggled.connect(_on_mode_cat_toggled)
-	mode_row.add_child(_mode_cat_btn)
-	_mode_x_btn = AppTheme.make_toggle_button("X", 18)
-	_mode_x_btn.button_group = mode_group
-	_mode_x_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_mode_x_btn.toggled.connect(_on_mode_x_toggled)
-	mode_row.add_child(_mode_x_btn)
-	_mode_cat_btn.set_pressed_no_signal(true)
-
-	# Painel de mensagens e dicas.
+	# Painel de mensagens.
 	var hint_panel := PanelContainer.new()
-	hint_panel.custom_minimum_size = Vector2(0, 88)
-	AppTheme.style_panel(hint_panel, AppTheme.SURFACE, 20, AppTheme.BORDER, 2, true, 16, 12)
+	hint_panel.custom_minimum_size = Vector2(0, 84)
+	AppTheme.style_panel(hint_panel, AppTheme.SURFACE, 20, AppTheme.BORDER, 2, true, 16, 10)
 	vbox.add_child(hint_panel)
 	_hint_label = Label.new()
+	_hint_label.text = _default_tip()
 	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_hint_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_hint_label.add_theme_font_size_override("font_size", 19)
+	_hint_label.add_theme_font_size_override("font_size", 18)
 	_hint_label.add_theme_color_override("font_color", AppTheme.INK)
 	_hint_label.add_theme_constant_override("line_spacing", 2)
 	hint_panel.add_child(_hint_label)
 
-	# Botões principais grandes.
+	# Botões principais.
 	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 10)
+	actions.add_theme_constant_override("separation", 8)
 	vbox.add_child(actions)
-	var hint_btn := AppTheme.make_button("Dica", true, 21)
-	hint_btn.custom_minimum_size = Vector2(0, 66)
-	hint_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hint_btn.pressed.connect(_on_hint_pressed)
-	actions.add_child(hint_btn)
-	_undo_btn = AppTheme.make_button("Desfazer", false, 21)
-	_undo_btn.custom_minimum_size = Vector2(0, 66)
+	_hint_btn = AppTheme.make_button("Dica", true, 18)
+	_hint_btn.custom_minimum_size = Vector2(0, 62)
+	_hint_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hint_btn.pressed.connect(_on_hint_pressed)
+	actions.add_child(_hint_btn)
+	_reveal_btn = AppTheme.make_button("Revelar", true, 18, AppTheme.TEAL)
+	_reveal_btn.custom_minimum_size = Vector2(0, 62)
+	_reveal_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_reveal_btn.pressed.connect(_on_reveal_pressed)
+	actions.add_child(_reveal_btn)
+	_undo_btn = AppTheme.make_button("Desfazer", false, 18)
+	_undo_btn.custom_minimum_size = Vector2(0, 62)
 	_undo_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_undo_btn.pressed.connect(_on_undo_pressed)
 	actions.add_child(_undo_btn)
-	var restart_btn := AppTheme.make_button("Reiniciar", false, 21)
-	restart_btn.custom_minimum_size = Vector2(0, 66)
+	var restart_btn := AppTheme.make_button("Reiniciar", false, 18)
+	restart_btn.custom_minimum_size = Vector2(0, 62)
 	restart_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	restart_btn.pressed.connect(_on_restart_pressed)
 	actions.add_child(restart_btn)
@@ -297,39 +505,39 @@ func _build_overlay() -> void:
 	_overlay_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	_full_rect(_overlay_root)
 	var dim := ColorRect.new()
-	dim.color = Color(0.18, 0.14, 0.11, 0.55)
+	dim.color = Color(0.18, 0.14, 0.11, 0.58)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_overlay_root.add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 22)
-	margin.add_theme_constant_override("margin_right", 22)
-	margin.add_theme_constant_override("margin_top", 22)
-	margin.add_theme_constant_override("margin_bottom", 22)
+	margin.add_theme_constant_override("margin_left", 20)
+	margin.add_theme_constant_override("margin_right", 20)
+	margin.add_theme_constant_override("margin_top", 20)
+	margin.add_theme_constant_override("margin_bottom", 20)
 	_overlay_root.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var center := CenterContainer.new()
 	margin.add_child(center)
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(430, 0)
-	AppTheme.style_panel(card, AppTheme.SURFACE, 28, AppTheme.BORDER, 2, true, 24, 22)
+	card.custom_minimum_size = Vector2(440, 0)
+	AppTheme.style_panel(card, AppTheme.SURFACE, 28, AppTheme.BORDER, 2, true, 24, 20)
 	center.add_child(card)
 	var cv := VBoxContainer.new()
 	cv.alignment = BoxContainer.ALIGNMENT_CENTER
-	cv.add_theme_constant_override("separation", 10)
+	cv.add_theme_constant_override("separation", 9)
 	card.add_child(cv)
 
 	var cat_wrap := CenterContainer.new()
 	cv.add_child(cat_wrap)
 	var cat := CatArt.new()
 	cat.glow = true
-	cat.custom_minimum_size = Vector2(108, 108)
+	cat.custom_minimum_size = Vector2(104, 104)
 	cat_wrap.add_child(cat)
 
 	_overlay_title = Label.new()
 	_overlay_title.text = "Parabéns!"
 	_overlay_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_overlay_title.add_theme_font_size_override("font_size", 40)
+	_overlay_title.add_theme_font_size_override("font_size", 38)
 	_overlay_title.add_theme_color_override("font_color", AppTheme.ACCENT_DARK)
 	cv.add_child(_overlay_title)
 
@@ -337,57 +545,758 @@ func _build_overlay() -> void:
 	_overlay_subtitle.text = ""
 	_overlay_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_overlay_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_overlay_subtitle.add_theme_font_size_override("font_size", 20)
+	_overlay_subtitle.add_theme_font_size_override("font_size", 19)
 	_overlay_subtitle.add_theme_color_override("font_color", AppTheme.INK_SOFT)
 	cv.add_child(_overlay_subtitle)
 
+	_overlay_stats_label = Label.new()
+	_overlay_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_overlay_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_overlay_stats_label.add_theme_font_size_override("font_size", 16)
+	_overlay_stats_label.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	cv.add_child(_overlay_stats_label)
+
 	_coords_panel = PanelContainer.new()
-	AppTheme.style_panel(_coords_panel, AppTheme.FIELD, 18, AppTheme.BORDER, 0, false, 16, 12)
+	AppTheme.style_panel(_coords_panel, AppTheme.FIELD, 18, AppTheme.BORDER, 0, false, 16, 10)
 	cv.add_child(_coords_panel)
 	var cpv := VBoxContainer.new()
-	cpv.add_theme_constant_override("separation", 6)
+	cpv.add_theme_constant_override("separation", 4)
 	_coords_panel.add_child(cpv)
 	var coords_title := Label.new()
 	coords_title.text = "Coordenadas dos gatos — (coluna, linha)"
 	coords_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	coords_title.add_theme_font_size_override("font_size", 16)
+	coords_title.add_theme_font_size_override("font_size", 15)
 	coords_title.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
 	cpv.add_child(coords_title)
 	_coords_label = Label.new()
 	_coords_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_coords_label.add_theme_font_size_override("font_size", 19)
+	_coords_label.add_theme_font_size_override("font_size", 18)
 	_coords_label.add_theme_color_override("font_color", AppTheme.INK)
-	_coords_label.add_theme_constant_override("line_spacing", 3)
+	_coords_label.add_theme_constant_override("line_spacing", 2)
 	cpv.add_child(_coords_label)
 
-	_overlay_primary = AppTheme.make_button("Próximo nível", true, 24)
+	_overlay_primary = AppTheme.make_button("Próximo nível", true, 23)
+	_overlay_primary.custom_minimum_size = Vector2(0, 62)
 	_overlay_primary.pressed.connect(_on_overlay_primary_pressed)
 	cv.add_child(_overlay_primary)
-	_overlay_secondary = AppTheme.make_button("Voltar ao início", false, 20)
-	_overlay_secondary.custom_minimum_size = Vector2(0, 58)
+	_overlay_secondary = AppTheme.make_button("Voltar ao início", false, 19)
+	_overlay_secondary.custom_minimum_size = Vector2(0, 52)
 	_overlay_secondary.pressed.connect(_on_overlay_secondary_pressed)
 	cv.add_child(_overlay_secondary)
 
+func _build_hint_overlay() -> void:
+	_hint_root = Control.new()
+	_hint_root.visible = false
+	_hint_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	_full_rect(_hint_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0.15, 0.11, 0.09, 0.58)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_hint_root.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_hint_glow = HintGlow.new()
+	_hint_glow.board = _board
+	_hint_root.add_child(_hint_glow)
+	_hint_glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var margin := MarginContainer.new()
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", 18)
+	margin.add_theme_constant_override("margin_right", 18)
+	margin.add_theme_constant_override("margin_top", 18)
+	margin.add_theme_constant_override("margin_bottom", 22)
+	_hint_root.add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_END
+	margin.add_child(vbox)
+	var card := PanelContainer.new()
+	card.size_flags_vertical = Control.SIZE_SHRINK_END
+	AppTheme.style_panel(card, AppTheme.SURFACE, 26, Color("#F0DFC8"), 2, true, 20, 16)
+	vbox.add_child(card)
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 8)
+	card.add_child(cv)
+
+	_hint_kind_label = Label.new()
+	_hint_kind_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint_kind_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_hint_kind_label.add_theme_font_size_override("font_size", 13)
+	_hint_kind_label.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	var kind_sb := StyleBoxFlat.new()
+	kind_sb.bg_color = AppTheme.TEAL_LIGHT
+	kind_sb.set_corner_radius_all(12)
+	kind_sb.content_margin_left = 10
+	kind_sb.content_margin_right = 10
+	kind_sb.content_margin_top = 4
+	kind_sb.content_margin_bottom = 4
+	_hint_kind_label.add_theme_stylebox_override("normal", kind_sb)
+	cv.add_child(_hint_kind_label)
+
+	_hint_title = Label.new()
+	_hint_title.text = "Dica explicada"
+	_hint_title.add_theme_font_size_override("font_size", 25)
+	_hint_title.add_theme_color_override("font_color", AppTheme.INK)
+	cv.add_child(_hint_title)
+
+	_hint_text = Label.new()
+	_hint_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint_text.add_theme_font_size_override("font_size", 18)
+	_hint_text.add_theme_color_override("font_color", AppTheme.INK)
+	_hint_text.add_theme_constant_override("line_spacing", 2)
+	cv.add_child(_hint_text)
+
+	var hint_buttons := HBoxContainer.new()
+	hint_buttons.add_theme_constant_override("separation", 8)
+	cv.add_child(hint_buttons)
+	_hint_primary = AppTheme.make_button("Aplicar automaticamente", true, 16)
+	_hint_primary.custom_minimum_size = Vector2(0, 56)
+	_hint_primary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hint_primary.size_flags_stretch_ratio = 1.35
+	_hint_primary.pressed.connect(_on_hint_primary_pressed)
+	hint_buttons.add_child(_hint_primary)
+	_hint_secondary = AppTheme.make_button("Fechar sem aplicar", false, 14)
+	_hint_secondary.custom_minimum_size = Vector2(0, 56)
+	_hint_secondary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hint_secondary.size_flags_stretch_ratio = 1.0
+	_hint_secondary.pressed.connect(_on_hint_secondary_pressed)
+	hint_buttons.add_child(_hint_secondary)
+
+func _build_profile_overlay() -> void:
+	_profile_root = Control.new()
+	_profile_root.visible = false
+	_profile_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	_full_rect(_profile_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0.16, 0.12, 0.10, 0.62)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_profile_root.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 18)
+	margin.add_theme_constant_override("margin_right", 18)
+	margin.add_theme_constant_override("margin_top", 24)
+	margin.add_theme_constant_override("margin_bottom", 24)
+	_profile_root.add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	margin.add_child(center)
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(470, 0)
+	AppTheme.style_panel(card, AppTheme.SURFACE, 28, AppTheme.BORDER, 2, true, 22, 18)
+	center.add_child(card)
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 9)
+	card.add_child(cv)
+
+	var title := Label.new()
+	title.text = "Seu perfil"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_color", AppTheme.INK)
+	cv.add_child(title)
+	var subtitle := Label.new()
+	subtitle.text = "Escolha um nome, um bichinho e uma moldura. Tudo fica salvo no aparelho."
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	subtitle.add_theme_font_size_override("font_size", 15)
+	subtitle.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	cv.add_child(subtitle)
+
+	var preview_wrap := CenterContainer.new()
+	preview_wrap.custom_minimum_size = Vector2(0, 112)
+	cv.add_child(preview_wrap)
+	_profile_preview = AvatarArt.new()
+	_profile_preview.custom_minimum_size = Vector2(104, 104)
+	preview_wrap.add_child(_profile_preview)
+
+	var name_caption := Label.new()
+	name_caption.text = "Nome do jogador"
+	name_caption.add_theme_font_size_override("font_size", 15)
+	name_caption.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	cv.add_child(name_caption)
+	_name_edit = LineEdit.new()
+	_name_edit.max_length = 24
+	_name_edit.placeholder_text = "Digite seu nome"
+	_name_edit.custom_minimum_size = Vector2(0, 52)
+	_name_edit.add_theme_font_size_override("font_size", 20)
+	_name_edit.add_theme_color_override("font_color", AppTheme.INK)
+	_name_edit.add_theme_color_override("font_placeholder_color", AppTheme.INK_SOFT)
+	_name_edit.add_theme_color_override("caret_color", AppTheme.TEAL_DARK)
+	var edit_sb := StyleBoxFlat.new()
+	edit_sb.bg_color = AppTheme.FIELD
+	edit_sb.set_corner_radius_all(14)
+	edit_sb.border_color = AppTheme.BORDER
+	edit_sb.set_border_width_all(2)
+	edit_sb.content_margin_left = 14
+	edit_sb.content_margin_right = 14
+	_name_edit.add_theme_stylebox_override("normal", edit_sb)
+	var edit_focus := edit_sb.duplicate()
+	edit_focus.border_color = AppTheme.TEAL
+	edit_focus.set_border_width_all(2)
+	_name_edit.add_theme_stylebox_override("focus", edit_focus)
+	_name_edit.add_theme_stylebox_override("read_only", edit_sb)
+	_name_edit.text_changed.connect(_on_name_changed)
+	cv.add_child(_name_edit)
+
+	var animal_caption := Label.new()
+	animal_caption.text = "Bichinho do avatar"
+	animal_caption.add_theme_font_size_override("font_size", 15)
+	animal_caption.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	cv.add_child(animal_caption)
+	var animal_grid := GridContainer.new()
+	animal_grid.columns = 3
+	animal_grid.add_theme_constant_override("h_separation", 8)
+	animal_grid.add_theme_constant_override("v_separation", 8)
+	cv.add_child(animal_grid)
+	for animal_id in AvatarArt.ANIMALS:
+		var btn := AppTheme.make_button(String(AvatarArt.ANIMAL_NAMES[animal_id]), false, 16)
+		btn.custom_minimum_size = Vector2(0, 48)
+		btn.toggle_mode = true
+		btn.set_meta("animal", animal_id)
+		btn.pressed.connect(_on_avatar_chosen.bind(animal_id))
+		animal_grid.add_child(btn)
+		_avatar_choice_buttons.append(btn)
+
+	var frame_caption := Label.new()
+	frame_caption.text = "Cor da moldura"
+	frame_caption.add_theme_font_size_override("font_size", 15)
+	frame_caption.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	cv.add_child(frame_caption)
+	var frame_row := HBoxContainer.new()
+	frame_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	frame_row.add_theme_constant_override("separation", 10)
+	cv.add_child(frame_row)
+	for frame_id in AvatarArt.FRAMES:
+		var fbtn := Button.new()
+		fbtn.toggle_mode = true
+		fbtn.focus_mode = Control.FOCUS_NONE
+		fbtn.custom_minimum_size = Vector2(46, 46)
+		fbtn.set_meta("frame", frame_id)
+		var col: Color = AvatarArt.FRAME_COLORS[frame_id]
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = col
+		sb.set_corner_radius_all(23)
+		sb.border_color = Color.WHITE
+		sb.set_border_width_all(3)
+		fbtn.add_theme_stylebox_override("normal", sb)
+		var sb_pressed := sb.duplicate()
+		sb_pressed.border_color = AppTheme.INK
+		sb_pressed.set_border_width_all(4)
+		fbtn.add_theme_stylebox_override("pressed", sb_pressed)
+		fbtn.add_theme_stylebox_override("hover", sb_pressed)
+		fbtn.pressed.connect(_on_frame_chosen.bind(frame_id))
+		frame_row.add_child(fbtn)
+		_frame_choice_buttons.append(fbtn)
+
+	_profile_status = Label.new()
+	_profile_status.text = ""
+	_profile_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_profile_status.add_theme_font_size_override("font_size", 14)
+	_profile_status.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	cv.add_child(_profile_status)
+	var done_btn := AppTheme.make_button("Concluído", true, 21)
+	done_btn.custom_minimum_size = Vector2(0, 56)
+	done_btn.pressed.connect(_close_profile_overlay)
+	cv.add_child(done_btn)
+
+func _build_settings_overlay() -> void:
+	_settings_root = Control.new()
+	_settings_root.visible = false
+	_settings_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	_full_rect(_settings_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0.16, 0.12, 0.10, 0.62)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_settings_root.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 20)
+	margin.add_theme_constant_override("margin_right", 20)
+	margin.add_theme_constant_override("margin_top", 34)
+	margin.add_theme_constant_override("margin_bottom", 24)
+	_settings_root.add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	margin.add_child(center)
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(468, 0)
+	AppTheme.style_panel(card, AppTheme.SURFACE, 28, AppTheme.BORDER, 2, true, 22, 18)
+	center.add_child(card)
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 10)
+	card.add_child(cv)
+
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 8)
+	cv.add_child(header)
+	var title := Label.new()
+	title.text = "Configurações"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_color", AppTheme.INK)
+	header.add_child(title)
+	var close_btn := AppTheme.make_button("Fechar", false, 16)
+	close_btn.custom_minimum_size = Vector2(92, 44)
+	close_btn.pressed.connect(_close_settings_overlay)
+	header.add_child(close_btn)
+
+	_music_switch = _make_setting_row(cv, "Música de fundo suave")
+	_sounds_switch = _make_setting_row(cv, "Sons dos toques e acertos")
+	_vibration_switch = _make_setting_row(cv, "Vibrar ao errar ou perder vida")
+	_music_switch.toggled.connect(_on_setting_toggled.bind("music"))
+	_sounds_switch.toggled.connect(_on_setting_toggled.bind("sounds"))
+	_vibration_switch.toggled.connect(_on_setting_toggled.bind("vibration"))
+
+	var share_btn := AppTheme.make_button("Compartilhar com amigos", true, 19, AppTheme.TEAL)
+	share_btn.custom_minimum_size = Vector2(0, 56)
+	share_btn.pressed.connect(_on_share_pressed)
+	cv.add_child(share_btn)
+	var terms_btn := AppTheme.make_button("Termos e privacidade", false, 18)
+	terms_btn.custom_minimum_size = Vector2(0, 50)
+	terms_btn.pressed.connect(_open_terms_overlay)
+	cv.add_child(terms_btn)
+	_settings_status = Label.new()
+	_settings_status.text = ""
+	_settings_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_settings_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_settings_status.add_theme_font_size_override("font_size", 14)
+	_settings_status.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	cv.add_child(_settings_status)
+	var version := Label.new()
+	version.text = "Gato Lógico • versão %s" % APP_VERSION
+	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	version.add_theme_font_size_override("font_size", 13)
+	version.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	cv.add_child(version)
+
+func _make_setting_row(parent: Node, text_value: String) -> CheckButton:
+	var row := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = AppTheme.FIELD
+	sb.set_corner_radius_all(16)
+	sb.border_color = AppTheme.BORDER
+	sb.set_border_width_all(1)
+	sb.content_margin_left = 16
+	sb.content_margin_right = 12
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	row.add_theme_stylebox_override("panel", sb)
+	parent.add_child(row)
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 10)
+	row.add_child(hbox)
+	var label := Label.new()
+	label.text = text_value
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", 17)
+	label.add_theme_color_override("font_color", AppTheme.INK)
+	hbox.add_child(label)
+	var switch := CheckButton.new()
+	switch.focus_mode = Control.FOCUS_NONE
+	switch.custom_minimum_size = Vector2(64, 38)
+	hbox.add_child(switch)
+	return switch
+
+func _build_terms_overlay() -> void:
+	_terms_root = Control.new()
+	_terms_root.visible = false
+	_terms_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	_full_rect(_terms_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0.14, 0.10, 0.08, 0.70)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_terms_root.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 22)
+	margin.add_theme_constant_override("margin_right", 22)
+	margin.add_theme_constant_override("margin_top", 46)
+	margin.add_theme_constant_override("margin_bottom", 30)
+	_terms_root.add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var card := PanelContainer.new()
+	AppTheme.style_panel(card, AppTheme.SURFACE, 26, AppTheme.BORDER, 2, true, 22, 18)
+	margin.add_child(card)
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 10)
+	card.add_child(cv)
+	var title := Label.new()
+	title.text = "Termos e privacidade"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 27)
+	title.add_theme_color_override("font_color", AppTheme.INK)
+	cv.add_child(title)
+	_terms_scroll = ScrollContainer.new()
+	_terms_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_terms_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cv.add_child(_terms_scroll)
+	_terms_label = Label.new()
+	_terms_label.text = _terms_text()
+	_terms_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_terms_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_terms_label.add_theme_font_size_override("font_size", 16)
+	_terms_label.add_theme_color_override("font_color", AppTheme.INK)
+	_terms_scroll.add_child(_terms_label)
+	var close_btn := AppTheme.make_button("Voltar às configurações", true, 19)
+	close_btn.custom_minimum_size = Vector2(0, 54)
+	close_btn.pressed.connect(_close_terms_overlay)
+	cv.add_child(close_btn)
+
+func _terms_text() -> String:
+	return "O Gato Lógico é um jogo educativo local, feito por código e com arte e sons próprios.\n\n" \
+		+ "1. Sem coleta de dados: o jogo não envia nome, respostas, progresso ou qualquer informação para a internet.\n" \
+		+ "2. Sem internet e sem anúncios: o APK não solicita permissão de internet, não mostra propaganda e não usa serviços de rastreamento.\n" \
+		+ "3. Salvamento no aparelho: nível, partida em andamento, vidas, perfil, avatar, configurações, desafio diário e estatísticas ficam apenas em um arquivo JSON local do próprio jogo.\n" \
+		+ "4. Desafios: dicas explicadas e revelação de gato usam contas e perguntas de matemática. Errar uma resposta pode custar um coração, como no jogo; acertar libera o conteúdo.\n" \
+		+ "5. Compartilhar: o botão copia um texto próprio do jogo para a área de transferência. Sem plugin nativo no Godot, o compartilhamento direto pelo menu do Android é limitado; o texto pode ser colado em qualquer aplicativo.\n" \
+		+ "6. Conteúdo: perguntas, sons, desenhos e código foram produzidos para este projeto, sem copiar bancos de perguntas, imagens ou áudios de terceiros.\n" \
+		+ "7. Uso: o jogo é oferecido como está, para estudo e entretenimento. O progresso pode ser apagado pelos dados do aplicativo ou ao desinstalar.\n\n" \
+		+ "Versão %s." % APP_VERSION
+
+func _open_settings_overlay() -> void:
+	_sync_settings_switches()
+	if _settings_status != null:
+		_settings_status.text = ""
+	_settings_root.visible = true
+
+func _close_settings_overlay() -> void:
+	_settings_root.visible = false
+
+func _sync_settings_switches() -> void:
+	var settings: Dictionary = _profile.get("settings", {})
+	_music_switch.set_pressed_no_signal(bool(settings.get("music", true)))
+	_sounds_switch.set_pressed_no_signal(bool(settings.get("sounds", true)))
+	_vibration_switch.set_pressed_no_signal(bool(settings.get("vibration", true)))
+
+func _on_setting_toggled(pressed: bool, key: String) -> void:
+	if typeof(_profile.get("settings", null)) != TYPE_DICTIONARY:
+		_profile["settings"] = SaveManager.DEFAULT_SETTINGS.duplicate()
+	(_profile["settings"] as Dictionary)[key] = pressed
+	SaveManager.save_data(_profile)
+	if key == "music" and _sound != null:
+		_sound.set_music_enabled(pressed)
+	elif key == "sounds" and _sound != null:
+		_sound.set_sfx_enabled(pressed)
+	if _settings_status != null:
+		_settings_status.text = "Configuração salva automaticamente."
+
+func _open_profile_overlay() -> void:
+	_name_edit.text = String(_profile.get("player_name", "Jogador"))
+	_profile_preview.animal = String(_profile.get("avatar", "cat"))
+	_profile_preview.frame = String(_profile.get("frame", "teal"))
+	_sync_avatar_buttons()
+	_sync_frame_buttons()
+	_profile_status.text = ""
+	_profile_root.visible = true
+
+func _close_profile_overlay() -> void:
+	_save_profile_from_ui()
+	_profile_root.visible = false
+
+func _sync_avatar_buttons() -> void:
+	var current: String = String(_profile.get("avatar", "cat"))
+	for btn_variant in _avatar_choice_buttons:
+		var btn: Button = btn_variant
+		btn.button_pressed = String(btn.get_meta("animal", "")) == current
+
+func _sync_frame_buttons() -> void:
+	var current: String = String(_profile.get("frame", "teal"))
+	for btn_variant in _frame_choice_buttons:
+		var btn: Button = btn_variant
+		btn.button_pressed = String(btn.get_meta("frame", "")) == current
+
+func _on_name_changed(new_text: String) -> void:
+	_profile["player_name"] = SaveManager._sanitize_name(new_text)
+	SaveManager.save_data(_profile)
+	_refresh_profile_header()
+	if _profile_status != null:
+		_profile_status.text = "Nome salvo automaticamente."
+
+func _on_avatar_chosen(animal_id: String) -> void:
+	_profile["avatar"] = animal_id
+	SaveManager.save_data(_profile)
+	_profile_preview.animal = animal_id
+	_refresh_profile_header()
+	_sync_avatar_buttons()
+	_profile_status.text = "Avatar salvo automaticamente."
+
+func _on_frame_chosen(frame_id: String) -> void:
+	_profile["frame"] = frame_id
+	SaveManager.save_data(_profile)
+	_profile_preview.frame = frame_id
+	_refresh_profile_header()
+	_sync_frame_buttons()
+	_profile_status.text = "Moldura salva automaticamente."
+
+func _save_profile_from_ui() -> void:
+	if _name_edit != null:
+		_profile["player_name"] = SaveManager._sanitize_name(_name_edit.text)
+	SaveManager.save_data(_profile)
+	_refresh_profile_header()
+
+func _open_terms_overlay() -> void:
+	_terms_root.visible = true
+
+func _close_terms_overlay() -> void:
+	_terms_root.visible = false
+
+func _on_share_pressed() -> void:
+	var level_text: String = "nível %d" % int(_profile.get("current_level", 1))
+	if _game != null and _game.kind == "daily":
+		level_text = "desafio diário de hoje"
+	var text: String = "Estou jogando Gato Lógico: gatos, lógica, coordenadas e matemática! " \
+		+ "Jogo próprio em português, sem anúncios e sem internet. Estou no(a) %s. " \
+		+ "Versão %s — instale o APK de teste e venha jogar!" % [level_text, APP_VERSION]
+	DisplayServer.clipboard_set(text)
+	if _settings_status != null:
+		_settings_status.text = "Texto de compartilhar copiado! Cole no WhatsApp, Telegram ou outro app. (Sem plugin nativo, o jogo não abre o menu do Android direto.)"
+
+func _haptic(duration_ms: int = 55) -> void:
+	if _profile.is_empty():
+		return
+	var settings: Dictionary = _profile.get("settings", {})
+	if bool(settings.get("vibration", true)):
+		Input.vibrate_handheld(duration_ms)
+
+func _build_challenge_overlay() -> void:
+	_challenge_root = Control.new()
+	_challenge_root.visible = false
+	_challenge_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	_full_rect(_challenge_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0.16, 0.12, 0.10, 0.64)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_challenge_root.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 16)
+	margin.add_theme_constant_override("margin_right", 16)
+	margin.add_theme_constant_override("margin_top", 14)
+	margin.add_theme_constant_override("margin_bottom", 14)
+	_challenge_root.add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	margin.add_child(center)
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(456, 0)
+	AppTheme.style_panel(card, AppTheme.SURFACE, 28, AppTheme.BORDER, 2, true, 20, 16)
+	center.add_child(card)
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 7)
+	card.add_child(cv)
+
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 8)
+	cv.add_child(header)
+	_challenge_back_btn = AppTheme.make_button("Voltar", false, 16)
+	_challenge_back_btn.custom_minimum_size = Vector2(86, 42)
+	_challenge_back_btn.pressed.connect(_on_challenge_back_pressed)
+	header.add_child(_challenge_back_btn)
+	var header_spacer := Control.new()
+	header_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(header_spacer)
+	_player_level_badge = Label.new()
+	_player_level_badge.text = "Nível: Médio"
+	_player_level_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_player_level_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_player_level_badge.add_theme_font_size_override("font_size", 13)
+	_player_level_badge.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	var player_badge_sb := StyleBoxFlat.new()
+	player_badge_sb.bg_color = AppTheme.TEAL_LIGHT
+	player_badge_sb.set_corner_radius_all(13)
+	player_badge_sb.content_margin_left = 10
+	player_badge_sb.content_margin_right = 10
+	player_badge_sb.content_margin_top = 6
+	player_badge_sb.content_margin_bottom = 6
+	_player_level_badge.add_theme_stylebox_override("normal", player_badge_sb)
+	header.add_child(_player_level_badge)
+	_challenge_level_badge = Label.new()
+	_challenge_level_badge.text = "Pergunta: Média"
+	_challenge_level_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_challenge_level_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_challenge_level_badge.add_theme_font_size_override("font_size", 13)
+	_challenge_level_badge.add_theme_color_override("font_color", AppTheme.ACCENT_DARK)
+	var badge_sb := StyleBoxFlat.new()
+	badge_sb.bg_color = Color("#FBE7DA")
+	badge_sb.set_corner_radius_all(13)
+	badge_sb.content_margin_left = 10
+	badge_sb.content_margin_right = 10
+	badge_sb.content_margin_top = 6
+	badge_sb.content_margin_bottom = 6
+	_challenge_level_badge.add_theme_stylebox_override("normal", badge_sb)
+	header.add_child(_challenge_level_badge)
+
+	_challenge_title = Label.new()
+	_challenge_title.text = "Dica explicada"
+	_challenge_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_challenge_title.add_theme_font_size_override("font_size", 30)
+	_challenge_title.add_theme_color_override("font_color", AppTheme.INK)
+	cv.add_child(_challenge_title)
+
+	_challenge_subtitle = Label.new()
+	_challenge_subtitle.text = ""
+	_challenge_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_challenge_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_challenge_subtitle.add_theme_font_size_override("font_size", 16)
+	_challenge_subtitle.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	_challenge_subtitle.add_theme_constant_override("line_spacing", 1)
+	cv.add_child(_challenge_subtitle)
+
+	# Vidas visíveis na tela da pergunta: o jogador vê o risco antes de responder.
+	var lives_row := HBoxContainer.new()
+	lives_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	lives_row.add_theme_constant_override("separation", 4)
+	cv.add_child(lives_row)
+	var lives_caption := Label.new()
+	lives_caption.text = "Vidas:"
+	lives_caption.add_theme_font_size_override("font_size", 14)
+	lives_caption.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	lives_row.add_child(lives_caption)
+	for i in range(GameLogic.MAX_HEARTS):
+		var heart := HeartArt.new()
+		heart.custom_minimum_size = Vector2(30, 30)
+		lives_row.add_child(heart)
+		_challenge_hearts.append(heart)
+
+	# --- Conta de aritmética ---
+	_math_box = VBoxContainer.new()
+	_math_box.add_theme_constant_override("separation", 8)
+	cv.add_child(_math_box)
+	_math_prompt = Label.new()
+	_math_prompt.text = "7 × 8 ="
+	_math_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_math_prompt.add_theme_font_size_override("font_size", 42)
+	_math_prompt.add_theme_color_override("font_color", AppTheme.ACCENT_DARK)
+	_math_box.add_child(_math_prompt)
+
+	var answer_panel := PanelContainer.new()
+	AppTheme.style_panel(answer_panel, AppTheme.FIELD, 18, AppTheme.BORDER, 2, false, 14, 4)
+	answer_panel.custom_minimum_size = Vector2(0, 70)
+	_math_box.add_child(answer_panel)
+	var answer_center := CenterContainer.new()
+	answer_panel.add_child(answer_center)
+	_answer_label = Label.new()
+	_answer_label.text = "?"
+	_answer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_answer_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_answer_label.add_theme_font_size_override("font_size", 38)
+	_answer_label.add_theme_color_override("font_color", AppTheme.INK)
+	answer_center.add_child(_answer_label)
+
+	var keypad := GridContainer.new()
+	keypad.columns = 3
+	keypad.add_theme_constant_override("h_separation", 8)
+	keypad.add_theme_constant_override("v_separation", 8)
+	_math_box.add_child(keypad)
+	var keys: Array = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "±", "0", "Apagar"]
+	for key_variant in keys:
+		var key_text: String = String(key_variant)
+		var font_size: int = 17 if key_text == "Apagar" else 27
+		var key_btn := AppTheme.make_key_button(key_text, font_size)
+		key_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		key_btn.custom_minimum_size = Vector2(0, 54)
+		key_btn.pressed.connect(_on_key_pressed.bind(key_text))
+		keypad.add_child(key_btn)
+	_math_check_btn = AppTheme.make_button("Conferir resposta", true, 22)
+	_math_check_btn.custom_minimum_size = Vector2(0, 58)
+	_math_check_btn.pressed.connect(_on_math_check_pressed)
+	_math_box.add_child(_math_check_btn)
+
+	# --- Múltipla escolha ---
+	_mc_box = VBoxContainer.new()
+	_mc_box.visible = false
+	_mc_box.add_theme_constant_override("separation", 9)
+	cv.add_child(_mc_box)
+	var question_panel := PanelContainer.new()
+	AppTheme.style_panel(question_panel, AppTheme.FIELD, 18, AppTheme.BORDER, 1, false, 16, 12)
+	question_panel.custom_minimum_size = Vector2(0, 104)
+	_mc_box.add_child(question_panel)
+	_mc_question_label = Label.new()
+	_mc_question_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_mc_question_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_mc_question_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_mc_question_label.add_theme_font_size_override("font_size", 20)
+	_mc_question_label.add_theme_color_override("font_color", AppTheme.INK)
+	_mc_question_label.add_theme_constant_override("line_spacing", 2)
+	question_panel.add_child(_mc_question_label)
+	_mc_options_box = VBoxContainer.new()
+	_mc_options_box.add_theme_constant_override("separation", 8)
+	_mc_box.add_child(_mc_options_box)
+
+	_challenge_feedback = Label.new()
+	_challenge_feedback.text = ""
+	_challenge_feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_challenge_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_challenge_feedback.custom_minimum_size = Vector2(0, 42)
+	_challenge_feedback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_challenge_feedback.add_theme_font_size_override("font_size", 16)
+	_challenge_feedback.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	cv.add_child(_challenge_feedback)
+
 # ---------------------------------------------------------------------------
-# Navegação e estado
+# Navegação e estado geral
 # ---------------------------------------------------------------------------
 
 func _default_tip() -> String:
-	return "Toque numa casa para colocar um gato. Toque de novo para marcar X."
+	return "Toque = X  •  Toque duplo = gato  •  Arraste = vários X. Dica e Revelar pedem uma pergunta."
+
+func _has_blocking_overlay() -> bool:
+	return _overlay_root.visible or _hint_root.visible or _challenge_root.visible \
+		or _settings_root.visible or _profile_root.visible or _terms_root.visible
+
+func _can_interact() -> bool:
+	if _game == null or not _game_root.visible:
+		return false
+	if _game.completed or _game.game_over:
+		return false
+	if _has_blocking_overlay():
+		return false
+	return true
 
 func _show_home() -> void:
 	_overlay_token += 1
+	_hint_token += 1
+	_challenge_token += 1
 	_overlay_root.visible = false
+	_hint_root.visible = false
+	_hint_glow.clear_hint()
+	_challenge_root.visible = false
+	if _settings_root != null:
+		_settings_root.visible = false
+	if _profile_root != null:
+		_profile_root.visible = false
+	if _terms_root != null:
+		_terms_root.visible = false
+	_pending_hint = {}
+	_hint_mode = ""
+	_challenge_mode = ""
+	_math_locked = false
+	_mc_locked = false
 	_game_root.visible = false
 	_home_root.visible = true
+	if _board != null:
+		_board.set_input_enabled(false)
+	_refresh_profile_header()
 	_update_home_progress()
 
 func _update_home_progress() -> void:
+	_refresh_profile_header()
 	var session: Variant = _profile.get("session", null)
+	var session_is_daily := false
 	if typeof(session) == TYPE_DICTIONARY:
+		session_is_daily = String((session as Dictionary).get("kind", "level")) == "daily"
+	if session_is_daily:
+		var date_key: String = String((session as Dictionary).get("daily_date", DailyChallenge.today_key()))
+		_progress_label.text = "Desafio diário de %s em andamento" % _format_date_br(date_key)
+		_play_btn.text = "Continuar desafio"
+	elif typeof(session) == TYPE_DICTIONARY:
 		var lvl: int = int((session as Dictionary).get("level", 1))
 		var sz: int = int((session as Dictionary).get("size", GameLogic.size_for_level(lvl)))
 		_progress_label.text = "Continuar do nível %d • tabuleiro %dx%d" % [lvl, sz, sz]
+		_play_btn.text = "Continuar • Nível %d" % lvl
 	else:
 		var cur: int = int(_profile.get("current_level", 1))
 		var sz: int = GameLogic.size_for_level(cur)
@@ -395,16 +1304,60 @@ func _update_home_progress() -> void:
 			_progress_label.text = "Próximo: nível %d • tabuleiro %dx%d" % [cur, sz, sz]
 		else:
 			_progress_label.text = "Nível 1 • tabuleiro 5x5"
+		_play_btn.text = "Jogar • Nível %d" % cur
+	_update_daily_button()
+
+func _format_date_br(key: String) -> String:
+	if not DailyChallenge.valid_key(key):
+		return key
+	var parts: PackedStringArray = key.split("-")
+	return "%s/%s" % [parts[2], parts[1]]
+
+func _refresh_profile_header() -> void:
+	if _home_name_label != null:
+		_home_name_label.text = String(_profile.get("player_name", "Jogador"))
+	if _home_avatar != null:
+		_home_avatar.animal = String(_profile.get("avatar", "cat"))
+		_home_avatar.frame = String(_profile.get("frame", "teal"))
+
+func _update_daily_button() -> void:
+	if _daily_btn == null:
+		return
+	var today: String = DailyChallenge.today_key()
+	if not DailyChallenge.is_unlocked(_profile):
+		var need: int = DailyChallenge.UNLOCK_LEVEL
+		_daily_btn.text = "🔒 Desafio diário • desbloqueia no nível %d" % need
+		_daily_btn.disabled = false  # Clique mostra o marco; o cadeado fica no texto.
+		return
+	if DailyChallenge.is_completed(_profile, today):
+		_daily_btn.text = "✓ Desafio diário de hoje concluído • jogar de novo"
+	else:
+		_daily_btn.text = "📅 Desafio diário de hoje • %s" % _format_date_br(today)
+	_daily_btn.disabled = false
 
 func _open_game_screen() -> void:
+	_overlay_token += 1
+	_hint_token += 1
+	_challenge_token += 1
+	_overlay_root.visible = false
+	_hint_root.visible = false
+	_hint_glow.clear_hint()
+	_challenge_root.visible = false
+	if _settings_root != null:
+		_settings_root.visible = false
+	if _profile_root != null:
+		_profile_root.visible = false
+	if _terms_root != null:
+		_terms_root.visible = false
+	_pending_hint = {}
+	_challenge_mode = ""
 	_home_root.visible = false
 	_game_root.visible = true
-	_overlay_root.visible = false
-	_set_mark_mode(false)
 	_refresh_board_from_state()
 	_hint_label.text = _default_tip()
 	_update_hud()
 	if _game.completed:
+		_board.set_input_enabled(false)
 		_show_victory_overlay()
 	elif _game.game_over:
 		_board.set_input_enabled(false)
@@ -412,7 +1365,20 @@ func _open_game_screen() -> void:
 
 func _start_level(level_value: int) -> void:
 	_overlay_token += 1
+	_hint_token += 1
+	_challenge_token += 1
 	_overlay_root.visible = false
+	_hint_root.visible = false
+	_hint_glow.clear_hint()
+	_challenge_root.visible = false
+	if _settings_root != null:
+		_settings_root.visible = false
+	if _profile_root != null:
+		_profile_root.visible = false
+	if _terms_root != null:
+		_terms_root.visible = false
+	_pending_hint = {}
+	_challenge_mode = ""
 	var new_game: GameLogic = GameLogic.create_for_level(level_value)
 	if new_game == null:
 		push_error("Gato Lógico: falha ao criar o nível %d" % level_value)
@@ -425,6 +1391,8 @@ func _start_level(level_value: int) -> void:
 	_open_game_screen()
 
 func _on_play_pressed() -> void:
+	if _home_root == null or not _home_root.visible:
+		return
 	var session: Variant = _profile.get("session", null)
 	if typeof(session) == TYPE_DICTIONARY:
 		var loaded: GameLogic = GameLogic.from_dict(session)
@@ -438,6 +1406,61 @@ func _on_play_pressed() -> void:
 		SaveManager.save_data(_profile)
 	_start_level(int(_profile.get("current_level", 1)))
 
+func _on_daily_pressed() -> void:
+	if _home_root == null or not _home_root.visible:
+		return
+	if not DailyChallenge.is_unlocked(_profile):
+		var dlg := AcceptDialog.new()
+		dlg.title = "Desafio diário bloqueado"
+		dlg.dialog_text = "O desafio diário abre quando você chegar ao nível %d. Continue jogando as fases! O nível atual é %d." % [DailyChallenge.UNLOCK_LEVEL, int(_profile.get("current_level", 1))]
+		dlg.ok_button_text = "Entendi"
+		add_child(dlg)
+		dlg.popup_centered(Vector2i(420, 220))
+		dlg.confirmed.connect(dlg.queue_free)
+		dlg.canceled.connect(dlg.queue_free)
+		return
+	var key: String = DailyChallenge.today_key()
+	var existing: Variant = _profile.get("session", null)
+	if typeof(existing) == TYPE_DICTIONARY \
+			and String((existing as Dictionary).get("kind", "level")) == "daily" \
+			and String((existing as Dictionary).get("daily_date", "")) == key:
+		var loaded_daily: GameLogic = GameLogic.from_dict(existing)
+		if loaded_daily != null:
+			_game = loaded_daily
+			_in_session = true
+			_open_game_screen()
+			return
+	var board: Dictionary = DailyChallenge.board_for_date(key)
+	if board.is_empty():
+		var err_dlg := AcceptDialog.new()
+		err_dlg.title = "Desafio diário"
+		err_dlg.dialog_text = "Não foi possível montar o tabuleiro de hoje. Tente novamente mais tarde."
+		err_dlg.ok_button_text = "Fechar"
+		add_child(err_dlg)
+		err_dlg.popup_centered(Vector2i(420, 200))
+		err_dlg.confirmed.connect(err_dlg.queue_free)
+		return
+	_overlay_token += 1
+	_hint_token += 1
+	_challenge_token += 1
+	_overlay_root.visible = false
+	_hint_root.visible = false
+	_challenge_root.visible = false
+	_pending_hint = {}
+	_challenge_mode = ""
+	var daily_game: GameLogic = GameLogic.create_from_board(
+		DailyChallenge.BOARD_SIZE, board["regions"], board["solution"],
+		DailyChallenge.UNLOCK_LEVEL, "daily", key
+	)
+	if daily_game == null:
+		return
+	_game = daily_game
+	_in_session = true
+	# Não altera current_level; a sessão diária é salva no mesmo campo session.
+	_profile["session"] = _game.to_dict()
+	SaveManager.save_data(_profile)
+	_open_game_screen()
+
 func _on_home_pressed() -> void:
 	_overlay_token += 1
 	if _game != null and _in_session and _game.game_over:
@@ -449,7 +1472,13 @@ func _on_home_pressed() -> void:
 func _on_overlay_primary_pressed() -> void:
 	if _overlay_mode == "win":
 		_overlay_root.visible = false
-		_start_level(int(_profile.get("current_level", 1)))
+		if _game != null and _game.kind == "daily":
+			_on_home_pressed()
+		else:
+			_start_level(int(_profile.get("current_level", 1)))
+	elif _overlay_mode == "daily_win":
+		_overlay_root.visible = false
+		_on_home_pressed()
 	elif _overlay_mode == "fail":
 		_on_restart_pressed()
 
@@ -459,22 +1488,28 @@ func _on_overlay_secondary_pressed() -> void:
 func _save_session() -> void:
 	if _game == null:
 		return
-	_profile["current_level"] = _game.level
+	# O desafio diário não altera o nível normal do jogador.
+	if _game.kind != "daily":
+		_profile["current_level"] = _game.level
 	_profile["session"] = _game.to_dict()
 	SaveManager.save_data(_profile)
 
 func _register_win() -> void:
+	if _game.kind == "daily":
+		DailyChallenge.record_completion(_profile, _game.daily_date)
+		_profile["total_score"] = int(_profile.get("total_score", 0)) + _game.score
+		_profile["session"] = null
+		_in_session = false
+		SaveManager.save_data(_profile)
+		return
 	var won_level: int = _game.level
 	_profile["current_level"] = won_level + 1
 	_profile["completed_levels"] = maxi(int(_profile.get("completed_levels", 0)), won_level)
 	_profile["total_wins"] = int(_profile.get("total_wins", 0)) + 1
+	_profile["total_score"] = int(_profile.get("total_score", 0)) + _game.score
 	_profile["session"] = null
 	_in_session = false
 	SaveManager.save_data(_profile)
-
-# ---------------------------------------------------------------------------
-# Ações do tabuleiro
-# ---------------------------------------------------------------------------
 
 func _refresh_board_from_state() -> void:
 	_board.setup_board(_game.size, _game.regions, _game.cells)
@@ -484,88 +1519,150 @@ func _refresh_board_from_state() -> void:
 func _update_hud() -> void:
 	if _game == null:
 		return
-	_level_label.text = "Nível %d" % _game.level
-	_size_label.text = "Tabuleiro %dx%d" % [_game.size, _game.size]
+	if _game.kind == "daily":
+		_level_label.text = "Desafio diário"
+		_size_label.text = "%s • %dx%d" % [_format_date_br(_game.daily_date), _game.size, _game.size]
+	else:
+		_level_label.text = "Nível %d" % _game.level
+		_size_label.text = "Tabuleiro %dx%d" % [_game.size, _game.size]
+	_score_label.text = "Pontos: %d" % _game.score
 	for i in range(_hearts.size()):
 		var heart: HeartArt = _hearts[i]
 		heart.filled = i < _game.hearts
-	_undo_btn.disabled = _game.undo_stack.is_empty()
+	var locked: bool = _game.completed or _game.game_over
+	_undo_btn.disabled = _game.undo_stack.is_empty() or locked
+	_reveal_btn.disabled = locked or _game.count_cats() >= _game.size
+	_hint_btn.disabled = locked
 
-func _set_mark_mode(mark: bool) -> void:
-	_mark_mode = mark
-	_mode_cat_btn.set_pressed_no_signal(not mark)
-	_mode_x_btn.set_pressed_no_signal(mark)
+# ---------------------------------------------------------------------------
+# Ações do tabuleiro
+# ---------------------------------------------------------------------------
 
-func _on_mode_cat_toggled(pressed: bool) -> void:
-	if pressed:
-		_mark_mode = false
+func _finish_action(message: String, won: bool = false, failed: bool = false) -> void:
+	var line_notes: Array = _trigger_line_waves(not won)
+	if not line_notes.is_empty():
+		message += " " + " ".join(line_notes)
+	if won:
+		_sound.play("victory")
+		_register_win()
+		_update_hud()
+		_board.set_input_enabled(false)
+		_hint_label.text = message
+		_schedule_victory_overlay()
+	elif failed:
+		_update_hud()
+		_save_session()
+		_board.set_input_enabled(false)
+		_hint_label.text = message
+		_schedule_fail_overlay()
+	else:
+		_update_hud()
+		_save_session()
+		_hint_label.text = message
 
-func _on_mode_x_toggled(pressed: bool) -> void:
-	if pressed:
-		_mark_mode = true
+func _trigger_line_waves(play_sound: bool = true) -> Array:
+	if _game == null:
+		return []
+	var fresh: Array = _game.check_new_completed_lines()
+	if fresh.is_empty():
+		return []
+	var notes: Array = []
+	for item_variant in fresh:
+		var item: Dictionary = item_variant
+		var kind: String = String(item.get("kind", "row"))
+		var index: int = int(item.get("index", 0))
+		_board.play_line_wave(kind, index)
+		if kind == "row":
+			notes.append("Linha %d completa!" % (index + 1))
+		else:
+			notes.append("Coluna %d completa!" % (index + 1))
+	if play_sound and _sound != null:
+		_sound.play("line_complete", _rng.randf_range(0.96, 1.04))
+	return notes
 
-func _on_cell_tapped(row: int, col: int) -> void:
-	if _game == null or _overlay_root.visible:
+func _on_single_tapped(row: int, col: int) -> void:
+	if not _can_interact():
 		return
-	if _game.completed or _game.game_over:
-		return
-	_board.set_highlight(Vector2i(-1, -1))
-	var result: Dictionary = _game.tap(row, col, _mark_mode)
+	var result: Dictionary = _game.single_tap(row, col)
 	var kind: String = String(result.get("type", "blocked"))
-	_board.set_cell_state(row, col, _game.get_cell(row, col))
+	if kind == "blocked":
+		return
+	_board.sync_from_game(_game.cells)
+	var message: String = ""
+	if kind == "mark":
+		_sound.play_mark_x()
+		message = "X marcado em (coluna %d, linha %d). Toque de novo para limpar." % [col + 1, row + 1]
+	elif kind == "clear":
+		_sound.play("erase_x")
+		var previous: int = int(result.get("previous", GameLogic.CellState.EMPTY))
+		if previous == GameLogic.CellState.CAT:
+			message = "Gato removido de (coluna %d, linha %d)." % [col + 1, row + 1]
+		elif previous == GameLogic.CellState.ERROR:
+			message = "X vermelho limpo em (coluna %d, linha %d)." % [col + 1, row + 1]
+		else:
+			message = "X removido de (coluna %d, linha %d)." % [col + 1, row + 1]
+	_finish_action(message)
+
+func _on_double_tapped(row: int, col: int) -> void:
+	if not _can_interact():
+		return
+	var state_before: int = _game.get_cell(row, col)
+	var result: Dictionary = _game.place_cat(row, col)
+	var kind: String = String(result.get("type", "blocked"))
+	if kind == "blocked":
+		if state_before == GameLogic.CellState.ERROR:
+			_hint_label.text = "Essa casa está com X vermelho. Toque uma vez para limpar."
+		elif state_before == GameLogic.CellState.CAT:
+			_hint_label.text = "Já tem um gato aqui. Toque uma vez para remover."
+		return
+	_board.sync_from_game(_game.cells)
 	match kind:
 		"cat":
-			_hint_label.text = "Gato colocado em (coluna %d, linha %d)." % [col + 1, row + 1]
-			_save_session()
-		"mark":
-			_hint_label.text = "X marcado em (coluna %d, linha %d). Toque de novo para limpar." % [col + 1, row + 1]
-			_save_session()
-		"clear":
-			_hint_label.text = "Casa (coluna %d, linha %d) limpa." % [col + 1, row + 1]
-			_save_session()
-		"wrong":
-			_hint_label.text = "Gato errado! Você perdeu 1 coração. Toque no X vermelho para limpar."
-			_save_session()
-		"fail":
-			_hint_label.text = "Gato errado! Seus corações acabaram."
-			_save_session()
-			_update_hud()
-			_board.set_input_enabled(false)
-			_schedule_fail_overlay()
-			return
+			_sound.play("cat_correct")
+			_finish_action("Miau! Gato em (coluna %d, linha %d)." % [col + 1, row + 1])
 		"win":
-			_hint_label.text = "Parabéns! Todos os gatos estão no tabuleiro."
-			_board.set_input_enabled(false)
-			_register_win()
-			_update_hud()
-			_show_victory_overlay()
-			return
-	_update_hud()
+			_sound.play("cat_correct")
+			_finish_action("Parabéns! Todos os gatos estão no tabuleiro.", true, false)
+		"wrong":
+			_sound.play("cat_wrong")
+			_haptic(65)
+			_finish_action("Gato errado! Você perdeu 1 coração. Toque no X vermelho para limpar.", false, false)
+		"fail":
+			_sound.play("cat_wrong")
+			_haptic(120)
+			_finish_action("Gato errado! Seus corações acabaram.", false, true)
 
-func _schedule_fail_overlay() -> void:
-	var token: int = _overlay_token
-	await get_tree().create_timer(0.55).timeout
-	if token != _overlay_token or not is_inside_tree():
+func _on_drag_begin(row: int, col: int) -> void:
+	if not _can_interact():
 		return
-	if _game != null and _game.game_over and not _overlay_root.visible:
-		_show_fail_overlay()
+	_drag_painted = false
+	_drag_count = 0
+	_paint_drag_cell(row, col)
 
-func _on_hint_pressed() -> void:
-	if _game == null or _overlay_root.visible or _game.game_over or _game.completed:
+func _on_drag_cells(cells: Array) -> void:
+	if not _can_interact():
 		return
-	var hint: Dictionary = HintEngine.next_hint(_game.size, _game.regions, _game.solution, _game.cells)
-	if hint.is_empty():
-		_hint_label.text = "Todos os gatos já estão no tabuleiro."
+	for cell_variant in cells:
+		var cell: Vector2i = cell_variant
+		_paint_drag_cell(cell.x, cell.y)
+
+func _paint_drag_cell(row: int, col: int) -> void:
+	var result: Dictionary = _game.paint_x(row, col)
+	if String(result.get("type", "")) == "mark":
+		_drag_painted = true
+		_drag_count += 1
+		_board.set_cell_state(row, col, _game.get_cell(row, col))
+		_sound.play_mark_x()
+
+func _on_drag_finished() -> void:
+	if not _drag_painted:
 		return
-	var cell: Vector2i = hint["cell"]
-	var text: String = String(hint["text"])
-	if _game.get_cell(cell.x, cell.y) == GameLogic.CellState.MARK:
-		text += " A casa está com X: toque nela para limpar e depois coloque o gato."
-	_board.set_highlight(cell)
-	_hint_label.text = text
+	_drag_painted = false
+	var count: int = _drag_count
+	_finish_action("%d X marcado%s com o arrasto." % [count, "" if count == 1 else "s"])
 
 func _on_undo_pressed() -> void:
-	if _game == null or _overlay_root.visible or _game.game_over or _game.completed:
+	if not _can_interact():
 		return
 	if _game.undo():
 		_refresh_board_from_state()
@@ -577,23 +1674,498 @@ func _on_restart_pressed() -> void:
 	if _game == null:
 		return
 	_overlay_token += 1
+	_hint_token += 1
+	_challenge_token += 1
 	_overlay_root.visible = false
+	_hint_root.visible = false
+	_hint_glow.clear_hint()
+	_challenge_root.visible = false
+	_pending_hint = {}
+	_challenge_mode = ""
 	_game.restart()
-	_set_mark_mode(false)
 	_refresh_board_from_state()
 	_update_hud()
 	_hint_label.text = _default_tip()
 	_save_session()
 
 # ---------------------------------------------------------------------------
+# Dica explicada e desafio de matemática
+# ---------------------------------------------------------------------------
+
+func _player_band() -> int:
+	return clampi(int(_profile.get("player_level", 1)), SaveManager.PLAYER_LEVEL_MIN, SaveManager.PLAYER_LEVEL_MAX)
+
+func _challenge_band_now() -> int:
+	if _game == null:
+		return 1
+	var total: int = int(_profile.get("hints_used_total", 0)) + int(_profile.get("reveals_used_total", 0))
+	var session: int = _game.hints_used + _game.reveals_used
+	return MathChallenge.combine_band(_player_band(), total, session)
+
+func _question_band_label(band_value: int) -> String:
+	match clampi(band_value, 0, 2):
+		0: return "Fácil"
+		1: return "Média"
+		_: return "Avançada"
+
+func _update_challenge_badges() -> void:
+	_player_level_badge.text = "Nível: %s" % MathChallenge.band_name(_player_band())
+	_challenge_level_badge.text = "Pergunta: %s" % _question_band_label(_challenge_band)
+
+## Recalcula a faixa da próxima pergunta (nivelamento adaptativo + uso)
+## e atualiza os selos discretos da tela.
+func _refresh_challenge_band() -> int:
+	_challenge_band = _challenge_band_now()
+	_update_challenge_badges()
+	return _challenge_band
+
+func _record_challenge_answer(correct: bool, elapsed_ms: int) -> void:
+	SaveManager.record_challenge_result(_profile, correct, maxi(0, elapsed_ms))
+	SaveManager.save_data(_profile)
+
+func _sync_challenge_hearts() -> void:
+	for i in range(_challenge_hearts.size()):
+		var heart: HeartArt = _challenge_hearts[i]
+		heart.scale = Vector2.ONE
+		heart.modulate = Color.WHITE
+		heart.filled = _game != null and i < _game.hearts
+
+## Perde uma vida por erro na pergunta. Devolve true se o jogo acabou.
+func _apply_challenge_mistake() -> bool:
+	if _game == null:
+		return false
+	var hearts_before: int = _game.hearts
+	var result: Dictionary = _game.register_challenge_mistake()
+	var result_kind: String = String(result.get("type", "blocked"))
+	if result_kind == "blocked":
+		return false
+	var lost_index: int = clampi(hearts_before - 1, 0, _challenge_hearts.size() - 1)
+	for i in range(_challenge_hearts.size()):
+		var heart: HeartArt = _challenge_hearts[i]
+		if i == lost_index:
+			_animate_lost_heart(heart)
+		else:
+			if not heart.filled:
+				continue
+			heart.filled = i < _game.hearts
+	_update_hud()
+	_save_session()
+	return result_kind == "fail"
+
+func _animate_lost_heart(heart: HeartArt) -> void:
+	heart.pivot_offset = heart.size * 0.5
+	heart.filled = true
+	heart.scale = Vector2.ONE
+	heart.modulate = Color.WHITE
+	var tween: Tween = create_tween()
+	tween.tween_property(heart, "scale", Vector2(1.38, 1.38), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(heart, "modulate", Color(1.0, 0.45, 0.42, 1.0), 0.12)
+	tween.tween_callback(_mark_heart_empty.bind(heart))
+	tween.tween_property(heart, "scale", Vector2(0.72, 0.72), 0.15)
+	tween.parallel().tween_property(heart, "modulate", Color(1, 1, 1, 0.50), 0.15)
+	tween.tween_property(heart, "scale", Vector2.ONE, 0.16)
+	tween.parallel().tween_property(heart, "modulate", Color.WHITE, 0.16)
+
+func _mark_heart_empty(heart: HeartArt) -> void:
+	if is_instance_valid(heart):
+		heart.filled = false
+
+func _on_hint_pressed() -> void:
+	if not _can_interact():
+		return
+	var hint: Dictionary = HintEngine.next_hint(_game.size, _game.regions, _game.solution, _game.cells)
+	if hint.is_empty():
+		_hint_label.text = "Todos os gatos já estão no tabuleiro."
+		return
+	_pending_hint = hint
+	if String(hint.get("type", "none")) == "none":
+		# Sem regra segura: mostra a mensagem honesta direto, sem cobrar pergunta.
+		_open_hint_overlay(hint)
+		return
+	_start_math_challenge()
+
+func _start_math_challenge() -> void:
+	_challenge_mode = "hint_math"
+	_challenge_token += 1
+	_math_locked = false
+	_math_input = ""
+	_challenge_title.text = "Dica explicada"
+	_challenge_subtitle.text = "Resolva a conta para liberar a dica explicada. Cada erro custa uma vida; acertar não custa nada."
+	_challenge_feedback.text = "Digite a resposta e toque em Conferir resposta."
+	_challenge_feedback.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	_math_box.visible = true
+	_mc_box.visible = false
+	_sync_challenge_hearts()
+	_new_math_problem()
+	_challenge_root.visible = true
+	_board.set_input_enabled(false)
+
+func _new_math_problem() -> void:
+	var band: int = _refresh_challenge_band()
+	var previous_text: String = String(_math_current.get("text", ""))
+	var chosen: Dictionary = {}
+	for attempt in range(12):
+		chosen = MathChallenge.generate(band, _rng)
+		if String(chosen.get("text", "")) != previous_text:
+			break
+	_math_current = chosen
+	_math_input = ""
+	_challenge_shown_ms = Time.get_ticks_msec()
+	_update_answer_display()
+	_math_prompt.text = "%d %s %d =" % [int(chosen["left"]), String(chosen["symbol"]), int(chosen["right"])]
+
+func _update_answer_display() -> void:
+	if _math_input == "":
+		_answer_label.text = "?"
+	elif _math_input == "-":
+		_answer_label.text = "−"
+	else:
+		_answer_label.text = _math_input.replace("-", "−")
+
+func _on_key_pressed(key: String) -> void:
+	if _challenge_mode != "hint_math" or _math_locked or not _challenge_root.visible:
+		return
+	if key == "Apagar":
+		if _math_input.length() > 0:
+			_math_input = _math_input.substr(0, _math_input.length() - 1)
+	elif key == "±":
+		if _math_input.begins_with("-"):
+			_math_input = _math_input.substr(1)
+		else:
+			_math_input = "-" + _math_input
+	elif key.length() == 1 and key >= "0" and key <= "9":
+		var negative: bool = _math_input.begins_with("-")
+		var digits: String = _math_input.trim_prefix("-")
+		if digits == "0":
+			digits = key
+		elif digits.length() < 6:
+			digits += key
+		_math_input = ("-" if negative else "") + digits
+	_update_answer_display()
+
+func _on_math_check_pressed() -> void:
+	if _challenge_mode != "hint_math" or _math_locked or not _challenge_root.visible:
+		return
+	if _math_input == "" or _math_input == "-":
+		_challenge_feedback.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+		_challenge_feedback.text = "Digite sua resposta primeiro."
+		return
+	var given: int = int(_math_input)
+	var expected: int = int(_math_current.get("answer", 0))
+	var token: int = _challenge_token
+	var elapsed: int = maxi(0, Time.get_ticks_msec() - _challenge_shown_ms)
+	var is_correct: bool = given == expected
+	_record_challenge_answer(is_correct, elapsed)
+	if is_correct:
+		_math_locked = true
+		_challenge_feedback.add_theme_color_override("font_color", COLOR_OK)
+		_challenge_feedback.text = "Isso! %d %s %d = %d. Dica liberada!" % [
+			int(_math_current["left"]), String(_math_current["symbol"]), int(_math_current["right"]), expected
+		]
+		_sound.play("answer_right")
+		await get_tree().create_timer(0.65).timeout
+		if token != _challenge_token or not _challenge_root.visible:
+			return
+		_close_challenge_overlay()
+		_open_hint_overlay(_pending_hint)
+	else:
+		_math_locked = true
+		_challenge_feedback.add_theme_color_override("font_color", COLOR_ERR)
+		_challenge_feedback.text = "Ops! Resposta errada — você perdeu uma vida. A conta era %d %s %d = %d." % [
+			int(_math_current["left"]), String(_math_current["symbol"]), int(_math_current["right"]), expected
+		]
+		_sound.play("life_lost")
+		_haptic(80)
+		var ended: bool = _apply_challenge_mistake()
+		await get_tree().create_timer(1.25).timeout
+		if token != _challenge_token or not _challenge_root.visible:
+			return
+		if ended:
+			_close_challenge_overlay()
+			_show_fail_overlay()
+			return
+		_math_locked = false
+		_new_math_problem()
+		_challenge_feedback.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+		_challenge_feedback.text = "Aqui vai outra conta. Cada erro custa uma vida; você pode voltar ao tabuleiro quando quiser."
+
+func _close_challenge_overlay() -> void:
+	_challenge_root.visible = false
+	_challenge_token += 1
+	_challenge_mode = ""
+	_math_locked = false
+	_mc_locked = false
+	if _can_interact():
+		_board.set_input_enabled(true)
+
+func _on_challenge_back_pressed() -> void:
+	var was_mode: String = _challenge_mode
+	var had_pending: bool = not _pending_hint.is_empty()
+	_close_challenge_overlay()
+	_pending_hint = {}
+	if was_mode == "hint_math":
+		_hint_label.text = "Dica cancelada. Nenhuma conta foi aplicada." if had_pending else "Dica cancelada."
+	elif was_mode == "reveal_mc":
+		_hint_label.text = "Revelação cancelada. Nenhum gato foi revelado."
+
+func _open_hint_overlay(hint: Dictionary) -> void:
+	_hint_token += 1
+	_pending_hint = hint
+	var kind: String = String(hint.get("type", "none"))
+	_hint_root.visible = true
+	_board.set_input_enabled(false)
+	var targets: Array = []
+	for cell_variant in hint.get("cells", []):
+		targets.append(cell_variant)
+	var context: Array = []
+	for cell_variant in hint.get("context", []):
+		if not context.has(cell_variant):
+			context.append(cell_variant)
+	for cell_variant in hint.get("highlight", []):
+		if not targets.has(cell_variant) and not context.has(cell_variant):
+			context.append(cell_variant)
+	_hint_glow.set_hint(targets, context)
+	_hint_text.text = String(hint.get("text", ""))
+	if kind == "none":
+		_hint_mode = "none"
+		_hint_kind_label.text = "NENHUMA REGRA SEGURA AGORA"
+		_hint_title.text = "Sem dica segura agora"
+		_hint_primary.text = "Revelar um gato"
+		_hint_secondary.text = "Fechar"
+	else:
+		_hint_mode = "apply"
+		_hint_kind_label.text = _unit_badge(String(hint.get("unit", "")))
+		_hint_title.text = "Dica explicada"
+		_hint_primary.text = "Aplicar automaticamente"
+		_hint_secondary.text = "Fechar sem aplicar"
+
+func _unit_badge(unit: String) -> String:
+	match unit:
+		"cat": return "ELIMINAÇÃO PELO GATO"
+		"region": return "REGRA DA REGIÃO"
+		"row": return "REGRA DA LINHA"
+		"col": return "REGRA DA COLUNA"
+		_: return "DICA DO GATO LÓGICO"
+
+func _hide_hint_overlay(enable_board: bool = true) -> void:
+	_hint_root.visible = false
+	_hint_token += 1
+	_hint_glow.clear_hint()
+	_pending_hint = {}
+	_hint_mode = ""
+	if enable_board and _can_interact():
+		_board.set_input_enabled(true)
+
+func _on_hint_primary_pressed() -> void:
+	if not _hint_root.visible:
+		return
+	if _hint_mode == "none":
+		_hide_hint_overlay(true)
+		_on_reveal_pressed()
+		return
+	var hint: Dictionary = _pending_hint
+	var result: Dictionary = _game.apply_hint(hint)
+	var result_kind: String = String(result.get("type", "blocked"))
+	var changed: int = 0
+	if result_kind == "mark_many":
+		changed = int(result.get("changed", 0))
+	elif result_kind == "cat" or result_kind == "win" or result_kind == "wrong" or result_kind == "fail":
+		changed = 1
+	_hide_hint_overlay(true)
+	if changed <= 0:
+		_hint_label.text = "Nada mudou: essa dica já estava aplicada no tabuleiro."
+		return
+	_game.hints_used += 1
+	_profile["hints_used_total"] = int(_profile.get("hints_used_total", 0)) + 1
+	_board.sync_from_game(_game.cells)
+	var message: String = ""
+	match result_kind:
+		"mark_many":
+			_sound.play_mark_x(1.0)
+			message = "Dica aplicada: %d casa%s marcada%s com X." % [changed, "" if changed == 1 else "s", "" if changed == 1 else "s"]
+		"cat":
+			_sound.play("cat_correct")
+			message = "Dica aplicada: gato colocado em (coluna %d, linha %d)." % [int(result.get("col", 0)) + 1, int(result.get("row", 0)) + 1]
+		"win":
+			_sound.play("cat_correct")
+			message = "Dica aplicada! Todos os gatos estão no tabuleiro."
+		"wrong", "fail":
+			_sound.play("cat_wrong")
+			message = "A dica tentou colocar um gato, mas a casa não era a certa."
+		_:
+			message = "Dica aplicada."
+	_finish_action(message, result_kind == "win", result_kind == "fail")
+
+func _on_hint_secondary_pressed() -> void:
+	if not _hint_root.visible:
+		return
+	var was_none: bool = _hint_mode == "none"
+	_hide_hint_overlay(true)
+	if was_none:
+		_hint_label.text = "Tudo bem. Você pode tentar a dica de novo quando quiser."
+	else:
+		_hint_label.text = "Dica fechada sem aplicar. A conta não foi cobrada."
+
+# ---------------------------------------------------------------------------
+# Revelar gato (pergunta de múltipla escolha)
+# ---------------------------------------------------------------------------
+
+func _on_reveal_pressed() -> void:
+	if not _can_interact():
+		return
+	if _game.count_cats() >= _game.size:
+		_hint_label.text = "Todos os gatos já estão no tabuleiro."
+		return
+	_start_mc_challenge()
+
+func _start_mc_challenge() -> void:
+	_challenge_mode = "reveal_mc"
+	_challenge_token += 1
+	_mc_locked = false
+	_challenge_title.text = "Revelar um gato"
+	_challenge_subtitle.text = "Acerte a pergunta para revelar uma casa com gato. Cada erro custa uma vida; acertar não custa nada."
+	_challenge_feedback.text = "Escolha uma das alternativas."
+	_challenge_feedback.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	_math_box.visible = false
+	_mc_box.visible = true
+	_sync_challenge_hearts()
+	_present_mc_question()
+	_challenge_root.visible = true
+	_board.set_input_enabled(false)
+
+func _present_mc_question() -> void:
+	_mc_locked = false
+	_refresh_challenge_band()
+	_mc_current = QuestionBank.pick(_challenge_band, _recent_questions, _rng)
+	var question_id: String = String(_mc_current.get("id", ""))
+	_recent_questions.append(question_id)
+	if _recent_questions.size() > 40:
+		_recent_questions.pop_front()
+	_profile["recent_question_ids"] = _recent_questions.duplicate()
+	SaveManager.save_data(_profile)
+	_mc_question_label.text = String(_mc_current.get("text", ""))
+	for child in _mc_options_box.get_children():
+		_mc_options_box.remove_child(child)
+		child.queue_free()
+	_mc_buttons.clear()
+	var options: Array = _mc_current.get("options", [])
+	for i in range(options.size()):
+		var option_btn := AppTheme.make_option_button(String(options[i]), 18)
+		option_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		option_btn.pressed.connect(_on_mc_option_pressed.bind(i))
+		_mc_options_box.add_child(option_btn)
+		_mc_buttons.append(option_btn)
+	_challenge_shown_ms = Time.get_ticks_msec()
+
+func _on_mc_option_pressed(index: int) -> void:
+	if _challenge_mode != "reveal_mc" or _mc_locked or not _challenge_root.visible:
+		return
+	_mc_locked = true
+	var correct_index: int = int(_mc_current.get("answer", -1))
+	var options: Array = _mc_current.get("options", [])
+	for i in range(_mc_buttons.size()):
+		var option_btn: Button = _mc_buttons[i]
+		option_btn.disabled = true
+		if i == correct_index:
+			AppTheme.style_option_state(option_btn, "correct")
+		elif i == index:
+			AppTheme.style_option_state(option_btn, "wrong")
+		else:
+			AppTheme.style_option_state(option_btn, "normal")
+	var token: int = _challenge_token
+	var elapsed: int = maxi(0, Time.get_ticks_msec() - _challenge_shown_ms)
+	var is_correct: bool = index == correct_index
+	_record_challenge_answer(is_correct, elapsed)
+	var explanation: String = String(_mc_current.get("explanation", ""))
+	if is_correct:
+		_challenge_feedback.add_theme_color_override("font_color", COLOR_OK)
+		_challenge_feedback.text = "Isso mesmo! %s" % explanation
+		_sound.play("answer_right")
+		await get_tree().create_timer(1.55).timeout
+		if token != _challenge_token or not _challenge_root.visible:
+			return
+		_close_challenge_overlay()
+		_do_reveal_cat()
+	else:
+		_challenge_feedback.add_theme_color_override("font_color", COLOR_ERR)
+		var correct_text: String = String(options[correct_index]) if correct_index >= 0 and correct_index < options.size() else ""
+		_challenge_feedback.text = "Ops! Você perdeu uma vida. A resposta certa era: %s. %s" % [correct_text, explanation]
+		_sound.play("life_lost")
+		_haptic(80)
+		var ended: bool = _apply_challenge_mistake()
+		await get_tree().create_timer(3.4).timeout
+		if token != _challenge_token or not _challenge_root.visible:
+			return
+		if ended:
+			_close_challenge_overlay()
+			_show_fail_overlay()
+			return
+		_present_mc_question()
+		_challenge_feedback.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+		_challenge_feedback.text = "Aqui vai outra pergunta. Cada erro custa uma vida; você pode voltar ao tabuleiro quando quiser."
+
+func _do_reveal_cat() -> void:
+	if _game == null or _game.completed or _game.game_over:
+		return
+	var target := Vector2i(-1, -1)
+	for r in range(_game.size):
+		var c: int = int(_game.solution[r])
+		if _game.get_cell(r, c) != GameLogic.CellState.CAT:
+			target = Vector2i(r, c)
+			break
+	if target.x < 0:
+		_hint_label.text = "Todos os gatos já estão no tabuleiro."
+		return
+	var result: Dictionary = _game.reveal_cat(target.x, target.y)
+	var result_kind: String = String(result.get("type", "blocked"))
+	if result_kind == "blocked":
+		_hint_label.text = "Não foi possível revelar um gato agora."
+		return
+	_game.reveals_used += 1
+	_profile["reveals_used_total"] = int(_profile.get("reveals_used_total", 0)) + 1
+	_board.sync_from_game(_game.cells)
+	_board.flash_cell(target, Color("#FFF1A8"))
+	_sound.play("reveal")
+	var message: String = "Gato revelado em (coluna %d, linha %d)." % [target.y + 1, target.x + 1]
+	if result_kind == "win":
+		message = "Gato revelado em (coluna %d, linha %d). Todos os gatos estão no tabuleiro!" % [target.y + 1, target.x + 1]
+	_finish_action(message, result_kind == "win", false)
+
+# ---------------------------------------------------------------------------
 # Vitória e falha
 # ---------------------------------------------------------------------------
 
+func _schedule_victory_overlay() -> void:
+	var token: int = _overlay_token
+	await get_tree().create_timer(0.62).timeout
+	if token != _overlay_token or not is_inside_tree():
+		return
+	if _game != null and _game.completed and _game_root.visible and not _hint_root.visible and not _challenge_root.visible:
+		_show_victory_overlay()
+
+func _schedule_fail_overlay() -> void:
+	var token: int = _overlay_token
+	await get_tree().create_timer(0.58).timeout
+	if token != _overlay_token or not is_inside_tree():
+		return
+	if _game != null and _game.game_over and not _overlay_root.visible:
+		_show_fail_overlay()
+
 func _show_victory_overlay() -> void:
-	_overlay_mode = "win"
-	_overlay_title.text = "Parabéns!"
+	var is_daily: bool = _game.kind == "daily"
+	_overlay_mode = "daily_win" if is_daily else "win"
+	_overlay_title.text = "Desafio diário!" if is_daily else "Parabéns!"
 	_overlay_title.add_theme_color_override("font_color", AppTheme.ACCENT_DARK)
-	_overlay_subtitle.text = "Nível %d concluído! Todos os gatos no lugar." % _game.level
+	if is_daily:
+		var done_count: int = DailyChallenge.completed_count(_profile)
+		_overlay_subtitle.text = "Você completou o tabuleiro de %s! Um gato por linha, coluna e região." % _format_date_br(_game.daily_date)
+		_overlay_stats_label.text = "Pontuação: %d  •  Corações: %d\nDias diários completados: %d" % [_game.score, _game.hearts, done_count]
+	else:
+		_overlay_subtitle.text = "Nível %d concluído! Todos os gatos no lugar." % _game.level
+		_overlay_stats_label.text = "Pontuação: %d  •  Corações: %d\nDicas: %d  •  Revelações: %d" % [
+			_game.score, _game.hearts, _game.hints_used, _game.reveals_used
+		]
+	_overlay_stats_label.visible = true
 	var lines: Array = []
 	var index := 1
 	for cell_variant in _game.cat_cells():
@@ -602,16 +2174,69 @@ func _show_victory_overlay() -> void:
 		index += 1
 	_coords_label.text = "\n".join(lines)
 	_coords_panel.visible = true
-	_overlay_primary.text = "Próximo nível"
-	_overlay_secondary.text = "Voltar ao início"
+	_overlay_primary.text = "Voltar ao início" if is_daily else "Próximo nível"
+	_overlay_secondary.text = "Compartilhar" if is_daily else "Voltar ao início"
+	_overlay_secondary.visible = true
+	# No diário, o botão secundário compartilha; nas fases, volta ao início.
+	if not _overlay_secondary.pressed.is_connected(_on_daily_share_pressed):
+		_overlay_secondary.pressed.connect(_on_daily_share_pressed)
 	_overlay_root.visible = true
+
+func _on_daily_share_pressed() -> void:
+	if _overlay_mode == "daily_win":
+		_on_share_pressed()
+		# Mantém o overlay de conclusão visível; o status de compartilhar fica nas configurações.
+		# Copia também uma mensagem específica da conquista.
+		var text: String = "Completei o Desafio Diário do Gato Lógico de %s! 🐱🧩" % _format_date_br(_game.daily_date if _game != null else DailyChallenge.today_key())
+		DisplayServer.clipboard_set(text)
 
 func _show_fail_overlay() -> void:
 	_overlay_mode = "fail"
 	_overlay_title.text = "Fim dos corações"
 	_overlay_title.add_theme_color_override("font_color", AppTheme.ACCENT_DARK)
 	_overlay_subtitle.text = "Não foi dessa vez. Respire e tente de novo!"
+	_overlay_stats_label.visible = true
+	_overlay_stats_label.text = "Pontuação: %d  •  Dicas: %d  •  Revelações: %d" % [
+		_game.score, _game.hints_used, _game.reveals_used
+	]
 	_coords_panel.visible = false
 	_overlay_primary.text = "Tentar de novo"
 	_overlay_secondary.text = "Voltar ao início"
 	_overlay_root.visible = true
+
+# ---------------------------------------------------------------------------
+# Teclado físico (opcional, para quem joga no computador)
+# ---------------------------------------------------------------------------
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not (event is InputEventKey):
+		return
+	var key_event: InputEventKey = event
+	if not key_event.pressed or key_event.echo:
+		return
+	if key_event.keycode == KEY_ESCAPE:
+		if _challenge_root.visible:
+			_on_challenge_back_pressed()
+			get_viewport().set_input_as_handled()
+		elif _hint_root.visible:
+			_on_hint_secondary_pressed()
+			get_viewport().set_input_as_handled()
+		return
+	if _challenge_mode != "hint_math" or _math_locked or not _challenge_root.visible:
+		return
+	var keycode: int = key_event.keycode
+	if keycode >= KEY_0 and keycode <= KEY_9:
+		_on_key_pressed(str(keycode - KEY_0))
+		get_viewport().set_input_as_handled()
+	elif keycode >= KEY_KP_0 and keycode <= KEY_KP_9:
+		_on_key_pressed(str(keycode - KEY_KP_0))
+		get_viewport().set_input_as_handled()
+	elif keycode == KEY_MINUS or keycode == KEY_KP_SUBTRACT:
+		_on_key_pressed("±")
+		get_viewport().set_input_as_handled()
+	elif keycode == KEY_BACKSPACE:
+		_on_key_pressed("Apagar")
+		get_viewport().set_input_as_handled()
+	elif keycode == KEY_ENTER or keycode == KEY_KP_ENTER:
+		_on_math_check_pressed()
+		get_viewport().set_input_as_handled()

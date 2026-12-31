@@ -1,0 +1,3902 @@
+[
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Quanto é 47 + 38?",
+    "alternativas": [
+      "75",
+      "85",
+      "84",
+      "95"
+    ],
+    "correta": 1,
+    "explicacao": "47 + 38 = 85."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Quanto é 9 × 7?",
+    "alternativas": [
+      "56",
+      "72",
+      "63",
+      "81"
+    ],
+    "correta": 2,
+    "explicacao": "9 × 7 = 63."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Qual é a metade de 80?",
+    "alternativas": [
+      "40",
+      "30",
+      "45",
+      "160"
+    ],
+    "correta": 0,
+    "explicacao": "80 ÷ 2 = 40."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Quanto é 25% de 200?",
+    "alternativas": [
+      "25",
+      "75",
+      "100",
+      "50"
+    ],
+    "correta": 3,
+    "explicacao": "25% é um quarto; 200 ÷ 4 = 50."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Qual destes números é primo?",
+    "alternativas": [
+      "15",
+      "17",
+      "21",
+      "27"
+    ],
+    "correta": 1,
+    "explicacao": "17 só é divisível por 1 e por ele mesmo."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Quanto é −5 + 12?",
+    "alternativas": [
+      "−7",
+      "17",
+      "7",
+      "−17"
+    ],
+    "correta": 2,
+    "explicacao": "Partindo de −5 e avançando 12, chega-se a 7."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Quanto é 3²?",
+    "alternativas": [
+      "9",
+      "6",
+      "12",
+      "27"
+    ],
+    "correta": 0,
+    "explicacao": "3² = 3 × 3 = 9."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Qual é a raiz quadrada de 64?",
+    "alternativas": [
+      "6",
+      "7",
+      "32",
+      "8"
+    ],
+    "correta": 3,
+    "explicacao": "8 × 8 = 64."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Qual fração é equivalente a 2/3?",
+    "alternativas": [
+      "3/6",
+      "4/6",
+      "4/5",
+      "2/6"
+    ],
+    "correta": 1,
+    "explicacao": "Multiplicando numerador e denominador por 2, obtém-se 4/6."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "O número decimal 0,5 corresponde a qual fração?",
+    "alternativas": [
+      "1/5",
+      "5/100",
+      "1/2",
+      "2/5"
+    ],
+    "correta": 2,
+    "explicacao": "0,5 é metade de 1, ou seja, 1/2."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Qual é o MMC de 4 e 6?",
+    "alternativas": [
+      "12",
+      "24",
+      "10",
+      "2"
+    ],
+    "correta": 0,
+    "explicacao": "12 é o menor múltiplo comum de 4 e 6."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Qual é o MDC de 12 e 18?",
+    "alternativas": [
+      "3",
+      "9",
+      "36",
+      "6"
+    ],
+    "correta": 3,
+    "explicacao": "6 é o maior divisor comum de 12 e 18."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Quanto é 100 − 37?",
+    "alternativas": [
+      "73",
+      "63",
+      "67",
+      "53"
+    ],
+    "correta": 1,
+    "explicacao": "100 − 37 = 63."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Qual é o maior número entre −2, 0, 3 e −5?",
+    "alternativas": [
+      "0",
+      "−2",
+      "3",
+      "−5"
+    ],
+    "correta": 2,
+    "explicacao": "Na reta numérica, 3 é o que está mais à direita."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Simplificando a fração 5/10, obtemos:",
+    "alternativas": [
+      "1/2",
+      "5/5",
+      "1/5",
+      "2/1"
+    ],
+    "correta": 0,
+    "explicacao": "Dividindo numerador e denominador por 5, obtém-se 1/2."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Quanto é 2,5 + 1,5?",
+    "alternativas": [
+      "3,0",
+      "4,5",
+      "3,10",
+      "4,0"
+    ],
+    "correta": 3,
+    "explicacao": "2,5 + 1,5 = 4,0."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Qual destes números é par?",
+    "alternativas": [
+      "37",
+      "48",
+      "51",
+      "65"
+    ],
+    "correta": 1,
+    "explicacao": "48 é divisível por 2."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Qual destes números é divisível por 3?",
+    "alternativas": [
+      "124",
+      "125",
+      "123",
+      "127"
+    ],
+    "correta": 2,
+    "explicacao": "A soma dos algarismos de 123 é 6, que é divisível por 3."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Quanto é 10% de 350?",
+    "alternativas": [
+      "35",
+      "3,5",
+      "70",
+      "100"
+    ],
+    "correta": 0,
+    "explicacao": "10% de 350 é 350 ÷ 10 = 35."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "facil",
+    "pergunta": "Se 6 maçãs são divididas igualmente entre 2 pessoas, quantas cada uma recebe?",
+    "alternativas": [
+      "2",
+      "4",
+      "12",
+      "3"
+    ],
+    "correta": 3,
+    "explicacao": "6 ÷ 2 = 3 maçãs para cada pessoa."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Quanto é 3/4 + 1/2?",
+    "alternativas": [
+      "4/6",
+      "4/4",
+      "5/4",
+      "5/6"
+    ],
+    "correta": 2,
+    "explicacao": "1/2 = 2/4, e 3/4 + 2/4 = 5/4."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Um produto de R$ 150 tem desconto de 20%. Qual é o preço final?",
+    "alternativas": [
+      "R$ 120",
+      "R$ 130",
+      "R$ 100",
+      "R$ 30"
+    ],
+    "correta": 0,
+    "explicacao": "20% de 150 é 30, e 150 − 30 = 120."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Quanto é (−3)²?",
+    "alternativas": [
+      "−9",
+      "6",
+      "−6",
+      "9"
+    ],
+    "correta": 3,
+    "explicacao": "(−3) × (−3) = 9."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Quanto é √144 + 2³?",
+    "alternativas": [
+      "14",
+      "20",
+      "18",
+      "24"
+    ],
+    "correta": 1,
+    "explicacao": "√144 = 12 e 2³ = 8; 12 + 8 = 20."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Se 5 lápis custam R$ 10, quanto custam 8 lápis iguais?",
+    "alternativas": [
+      "R$ 13",
+      "R$ 15",
+      "R$ 16",
+      "R$ 40"
+    ],
+    "correta": 2,
+    "explicacao": "Cada lápis custa R$ 2, logo 8 custam R$ 16."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "O decimal 0,75 corresponde a qual fração irredutível?",
+    "alternativas": [
+      "3/4",
+      "75/10",
+      "7/5",
+      "3/5"
+    ],
+    "correta": 0,
+    "explicacao": "0,75 = 75/100 = 3/4."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Qual é o MMC de 8 e 12?",
+    "alternativas": [
+      "96",
+      "20",
+      "4",
+      "24"
+    ],
+    "correta": 3,
+    "explicacao": "24 é o menor múltiplo comum de 8 e 12."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Qual é o MDC de 24 e 36?",
+    "alternativas": [
+      "6",
+      "12",
+      "18",
+      "72"
+    ],
+    "correta": 1,
+    "explicacao": "12 é o maior divisor comum de 24 e 36."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Quanto é 2⁵?",
+    "alternativas": [
+      "10",
+      "16",
+      "32",
+      "64"
+    ],
+    "correta": 2,
+    "explicacao": "2⁵ = 2×2×2×2×2 = 32."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Como se escreve 45 000 em notação científica?",
+    "alternativas": [
+      "4,5 × 10⁴",
+      "45 × 10³",
+      "4,5 × 10⁵",
+      "0,45 × 10⁵"
+    ],
+    "correta": 0,
+    "explicacao": "45 000 = 4,5 × 10 000 = 4,5 × 10⁴."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "A dízima periódica 0,333... corresponde a qual fração?",
+    "alternativas": [
+      "3/10",
+      "1/9",
+      "3/11",
+      "1/3"
+    ],
+    "correta": 3,
+    "explicacao": "1 ÷ 3 = 0,333..., logo a fração é 1/3."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Quanto é −8 − (−3)?",
+    "alternativas": [
+      "−11",
+      "−5",
+      "5",
+      "11"
+    ],
+    "correta": 1,
+    "explicacao": "−8 − (−3) = −8 + 3 = −5."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Quanto é 2/3 × 9/4?",
+    "alternativas": [
+      "6/7",
+      "11/7",
+      "3/2",
+      "8/27"
+    ],
+    "correta": 2,
+    "explicacao": "2/3 × 9/4 = 18/12, que simplificado é 3/2."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Um valor passou de 80 para 100. Qual foi o aumento percentual?",
+    "alternativas": [
+      "25%",
+      "20%",
+      "30%",
+      "125%"
+    ],
+    "correta": 0,
+    "explicacao": "O aumento foi 20, e 20 é 25% de 80."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Qual é a decomposição em fatores primos de 60?",
+    "alternativas": [
+      "2 × 3 × 10",
+      "4 × 15",
+      "2³ × 3 × 5",
+      "2² × 3 × 5"
+    ],
+    "correta": 3,
+    "explicacao": "60 = 4 × 3 × 5 = 2² × 3 × 5."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Qual número racional está entre 1/2 e 1?",
+    "alternativas": [
+      "1/4",
+      "3/4",
+      "2/2",
+      "5/4"
+    ],
+    "correta": 1,
+    "explicacao": "3/4 = 0,75, que está entre 0,5 e 1."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Quanto é 7,2 ÷ 0,8?",
+    "alternativas": [
+      "0,9",
+      "8",
+      "9",
+      "90"
+    ],
+    "correta": 2,
+    "explicacao": "7,2 ÷ 0,8 = 72 ÷ 8 = 9."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Simplificando a razão 12 : 18, obtemos:",
+    "alternativas": [
+      "2 : 3",
+      "6 : 8",
+      "3 : 2",
+      "1 : 2"
+    ],
+    "correta": 0,
+    "explicacao": "Dividindo os dois termos por 6, obtém-se 2 : 3."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "Quanto é 10³ ÷ 10²?",
+    "alternativas": [
+      "100",
+      "1",
+      "10⁵",
+      "10"
+    ],
+    "correta": 3,
+    "explicacao": "Na divisão de potências de mesma base, subtraem-se os expoentes: 10¹ = 10."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "medio",
+    "pergunta": "A raiz quadrada de 50 está entre quais números inteiros?",
+    "alternativas": [
+      "6 e 7",
+      "7 e 8",
+      "8 e 9",
+      "25 e 26"
+    ],
+    "correta": 1,
+    "explicacao": "7² = 49 e 8² = 64, logo √50 está entre 7 e 8."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Quanto é (2³)² ÷ 2⁴?",
+    "alternativas": [
+      "2",
+      "8",
+      "4",
+      "16"
+    ],
+    "correta": 2,
+    "explicacao": "(2³)² = 2⁶, e 2⁶ ÷ 2⁴ = 2² = 4."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Simplificando √18, obtemos:",
+    "alternativas": [
+      "3√2",
+      "2√3",
+      "9√2",
+      "√9"
+    ],
+    "correta": 0,
+    "explicacao": "√18 = √(9×2) = 3√2."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "A dízima 0,272727... corresponde a qual fração irredutível?",
+    "alternativas": [
+      "27/100",
+      "27/90",
+      "3/10",
+      "3/11"
+    ],
+    "correta": 3,
+    "explicacao": "0,2727... = 27/99 = 3/11."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Um capital de R$ 1 000 rende juros simples de 2% ao mês. Quanto rende em 5 meses?",
+    "alternativas": [
+      "R$ 20",
+      "R$ 100",
+      "R$ 50",
+      "R$ 200"
+    ],
+    "correta": 1,
+    "explicacao": "Juros mensais de R$ 20 em 5 meses totalizam R$ 100."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Um capital de R$ 2 000 é aplicado a juros compostos de 10% ao mês. Qual é o montante ao fim de 2 meses?",
+    "alternativas": [
+      "R$ 2 200",
+      "R$ 2 400",
+      "R$ 2 420",
+      "R$ 2 440"
+    ],
+    "correta": 2,
+    "explicacao": "Após 1 mês há R$ 2 200; no 2º mês, 10% de 2 200 é 220, logo o montante é R$ 2 420."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Um preço de R$ 100 aumenta 20% e depois tem desconto de 20%. Qual é o preço final?",
+    "alternativas": [
+      "R$ 96",
+      "R$ 100",
+      "R$ 98",
+      "R$ 84"
+    ],
+    "correta": 0,
+    "explicacao": "100 vira 120, e 20% de desconto sobre 120 leva a 96."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Qual é o MMC de 12, 18 e 20?",
+    "alternativas": [
+      "360",
+      "120",
+      "60",
+      "180"
+    ],
+    "correta": 3,
+    "explicacao": "O MMC é 2² × 3² × 5 = 180."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Quanto é 2⁻³?",
+    "alternativas": [
+      "−8",
+      "1/8",
+      "−6",
+      "8"
+    ],
+    "correta": 1,
+    "explicacao": "2⁻³ = 1/2³ = 1/8."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Quanto é a raiz cúbica de 27 somada à raiz quadrada de 49?",
+    "alternativas": [
+      "12",
+      "9",
+      "10",
+      "16"
+    ],
+    "correta": 2,
+    "explicacao": "∛27 = 3 e √49 = 7; 3 + 7 = 10."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Quanto é (3 × 10⁵) × (2 × 10³)?",
+    "alternativas": [
+      "6 × 10⁸",
+      "6 × 10¹⁵",
+      "5 × 10⁸",
+      "6 × 10²"
+    ],
+    "correta": 0,
+    "explicacao": "Multiplicam-se os coeficientes e somam-se os expoentes: 6 × 10⁸."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Qual é o maior dos números 2¹⁰, 3⁶, 5⁴ e 10³?",
+    "alternativas": [
+      "2¹⁰",
+      "3⁶",
+      "5⁴",
+      "10³"
+    ],
+    "correta": 0,
+    "explicacao": "2¹⁰ = 1 024, 3⁶ = 729, 5⁴ = 625 e 10³ = 1 000; o maior é 2¹⁰."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Qual é a soma dos números primos entre 50 e 60?",
+    "alternativas": [
+      "53",
+      "112",
+      "165",
+      "109"
+    ],
+    "correta": 1,
+    "explicacao": "Os primos são 53 e 59, cuja soma é 112."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Qual é o menor número de três algarismos divisível por 2, 3 e 5 ao mesmo tempo?",
+    "alternativas": [
+      "100",
+      "105",
+      "120",
+      "150"
+    ],
+    "correta": 2,
+    "explicacao": "O menor múltiplo comum de 2, 3 e 5 é 30, e o primeiro de três algarismos é 120."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Duas fitas, de 48 cm e 72 cm, serão cortadas em pedaços iguais, do maior tamanho possível, sem sobras. Quantos pedaços serão obtidos ao todo?",
+    "alternativas": [
+      "24 pedaços",
+      "3 pedaços",
+      "6 pedaços",
+      "5 pedaços"
+    ],
+    "correta": 3,
+    "explicacao": "O MDC de 48 e 72 é 24, logo cada pedaço mede 24 cm: 48 ÷ 24 = 2 e 72 ÷ 24 = 3, totalizando 5 pedaços."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Qual destes números é irracional?",
+    "alternativas": [
+      "0,75",
+      "1/3",
+      "√16",
+      "√2"
+    ],
+    "correta": 3,
+    "explicacao": "√2 não pode ser escrito como fração de inteiros."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Quanto é (−2)³ + 3² − √16?",
+    "alternativas": [
+      "3",
+      "−3",
+      "−7",
+      "5"
+    ],
+    "correta": 1,
+    "explicacao": "−8 + 9 − 4 = −3."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Quanto é 30% de 30% de 1 000?",
+    "alternativas": [
+      "300",
+      "60",
+      "90",
+      "900"
+    ],
+    "correta": 2,
+    "explicacao": "30% de 1 000 é 300, e 30% de 300 é 90."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "A dízima 1,666... corresponde a qual fração irredutível?",
+    "alternativas": [
+      "5/3",
+      "16/10",
+      "6/5",
+      "5/6"
+    ],
+    "correta": 0,
+    "explicacao": "1,666... = 1 + 2/3 = 5/3."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Quanto é (√5)² + 4⁰?",
+    "alternativas": [
+      "9",
+      "5",
+      "1",
+      "6"
+    ],
+    "correta": 3,
+    "explicacao": "(√5)² = 5 e 4⁰ = 1; 5 + 1 = 6."
+  },
+  {
+    "unidade": "numeros",
+    "dificuldade": "avancado",
+    "pergunta": "Simplificando √50 + √18, obtemos:",
+    "alternativas": [
+      "√68",
+      "8√2",
+      "5√2",
+      "8√68"
+    ],
+    "correta": 1,
+    "explicacao": "√50 = 5√2 e √18 = 3√2, logo a soma é 8√2."
+  },
+  {
+    "alternativas": [
+      "10",
+      "11",
+      "13",
+      "8"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "2 · 3 + 5 = 6 + 5 = 11.",
+    "pergunta": "Se x = 3, qual é o valor de 2x + 5?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "5a",
+      "6a",
+      "5a²",
+      "a"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "Somamos os coeficientes: 3 + 2 = 5, logo 5a.",
+    "pergunta": "Simplificando 3a + 2a, obtemos:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "19",
+      "7",
+      "5",
+      "4"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "x = 12 − 7 = 5.",
+    "pergunta": "Qual é a solução de x + 7 = 12?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "36",
+      "20",
+      "16",
+      "9"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "x = 18 ÷ 2 = 9.",
+    "pergunta": "Qual é a solução de 2x = 18?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "9",
+      "10",
+      "12",
+      "16"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "A sequência aumenta de 2 em 2, então vem o 10.",
+    "pergunta": "Na sequência 2, 4, 6, 8, ..., qual é o próximo termo?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "R$ 20",
+      "R$ 30",
+      "R$ 25",
+      "R$ 18"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "Cada quilo custa R$ 5, logo 5 kg custam R$ 25.",
+    "pergunta": "Se 3 kg de arroz custam R$ 15, quanto custam 5 kg, mantido o preço por quilo?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "13",
+      "5",
+      "36",
+      "−5"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "x = 9 + 4 = 13.",
+    "pergunta": "Qual é a solução de x − 4 = 9?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "3x + 2",
+      "x + 6",
+      "3x + 5",
+      "3x + 6"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "Multiplicamos o 3 pelos dois termos: 3x + 6.",
+    "pergunta": "Desenvolvendo 3(x + 2), obtemos:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "4",
+      "5",
+      "6",
+      "3"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "f(4) = 4 + 1 = 5.",
+    "pergunta": "Se f(x) = x + 1, qual é o valor de f(4)?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "x > 9",
+      "x < 5",
+      "x > 5",
+      "x > 14"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "Subtraindo 2 dos dois lados: x > 5.",
+    "pergunta": "A inequação x + 2 > 7 equivale a:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "25",
+      "20",
+      "24",
+      "32"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "São os quadrados 1², 2², 3², 4²; o próximo é 5² = 25.",
+    "pergunta": "Na sequência 1, 4, 9, 16, ..., qual é o próximo termo?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "6y",
+      "3y − 3",
+      "5y + 1",
+      "3y + 3"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "5y − 2y = 3y, e o +3 permanece: 3y + 3.",
+    "pergunta": "Simplificando 5y − 2y + 3, obtemos:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "1",
+      "5",
+      "3",
+      "15"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "3x = 15, logo x = 5.",
+    "pergunta": "Qual é a solução de 3x − 6 = 9?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "8",
+      "2",
+      "16",
+      "44"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "a² = 4 · 4 = 16.",
+    "pergunta": "Se a = 4, qual é o valor de a²?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "17",
+      "16",
+      "18",
+      "15"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "A sequência aumenta de 3 em 3, então vem o 17.",
+    "pergunta": "Na sequência 5, 8, 11, 14, ..., qual é o próximo termo?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "2 xícaras",
+      "6 xícaras",
+      "8 xícaras",
+      "4 xícaras"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "Dobrou o número de pessoas, dobra a farinha: 4 xícaras.",
+    "pergunta": "Uma receita para 4 pessoas usa 2 xícaras de farinha. Para 8 pessoas, mantida a proporção, serão necessárias:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "2a + b",
+      "2a + 2b",
+      "a + 2b",
+      "2ab"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "O 2 multiplica os dois termos: 2a + 2b.",
+    "pergunta": "Desenvolvendo 2(a + b), obtemos:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "x + 2",
+      "2x",
+      "x/2",
+      "x²"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "O dobro de x é 2 vezes x, ou seja, 2x.",
+    "pergunta": "Qual expressão representa o dobro de um número x?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "8",
+      "7",
+      "9",
+      "6"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "y aumenta de 2 em 2, então depois do 6 vem o 8.",
+    "pergunta": "Uma tabela de uma função mostra: x = 0 → y = 2; x = 1 → y = 4; x = 2 → y = 6. Seguindo o padrão, para x = 3, y vale:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "10",
+      "4",
+      "7/3",
+      "21"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "x = 7 · 3 = 21.",
+    "pergunta": "Qual é a solução de x/3 = 7?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "12",
+      "3",
+      "6",
+      "−6"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "2x − x = 9 − 3, logo x = 6.",
+    "pergunta": "Qual é a solução de 2x + 3 = x + 9?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "4",
+      "3",
+      "5",
+      "6"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "Somando as equações: 3x = 12, logo x = 4.",
+    "pergunta": "No sistema 2x + y = 11 e x − y = 1, qual é o valor de x?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "x² + 25",
+      "x² + 5x + 25",
+      "x² + 10x + 5",
+      "x² + 10x + 25"
+    ],
+    "correta": 3,
+    "dificuldade": "medio",
+    "explicacao": "(x + 5)² = x² + 2·x·5 + 25 = x² + 10x + 25.",
+    "pergunta": "Desenvolvendo (x + 5)², obtemos:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "(x − 9)(x + 9)",
+      "(x − 3)(x + 3)",
+      "(x − 3)²",
+      "x(x − 9)"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "É diferença de quadrados: x² − 3² = (x − 3)(x + 3).",
+    "pergunta": "Fatorando x² − 9, obtemos:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "−2 e −3",
+      "1 e 6",
+      "2 e 3",
+      "5 e 6"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "2 + 3 = 5 e 2 · 3 = 6, logo as raízes são 2 e 3.",
+    "pergunta": "Quais são as raízes de x² − 5x + 6 = 0?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "1,5",
+      "3",
+      "−1,5",
+      "0"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "2x − 3 = 0 implica x = 3/2 = 1,5.",
+    "pergunta": "Para f(x) = 2x − 3, o valor de x tal que f(x) = 0 é:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "x > 1",
+      "x < 5",
+      "x > 10",
+      "x > 5"
+    ],
+    "correta": 3,
+    "dificuldade": "medio",
+    "explicacao": "2x > 10, logo x > 5.",
+    "pergunta": "A inequação 2x − 4 > 6 equivale a:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "40",
+      "39",
+      "43",
+      "36"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "a₁₀ = 3 + 9 · 4 = 3 + 36 = 39.",
+    "pergunta": "Numa progressão aritmética com primeiro termo 3 e razão 4, qual é o 10º termo?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "20 dias",
+      "6 dias",
+      "5 dias",
+      "12 dias"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "É proporção inversa: dobrou os operários, cai pela metade o tempo: 5 dias.",
+    "pergunta": "Se 6 operários fazem um serviço em 10 dias, em quantos dias 12 operários fariam o mesmo serviço, mantido o ritmo?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "6x − 6",
+      "6x − 3",
+      "2x − 6",
+      "6x + 6"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "2x − 6 + 4x = 6x − 6.",
+    "pergunta": "Simplificando 2(x − 3) + 4x, obtemos:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "5",
+      "30",
+      "2,5",
+      "6"
+    ],
+    "correta": 3,
+    "dificuldade": "medio",
+    "explicacao": "Multiplicando por 6: 3x + 2x = 30, logo x = 6.",
+    "pergunta": "Qual é a solução de x/2 + x/3 = 5?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "−2",
+      "2",
+      "4",
+      "3"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "x do vértice = −b/(2a) = 4/2 = 2.",
+    "pergunta": "O vértice da parábola f(x) = x² − 4x + 3 tem abscissa (x do vértice) igual a:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "R$ 3",
+      "R$ 7",
+      "R$ 4",
+      "R$ 5,50"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "Subtraindo as compras, sobra uma caneta: 11 − 7 = R$ 4.",
+    "pergunta": "Duas canetas e um lápis custam R$ 11. Uma caneta e um lápis custam R$ 7. Quanto custa uma caneta?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "x² − 16",
+      "x² + 16",
+      "x² − 8x + 16",
+      "x² − 4"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "Produto da soma pela diferença: x² − 4² = x² − 16.",
+    "pergunta": "Desenvolvendo (x − 4)(x + 4), obtemos:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "108",
+      "60",
+      "72",
+      "162"
+    ],
+    "correta": 3,
+    "dificuldade": "medio",
+    "explicacao": "Cada termo é o triplo do anterior: 54 · 3 = 162.",
+    "pergunta": "Na sequência 2, 6, 18, 54, ..., qual é o próximo termo?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "f(x) = 2x − 1",
+      "f(x) = (1/2)x − 1",
+      "f(x) = −x + 2",
+      "f(x) = (1/2)x + 1"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "A reta sobe 1 a cada 2 em x e começa em −1: f(x) = (1/2)x − 1.",
+    "pergunta": "O gráfico de uma função afim é uma reta que cruza o eixo y em −1 e o eixo x em 2. Essa função é:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "3x(2x + 9)",
+      "6x(x + 9)",
+      "3x(2x + 3)",
+      "x(6x + 3)"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "O fator comum é 3x: 6x² + 9x = 3x(2x + 3).",
+    "pergunta": "Fatorando 6x² + 9x, colocando o fator comum em evidência, obtemos:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "11",
+      "7",
+      "1",
+      "−11"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "3x − 6 = 2x + 5 implica x = 11.",
+    "pergunta": "Qual é a solução de 3(x − 2) = 2x + 5?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "x > −4",
+      "x > 4",
+      "x < 4",
+      "x < −4"
+    ],
+    "correta": 3,
+    "dificuldade": "medio",
+    "explicacao": "Dividindo por −2, o sinal inverte: x < −4.",
+    "pergunta": "A inequação −2x > 8 equivale a:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "3n + 4",
+      "4n − 1",
+      "4n + 3",
+      "n + 2"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "Para n = 1: 4 − 1 = 3, e a razão é 4, logo 4n − 1.",
+    "pergunta": "Na sequência 3, 7, 11, 15, ..., o termo geral (n-ésimo termo) é:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "8",
+      "−6",
+      "6",
+      "2"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "As raízes são 2 e 4, cuja soma é 6.",
+    "pergunta": "Qual é a soma das raízes de x² − 6x + 8 = 0?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "não tem raízes reais",
+      "tem duas raízes iguais",
+      "tem raízes 1 e 5",
+      "tem raízes −1 e −5"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "O discriminante é 4 − 20 = −16 < 0, logo não há raízes reais.",
+    "pergunta": "A equação x² + 2x + 5 = 0, nos números reais:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "4",
+      "6",
+      "3",
+      "2"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "De x = y + 2: 3y + 6 + 2y = 16, logo y = 2.",
+    "pergunta": "No sistema 3x + 2y = 16 e x − y = 2, qual é o valor de y?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "3",
+      "4",
+      "−5",
+      "9"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "O máximo ocorre em x = 3: f(3) = −9 + 18 − 5 = 4.",
+    "pergunta": "O valor máximo de f(x) = −x² + 6x − 5 é:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "145",
+      "165",
+      "155",
+      "290"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "O 10º termo é 29 e a soma é 10·(2 + 29)/2 = 155.",
+    "pergunta": "Numa progressão aritmética com primeiro termo 2 e razão 3, qual é a soma dos 10 primeiros termos?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "96",
+      "186",
+      "189",
+      "192"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "Os termos são 3, 6, 12, 24, 48 e 96; somando, 3 + 6 + 12 + 24 + 48 + 96 = 189.",
+    "pergunta": "Numa progressão geométrica com primeiro termo 3 e razão 2, qual é a soma dos 6 primeiros termos?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "3 e −4",
+      "12 e 1",
+      "6 e −2",
+      "4 e −3"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "x² − x − 12 = 0 tem raízes 4 e −3.",
+    "pergunta": "Quais são as raízes de x² = x + 12?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "x < 2",
+      "−2 < x < 2",
+      "x > 2 ou x < −2",
+      "x < 4"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "x² < 4 significa que x está entre −2 e 2.",
+    "pergunta": "A inequação x² − 4 < 0 equivale a:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "(x + 2)(x + 6)",
+      "(x + 12)(x + 1)",
+      "(x + 3)(x + 4)",
+      "(x − 3)(x − 4)"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "3 + 4 = 7 e 3 · 4 = 12, logo (x + 3)(x + 4).",
+    "pergunta": "Fatorando x² + 7x + 12, obtemos:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "5",
+      "11",
+      "8",
+      "2"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "g(5) = 2 e f(2) = 5.",
+    "pergunta": "Se f(x) = 2x + 1 e g(x) = x − 3, qual é o valor de f(g(5))?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "R$ 25",
+      "R$ 20",
+      "R$ 30",
+      "R$ 35"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "Dobrar a segunda compra dá 2 adultos e 4 crianças por R$ 130; comparando com a primeira, uma criança custa R$ 20. Logo, um adulto custa 65 − 2·20 = R$ 25.",
+    "pergunta": "Num cinema, 2 ingressos de adulto e 3 de criança custam R$ 110. Já 1 ingresso de adulto e 2 de criança custam R$ 65. Quanto custa um ingresso de adulto?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "4x² − 9",
+      "4x² − 12x + 9",
+      "2x² − 12x + 9",
+      "4x² + 12x + 9"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "(2x − 3)² = 4x² − 2·2x·3 + 9 = 4x² − 12x + 9.",
+    "pergunta": "Desenvolvendo (2x − 3)², obtemos:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "3",
+      "6",
+      "4",
+      "12"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "Os números são 3 e 4, pois 3 + 4 = 7 e 3 · 4 = 12.",
+    "pergunta": "Dois números têm soma 7 e produto 12. Sabendo que um deles é maior que o outro, o maior vale:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "(−3, −4)",
+      "(3, 4)",
+      "(6, −4)",
+      "(3, −4)"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "O x do vértice é −(−6)/(2·1) = 3 e f(3) = 9 − 18 + 5 = −4, logo o vértice é (3, −4).",
+    "pergunta": "Qual é o ponto de vértice da parábola f(x) = x² − 6x + 5?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "5 m",
+      "8 m",
+      "10 m",
+      "13 m"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "Se a largura é x, então x(x + 3) = 40, ou seja, x² + 3x − 40 = 0, com raízes 5 e −8. Descartando a negativa, a largura é 5 m e o comprimento é 5 + 3 = 8 m.",
+    "pergunta": "Um retângulo tem área de 40 m² e comprimento 3 m maior que a largura. Qual é o comprimento desse retângulo?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "f⁻¹(x) = 3x + 6",
+      "f⁻¹(x) = (x + 6)/3",
+      "f⁻¹(x) = (x − 6)/3",
+      "f⁻¹(x) = x/3 − 6"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "De y = 3x − 6, isolando x: x = (y + 6)/3.",
+    "pergunta": "A função inversa de f(x) = 3x − 6 é:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "−1",
+      "1",
+      "4",
+      "−4"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "Com concavidade para baixo, o máximo é a ordenada do vértice: 4.",
+    "pergunta": "O gráfico de uma função quadrática é uma parábola com concavidade para baixo e vértice no ponto (−1, 4). O valor máximo dessa função é:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "4, 5 e 6",
+      "3, 4, 5, 6 e 7",
+      "3, 4, 5 e 6",
+      "4, 5, 6 e 7"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "De 2x − 1 > 5 vem x > 3; de x + 3 ≤ 10 vem x ≤ 7. Os inteiros entre 3 (exclusive) e 7 (inclusive) são 4, 5, 6 e 7.",
+    "pergunta": "Quais números inteiros satisfazem ao mesmo tempo as inequações 2x − 1 > 5 e x + 3 ≤ 10?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "7 apenas",
+      "−3 apenas",
+      "3 e −7",
+      "7 e −3"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "x − 2 = 5 ou x − 2 = −5, logo x = 7 ou x = −3.",
+    "pergunta": "Quais são as soluções de |x − 2| = 5?",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "x − 3",
+      "x + 3",
+      "x² − 3",
+      "3"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "x² − 9 = (x − 3)(x + 3), e cancelando (x − 3) resta x + 3.",
+    "pergunta": "Simplificando (x² − 9)/(x − 3), para x ≠ 3, obtemos:",
+    "unidade": "algebra"
+  },
+  {
+    "alternativas": [
+      "45°",
+      "90°",
+      "180°",
+      "360°"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "Ângulo reto é o ângulo de um quarto de volta, que mede 90°.",
+    "pergunta": "Quantos graus mede um ângulo reto?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "60°",
+      "90°",
+      "45°",
+      "120°"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "Os três ângulos são iguais e somam 180°, logo cada um mede 60°.",
+    "pergunta": "Num triângulo equilátero, quanto mede cada ângulo interno?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "10 cm",
+      "25 cm",
+      "20 cm",
+      "15 cm"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "Perímetro do quadrado é 4 vezes o lado: 4 × 5 = 20 cm.",
+    "pergunta": "Qual é o perímetro de um quadrado de lado 5 cm?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "11 cm²",
+      "22 cm²",
+      "16 cm²",
+      "24 cm²"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "Área do retângulo é base vezes altura: 8 × 3 = 24 cm².",
+    "pergunta": "Qual é a área de um retângulo de 8 cm por 3 cm?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "90°",
+      "180°",
+      "270°",
+      "360°"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "A soma dos ângulos internos de um triângulo é sempre 180°.",
+    "pergunta": "Quanto vale a soma dos ângulos internos de qualquer triângulo?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "7 cm",
+      "21 cm",
+      "14 cm",
+      "3,5 cm"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "O diâmetro é o dobro do raio: 2 × 7 = 14 cm.",
+    "pergunta": "Uma circunferência tem raio de 7 cm. Quanto mede seu diâmetro?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "45°",
+      "90°",
+      "120°",
+      "180°"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "Ângulo agudo mede mais que 0° e menos que 90°, como 45°.",
+    "pergunta": "Qual dos ângulos abaixo é agudo?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "Hexágono",
+      "Quadrilátero",
+      "Heptágono",
+      "Pentágono"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "O polígono de cinco lados é o pentágono.",
+    "pergunta": "Como se chama o polígono de 5 lados?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "Três lados diferentes",
+      "Dois lados de mesma medida",
+      "Um ângulo reto",
+      "Três ângulos retos"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "Triângulo isósceles tem dois lados congruentes.",
+    "pergunta": "Um triângulo isósceles é aquele que tem:",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "12 m²",
+      "24 m²",
+      "36 m²",
+      "30 m²"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "Área do quadrado é lado ao quadrado: 6² = 36 m².",
+    "pergunta": "Qual é a área de um quadrado de lado 6 m?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "Nunca se encontram",
+      "Encontram-se em um ponto",
+      "Formam um ângulo reto",
+      "Têm todos os pontos em comum"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "Retas paralelas distintas mantêm a mesma distância e nunca se cruzam.",
+    "pergunta": "Duas retas paralelas distintas, no mesmo plano:",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "9 cm",
+      "60 cm",
+      "7 cm",
+      "12 cm"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "Perímetro é a soma dos lados: 3 + 4 + 5 = 12 cm.",
+    "pergunta": "Um triângulo tem lados de 3 cm, 4 cm e 5 cm. Qual é seu perímetro?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "20°",
+      "110°",
+      "90°",
+      "290°"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "Ângulos suplementares somam 180°: 180° − 70° = 110°.",
+    "pergunta": "Qual é o suplemento de um ângulo de 70°?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "20 cm",
+      "10 cm",
+      "5 cm",
+      "2,5 cm"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "O raio é metade do diâmetro: 10 ÷ 2 = 5 cm.",
+    "pergunta": "Um círculo tem diâmetro de 10 cm. Quanto mede seu raio?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "4",
+      "2",
+      "1",
+      "8"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "O quadrado tem 2 eixos pelas mediatrizes e 2 pelas diagonais, total 4.",
+    "pergunta": "Quantos eixos de simetria tem um quadrado?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "9 cm³",
+      "18 cm³",
+      "12 cm³",
+      "27 cm³"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "Volume do cubo é aresta ao cubo: 3³ = 27 cm³.",
+    "pergunta": "Qual é o volume de um cubo de aresta 3 cm?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "Três lados iguais",
+      "Um ângulo de 90°",
+      "Um ângulo maior que 90°",
+      "Dois ângulos de 90°"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "Triângulo retângulo tem exatamente um ângulo reto, de 90°.",
+    "pergunta": "Um triângulo retângulo é aquele que possui:",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "10 cm",
+      "24 cm",
+      "20 cm",
+      "12 cm"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "Perímetro é 2 × (6 + 4) = 20 cm.",
+    "pergunta": "Qual é o perímetro de um retângulo de 6 cm por 4 cm?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "120°",
+      "30°",
+      "90°",
+      "180°"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "Ângulo obtuso mede mais que 90° e menos que 180°, como 120°.",
+    "pergunta": "Qual dos ângulos abaixo é obtuso?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "60 cm²",
+      "16 cm²",
+      "32 cm²",
+      "30 cm²"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "Área do triângulo é base vezes altura dividido por 2: 10 × 6 ÷ 2 = 30 cm².",
+    "pergunta": "Um triângulo tem base de 10 cm e altura de 6 cm. Qual é sua área?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "14 cm",
+      "10 cm",
+      "12 cm",
+      "7 cm"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "Por Pitágoras, hipotenusa² = 6² + 8² = 100, logo hipotenusa = 10 cm.",
+    "pergunta": "Num triângulo retângulo, os catetos medem 6 cm e 8 cm. Quanto mede a hipotenusa?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "540°",
+      "360°",
+      "720°",
+      "900°"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "A soma é (6 − 2) × 180° = 720°.",
+    "pergunta": "Qual é a soma dos ângulos internos de um hexágono?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "25π cm²",
+      "10π cm²",
+      "5π cm²",
+      "50π cm²"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "Área do círculo é πr² = π × 5² = 25π cm².",
+    "pergunta": "Qual é a área de um círculo de raio 5 cm?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "13 cm²",
+      "26 cm²",
+      "18 cm²",
+      "36 cm²"
+    ],
+    "correta": 3,
+    "dificuldade": "medio",
+    "explicacao": "Área do paralelogramo é base vezes altura: 9 × 4 = 36 cm².",
+    "pergunta": "Um paralelogramo tem base de 9 cm e altura de 4 cm. Qual é sua área?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "115°",
+      "65°",
+      "25°",
+      "130°"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "Ângulos correspondentes formados por paralelas e transversal são congruentes.",
+    "pergunta": "Duas retas paralelas são cortadas por uma transversal. Um ângulo mede 65°. Quanto mede o ângulo correspondente a ele?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "12 cm",
+      "14 cm",
+      "24 cm",
+      "48 cm"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "O perímetro original é 12 cm e dobra com a razão 2, resultando em 24 cm.",
+    "pergunta": "Um triângulo de lados 3 cm, 4 cm e 5 cm é ampliado com razão de semelhança 2. Qual é o perímetro do triângulo ampliado?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "160 cm²",
+      "80 cm²",
+      "90 cm²",
+      "64 cm²"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "O outro lado mede 36 ÷ 2 − 10 = 8 cm, logo a área é 10 × 8 = 80 cm².",
+    "pergunta": "Um retângulo tem perímetro de 36 cm e um dos lados mede 10 cm. Qual é a área desse retângulo?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "64 cm²",
+      "40 cm²",
+      "20 cm²",
+      "32 cm²"
+    ],
+    "correta": 3,
+    "dificuldade": "medio",
+    "explicacao": "Área do trapézio é (10 + 6) × 4 ÷ 2 = 32 cm².",
+    "pergunta": "Um trapézio tem bases de 10 cm e 6 cm e altura de 4 cm. Qual é sua área?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "12 cm³",
+      "60 cm³",
+      "47 cm³",
+      "20 cm³"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "Volume é o produto das três dimensões: 4 × 3 × 5 = 60 cm³.",
+    "pergunta": "Qual é o volume de um paralelepípedo de dimensões 4 cm, 3 cm e 5 cm?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "10",
+      "3",
+      "5",
+      "7"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "O número de diagonais é 5 × (5 − 3) ÷ 2 = 5.",
+    "pergunta": "Quantas diagonais tem um pentágono?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "70°",
+      "140°",
+      "110°",
+      "30°"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "O ângulo externo mede a soma dos ângulos internos não adjacentes a ele: 40° + 70° = 110°.",
+    "pergunta": "Num triângulo, dois ângulos internos medem 40° e 70°. Prolongando um lado no terceiro vértice, forma-se um ângulo externo nesse vértice. Quanto mede esse ângulo externo?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "21,98 cm",
+      "153,86 cm",
+      "14 cm",
+      "43,96 cm"
+    ],
+    "correta": 3,
+    "dificuldade": "medio",
+    "explicacao": "Comprimento é 2πr = 2 × 3,14 × 7 = 43,96 cm.",
+    "pergunta": "Usando π = 3,14, qual é o comprimento de uma circunferência de raio 7 cm?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "48 cm²",
+      "24 cm²",
+      "14 cm²",
+      "28 cm²"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "Área do losango é o produto das diagonais dividido por 2: 8 × 6 ÷ 2 = 24 cm².",
+    "pergunta": "Um losango tem diagonais de 8 cm e 6 cm. Qual é sua área?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "I quadrante",
+      "II quadrante",
+      "IV quadrante",
+      "III quadrante"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "Abscissa positiva e ordenada negativa caracterizam o IV quadrante.",
+    "pergunta": "No plano cartesiano, o ponto (3, −2) está em qual quadrante?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "(4, 6)",
+      "(8, 12)",
+      "(2, 2)",
+      "(3, 4)"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "O ponto médio é a média das coordenadas: ((2+6)/2, (4+8)/2) = (4, 6).",
+    "pergunta": "Qual é o ponto médio do segmento de extremos (2, 4) e (6, 8)?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "120°",
+      "108°",
+      "144°",
+      "135°"
+    ],
+    "correta": 3,
+    "dificuldade": "medio",
+    "explicacao": "A soma interna é (8 − 2) × 180° = 1080°, dividida por 8 resulta em 135°.",
+    "pergunta": "Quanto mede cada ângulo interno de um octógono regular?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "Porque o triângulo tem três ângulos retos",
+      "Porque, fixados os três lados, a forma do triângulo não muda",
+      "Porque o triângulo sempre tem lados iguais",
+      "Porque o triângulo tem diagonais que o reforçam"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "Fixadas as medidas dos três lados, os ângulos ficam determinados e o triângulo não se deforma.",
+    "pergunta": "Por que estruturas em forma de triângulo são usadas em pontes e torres, por serem rígidas?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "7 cm",
+      "1,33 cm",
+      "12 cm",
+      "16 cm"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "Lados correspondentes são multiplicados pela razão: 4 × 3 = 12 cm.",
+    "pergunta": "Dois triângulos são semelhantes com razão de semelhança 3 (do menor para o maior). Se um lado do menor mede 4 cm, quanto mede o lado correspondente do maior?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "4π cm²",
+      "16π cm²",
+      "2π cm²",
+      "8π cm²"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "O setor é um quarto do círculo: π × 4² ÷ 4 = 4π cm².",
+    "pergunta": "Um ângulo central de uma circunferência mede 90° e o raio mede 4 cm. Qual é a área do setor circular correspondente?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "30π cm³",
+      "60π cm³",
+      "300π cm³",
+      "90π cm³"
+    ],
+    "correta": 3,
+    "dificuldade": "medio",
+    "explicacao": "Volume do cilindro é πr²h = π × 9 × 10 = 90π cm³.",
+    "pergunta": "Qual é o volume de um cilindro de raio 3 cm e altura 10 cm?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "8 cm",
+      "12 cm",
+      "18 cm",
+      "√194 cm"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "Por Pitágoras, cateto² = 13² − 5² = 144, logo o cateto mede 12 cm.",
+    "pergunta": "Num triângulo retângulo, a hipotenusa mede 13 cm e um cateto mede 5 cm. Quanto mede o outro cateto?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "10 cm",
+      "25 cm",
+      "5√2 cm",
+      "5√3 cm"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "A diagonal do quadrado é lado vezes √2: 5√2 cm.",
+    "pergunta": "Quanto mede a diagonal de um quadrado de lado 5 cm?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "4√3 cm²",
+      "8 cm²",
+      "16√3 cm²",
+      "4 cm²"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "Área do equilátero é (lado²√3)/4 = (16√3)/4 = 4√3 cm².",
+    "pergunta": "Qual é a área de um triângulo equilátero de lado 4 cm?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "20 cm²",
+      "30 cm²",
+      "100 cm²",
+      "40 cm²"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "A razão entre áreas é o quadrado da razão entre lados: 10 × 2² = 40 cm².",
+    "pergunta": "Dois triângulos semelhantes têm razão de semelhança 2 entre os lados. Se a área do menor é 10 cm², qual é a área do maior?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "80°",
+      "40°",
+      "160°",
+      "20°"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "O ângulo inscrito mede metade do arco correspondente: 80° ÷ 2 = 40°.",
+    "pergunta": "Um ângulo inscrito numa circunferência enxerga um arco de 80°. Quanto mede esse ângulo inscrito?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "7",
+      "√7",
+      "5",
+      "25"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "Distância é √((4−1)² + (6−2)²) = √(9+16) = 5.",
+    "pergunta": "Qual é a distância entre os pontos (1, 2) e (4, 6) no plano cartesiano?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "12π cm³",
+      "36π cm³",
+      "24π cm³",
+      "9π cm³"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "Volume do cone é (1/3)πr²h = (1/3)π × 9 × 4 = 12π cm³.",
+    "pergunta": "Qual é o volume de um cone de raio 3 cm e altura 4 cm?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "45π cm³",
+      "81π cm³",
+      "54π cm³",
+      "63π cm³"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "O cilindro tem volume π × 3² × 5 = 45π cm³ e a semiesfera, (1/2) × (4/3)π × 3³ = 18π cm³; somando, 63π cm³.",
+    "pergunta": "Um sólido é formado por um cilindro de raio 3 cm e altura 5 cm, com uma semiesfera de raio 3 cm apoiada sobre sua base superior. Qual é o volume total do sólido?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "6 cm",
+      "13 cm",
+      "36 cm",
+      "6,5 cm"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "Pelas relações métricas no triângulo retângulo, altura² = 4 × 9 = 36, logo a altura mede 6 cm.",
+    "pergunta": "Num triângulo retângulo, a altura relativa à hipotenusa divide a hipotenusa em segmentos de 4 cm e 9 cm. Quanto mede essa altura?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "50 cm²",
+      "100 cm²",
+      "30 cm²",
+      "80 cm²"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "A projeção de cada lado é (14−6)/2 = 4 cm, a altura é 3 cm por Pitágoras e a área é (14+6) × 3 ÷ 2 = 30 cm².",
+    "pergunta": "Um trapézio isósceles tem bases de 14 cm e 6 cm e lados não paralelos de 5 cm. Qual é sua área?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "36π cm³",
+      "27π cm³",
+      "108π cm³",
+      "12π cm³"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "Volume da esfera é (4/3)πr³ = (4/3)π × 27 = 36π cm³.",
+    "pergunta": "Qual é o volume de uma esfera de raio 3 cm?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "36",
+      "30",
+      "60",
+      "15"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "Colaterais internos são suplementares: 3x + 2x + 30 = 180, logo 5x = 150 e x = 30.",
+    "pergunta": "Duas retas paralelas cortadas por uma transversal formam ângulos colaterais internos de medidas 3x e 2x + 30°. Qual é o valor de x?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "10 m",
+      "12 m",
+      "18,75 m",
+      "16 m"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "Por semelhança, altura/15 = 1,6/2, logo altura = 12 m.",
+    "pergunta": "Uma pessoa de 1,6 m projeta sombra de 2 m. No mesmo instante, um prédio projeta sombra de 15 m. Qual é a altura do prédio?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "8π cm²",
+      "34π cm²",
+      "16π cm²",
+      "4π cm²"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "Área da coroa é π(5² − 3²) = π(25 − 9) = 16π cm².",
+    "pergunta": "Uma coroa circular é formada por dois círculos concêntricos de raios 5 cm e 3 cm. Qual é sua área?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "13 cm",
+      "19 cm",
+      "12 cm",
+      "√19 cm"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "Diagonal² = 3² + 4² + 12² = 169, logo a diagonal mede 13 cm.",
+    "pergunta": "Quanto mede a diagonal de um paralelepípedo reto de dimensões 3 cm, 4 cm e 12 cm?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "150°",
+      "12°",
+      "45°",
+      "30°"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "A soma dos externos é 360°, dividida por 12 resulta em 30°.",
+    "pergunta": "Quanto mede cada ângulo externo de um polígono regular de 12 lados?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "12√3 cm²",
+      "6√3 cm²",
+      "24 cm²",
+      "4√3 cm²"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "O hexágono regular é formado por 6 triângulos equiláteros de lado 2, com área total 6√3 cm².",
+    "pergunta": "Qual é a área de um hexágono regular de lado 2 cm?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "4 cm",
+      "8 cm",
+      "9 cm",
+      "10 cm"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "Pelo teorema de Tales, 4/6 = 6/x, logo x = 9 cm.",
+    "pergunta": "Três retas paralelas cortam duas transversais. Numa transversal, os segmentos medem 4 cm e 6 cm; na outra, o segmento correspondente ao de 4 cm mede 6 cm. Quanto mede o segmento correspondente ao de 6 cm?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "48 cm³",
+      "144 cm³",
+      "72 cm³",
+      "24 cm³"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "Volume da pirâmide é (1/3) × área da base × altura = (1/3) × 36 × 4 = 48 cm³.",
+    "pergunta": "Uma pirâmide de base quadrada tem lado da base de 6 cm e altura de 4 cm. Qual é seu volume?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "(2, 3)",
+      "(6, −1)",
+      "(2, −5)",
+      "(5, −1)"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "A distância de (5, −1) ao centro (2, −1) é 3, igual ao raio.",
+    "pergunta": "Uma circunferência tem centro (2, −1) e raio 3. Qual ponto pertence a essa circunferência?",
+    "unidade": "geometria"
+  },
+  {
+    "alternativas": [
+      "25 cm",
+      "250 cm",
+      "2.500 cm",
+      "0,25 cm"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "1 m = 100 cm, logo 2,5 × 100 = 250 cm.",
+    "pergunta": "Quantos centímetros há em 2,5 metros?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "3.000 g",
+      "300 g",
+      "30 g",
+      "30.000 g"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "1 kg = 1.000 g, logo 3 × 1.000 = 3.000 g.",
+    "pergunta": "Quantos gramas há em 3 quilogramas?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "150 mL",
+      "15 mL",
+      "1.500 mL",
+      "15.000 mL"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "1 L = 1.000 mL, logo 1,5 × 1.000 = 1.500 mL.",
+    "pergunta": "Quantos mililitros há em 1,5 litro?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "14 cm",
+      "49 cm",
+      "21 cm",
+      "28 cm"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "O perímetro do quadrado é 4 × 7 = 28 cm.",
+    "pergunta": "Um quadrado tem lado de 7 cm. Qual é o seu perímetro?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "24 m²",
+      "20 m²",
+      "10 m²",
+      "48 m²"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "A área do retângulo é 6 × 4 = 24 m².",
+    "pergunta": "Um retângulo mede 6 m por 4 m. Qual é a sua área?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "90 minutos",
+      "120 minutos",
+      "150 minutos",
+      "230 minutos"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "2 h = 120 min, e 120 + 30 = 150 minutos.",
+    "pergunta": "Quantos minutos há em 2 horas e 30 minutos?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "R$ 18,50",
+      "R$ 17,50",
+      "R$ 12,50",
+      "R$ 7,50"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "O troco é 50,00 − 32,50 = R$ 17,50.",
+    "pergunta": "Uma compra custou R$ 32,50 e foi paga com uma nota de R$ 50,00. Qual é o troco?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "500 m",
+      "50.000 m",
+      "50 m",
+      "5.000 m"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "1 km = 1.000 m, logo 5 × 1.000 = 5.000 m.",
+    "pergunta": "Quantos metros há em 5 quilômetros?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "1h20",
+      "2h20",
+      "1h",
+      "20 minutos"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "De 14h a 15h20 passou 1 hora e 20 minutos.",
+    "pergunta": "Uma aula começa às 14h e termina às 15h20. Quanto tempo ela dura?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "503 g",
+      "800 g",
+      "350 g",
+      "8.000 g"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "0,5 kg = 500 g, e 500 + 300 = 800 g.",
+    "pergunta": "Qual é a massa total de 0,5 kg somado a 300 g?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "80 cm",
+      "1,16 m",
+      "60 cm",
+      "40 cm"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "1,2 m = 120 cm, e 120 − 40 = 80 cm.",
+    "pergunta": "De uma fita de 1,2 m, cortou-se um pedaço de 40 cm. Quanto restou?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "120 km/h",
+      "30 km/h",
+      "240 km/h",
+      "60 km/h"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "Velocidade média é 120 ÷ 2 = 60 km/h.",
+    "pergunta": "Um carro percorreu 120 km em 2 horas. Qual foi sua velocidade média?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "5 °C",
+      "15 °C",
+      "50 °C",
+      "10 °C"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "10 + 5 = 15 °C.",
+    "pergunta": "A temperatura era de 10 °C e subiu 5 °C. Qual é a nova temperatura?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "4 copos",
+      "6 copos",
+      "8 copos",
+      "10 copos"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "2 L = 2.000 mL, e 2.000 ÷ 250 = 8 copos.",
+    "pergunta": "Quantos copos de 250 mL podem ser cheios com uma garrafa de 2 litros?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "36 cm²",
+      "81 cm²",
+      "18 cm²",
+      "72 cm²"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "A área do quadrado é 9 × 9 = 81 cm².",
+    "pergunta": "Um quadrado tem lado de 9 cm. Qual é a sua área?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "35 m",
+      "0,35 m",
+      "3,5 m",
+      "350 m"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "350 ÷ 100 = 3,5 m.",
+    "pergunta": "Quantos metros correspondem a 350 cm?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "R$ 24,00",
+      "R$ 11,00",
+      "R$ 16,00",
+      "R$ 32,00"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "3 × 8 = R$ 24,00.",
+    "pergunta": "Se um caderno custa R$ 8,00, quanto custam 3 cadernos iguais?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "14 dias",
+      "30 dias",
+      "21 dias",
+      "24 dias"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "Uma semana tem 7 dias, logo 3 × 7 = 21 dias.",
+    "pergunta": "Quantos dias há em 3 semanas?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "9 cm³",
+      "12 cm³",
+      "18 cm³",
+      "27 cm³"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "O volume do cubo é 3 × 3 × 3 = 27 cm³.",
+    "pergunta": "Um cubo tem aresta de 3 cm. Qual é o seu volume?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "100 kg",
+      "1.000 kg",
+      "10.000 kg",
+      "500 kg"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "1 tonelada equivale a 1.000 kg.",
+    "pergunta": "Quantos quilogramas há em 1 tonelada?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "200 m",
+      "20 km",
+      "2 km",
+      "200 km"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "4 × 50.000 = 200.000 cm = 2.000 m = 2 km.",
+    "pergunta": "Em um mapa de escala 1 : 50.000, a distância entre duas cidades é de 4 cm. Qual é a distância real?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "10,8 km/h",
+      "30 km/h",
+      "18 km/h",
+      "5 km/h"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "6 min = 0,1 h, e 1,8 ÷ 0,1 = 18 km/h.",
+    "pergunta": "Um ciclista percorreu 1,8 km em 6 minutos. Qual foi sua velocidade média em km/h?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "60 cm²",
+      "16 cm²",
+      "30 cm²",
+      "32 cm²"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "A área é (10 × 6) ÷ 2 = 30 cm².",
+    "pergunta": "Um triângulo tem base de 10 cm e altura de 6 cm. Qual é a sua área?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "10 cm³",
+      "30 cm³",
+      "25 cm³",
+      "60 cm³"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "O volume é 5 × 3 × 2 = 30 cm³.",
+    "pergunta": "Uma caixa mede 5 cm × 3 cm × 2 cm. Qual é o seu volume?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "24 litros",
+      "36 litros",
+      "40 litros",
+      "30 litros"
+    ],
+    "correta": 3,
+    "dificuldade": "medio",
+    "explicacao": "360 ÷ 12 = 30 litros.",
+    "pergunta": "Um carro faz 12 km com 1 litro de combustível. Quantos litros ele gasta em 360 km?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "4 g/cm³",
+      "0,25 g/cm³",
+      "10 g/cm³",
+      "2,5 g/cm³"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "Densidade é massa ÷ volume = 200 ÷ 50 = 4 g/cm³.",
+    "pergunta": "Um objeto tem massa de 200 g e volume de 50 cm³. Qual é a sua densidade?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "50 cm²",
+      "500 cm²",
+      "5.000 cm²",
+      "50.000 cm²"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "1 m² = 10.000 cm², logo 0,5 × 10.000 = 5.000 cm².",
+    "pergunta": "Quantos centímetros quadrados há em 0,5 m²?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "2h",
+      "2h30",
+      "3h30",
+      "2h45"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "De 8h45 a 11h15 passaram 2 horas e 30 minutos.",
+    "pergunta": "Um ônibus saiu às 8h45 e chegou às 11h15. Quanto tempo durou a viagem?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "R$ 55,00",
+      "R$ 65,00",
+      "R$ 20,00",
+      "R$ 60,00"
+    ],
+    "correta": 3,
+    "dificuldade": "medio",
+    "explicacao": "25% de 80 é 20, e 80 − 20 = R$ 60,00.",
+    "pergunta": "Um produto de R$ 80,00 teve desconto de 25%. Qual é o preço final?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "34 m",
+      "60 m",
+      "17 m",
+      "24 m"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "O perímetro é 2 × (12 + 5) = 34 m.",
+    "pergunta": "Um retângulo mede 12 m por 5 m. Qual é o seu perímetro?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "3,28 km",
+      "4 km",
+      "11,2 km",
+      "3,2 km"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "800 m = 0,8 km, e 3,2 + 0,8 = 4 km.",
+    "pergunta": "Quanto é 3,2 km somado a 800 m, em quilômetros?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "480 litros",
+      "120 litros",
+      "380 litros",
+      "320 litros"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "Ele perde 20 × 6 = 120 litros, e 500 − 120 = 380 litros.",
+    "pergunta": "Um tanque com 500 litros perde 20 litros por hora. Quantos litros restam após 6 horas?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "31,4 cm²",
+      "78,5 cm²",
+      "15,7 cm²",
+      "25 cm²"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "A área é π × 5² = 3,14 × 25 = 78,5 cm².",
+    "pergunta": "Um círculo tem raio de 5 cm. Usando π = 3,14, qual é a sua área?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "10 km/h",
+      "3,6 km/h",
+      "100 km/h",
+      "36 km/h"
+    ],
+    "correta": 3,
+    "dificuldade": "medio",
+    "explicacao": "Para converter m/s em km/h, multiplica-se por 3,6: 10 × 3,6 = 36 km/h.",
+    "pergunta": "Uma velocidade de 10 m/s equivale a quantos km/h?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "3,75 kg",
+      "3,25 kg",
+      "4,5 kg",
+      "2,25 kg"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "2 × 1,5 = 3 kg, e 3 + 0,75 = 3,75 kg.",
+    "pergunta": "Qual é a massa total de dois pacotes de 1,5 kg mais um pacote de 750 g?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "10 kWh",
+      "1 kWh",
+      "0,1 kWh",
+      "100 kWh"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "100 W = 0,1 kW, e 0,1 × 10 = 1 kWh.",
+    "pergunta": "Um aparelho de 100 W fica ligado por 10 horas. Quantos kWh ele consome?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "60 cm",
+      "0,6 cm",
+      "6 cm",
+      "600 cm"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "6 m = 600 cm, e 600 ÷ 100 = 6 cm.",
+    "pergunta": "Em uma planta de escala 1 : 100, uma parede real de 6 m mede quanto no desenho?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "2 litros",
+      "20 litros",
+      "0,2 litro",
+      "200 litros"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "O volume é 2.000 cm³, e 1.000 cm³ = 1 L, logo são 2 litros.",
+    "pergunta": "Uma caixa mede 20 cm × 10 cm × 10 cm. Quantos litros ela comporta?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "R$ 36,00",
+      "R$ 48,00",
+      "R$ 45,00",
+      "R$ 60,00"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "Com 25% de desconto, a conta cai para 240 × 0,75 = R$ 180,00, e 180 ÷ 5 = R$ 36,00 por pessoa.",
+    "pergunta": "Uma conta de restaurante de R$ 240,00 teve 25% de desconto e o valor final foi dividido igualmente entre 5 pessoas. Quanto cada uma pagou?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "4 °C",
+      "10 °C",
+      "−10 °C",
+      "7 °C"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "A variação é 7 − (−3) = 10 °C.",
+    "pergunta": "A temperatura passou de −3 °C para 7 °C. Qual foi a variação de temperatura?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "R$ 108,00",
+      "R$ 162,00",
+      "R$ 150,00",
+      "R$ 132,00"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "Primeiros 100 kWh: 100 × 0,60 = R$ 60,00. Restantes 80 kWh: 80 × 0,90 = R$ 72,00. Total: R$ 132,00.",
+    "pergunta": "A tarifa de energia cobra R$ 0,60 por kWh nos primeiros 100 kWh do mês e R$ 0,90 por kWh no que passar disso. Quanto paga quem consumiu 180 kWh no mês?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "94,2 cm³",
+      "188,4 cm³",
+      "282,6 cm³",
+      "565,2 cm³"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "O volume é π × 3² × 10 = 3,14 × 90 = 282,6 cm³.",
+    "pergunta": "Um cilindro tem raio de 3 cm e altura de 10 cm. Usando π = 3,14, qual é o seu volume?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "45 km/h",
+      "40 km/h",
+      "50 km/h",
+      "30 km/h"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "O tempo total é 2 h + 1 h = 3 h, e 120 ÷ 3 = 40 km/h.",
+    "pergunta": "Um ciclista percorre 60 km a 30 km/h e volta os mesmos 60 km a 60 km/h. Qual é a velocidade média de todo o trajeto?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "640 kg/m³",
+      "100 kg/m³",
+      "1.000 kg/m³",
+      "10.000 kg/m³"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "Densidade é 800 ÷ 0,8 = 1.000 kg/m³.",
+    "pergunta": "Um material tem massa de 800 kg e volume de 0,8 m³. Qual é a sua densidade?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "82,5 kWh",
+      "165 kWh",
+      "41,25 kWh",
+      "5,5 kWh"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "5,5 kW × 0,5 h × 30 = 82,5 kWh.",
+    "pergunta": "Um chuveiro de 5.500 W é usado 30 minutos por dia durante 30 dias. Quantos kWh ele consome?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "0,4 ha",
+      "40 ha",
+      "4 ha",
+      "400 ha"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "1 cm no mapa = 100 m, logo 1 cm² = 10.000 m² = 1 ha, e 4 cm² = 4 ha.",
+    "pergunta": "Em um mapa de escala 1 : 10.000, um terreno tem área de 4 cm². Qual é a área real em hectares? (1 ha = 10.000 m²)",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "2h30",
+      "2h",
+      "3h45",
+      "1h30"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "Juntos, eles se aproximam 80 + 70 = 150 km por hora, e 300 ÷ 150 = 2 horas.",
+    "pergunta": "Dois carros saem ao mesmo tempo de cidades distantes 300 km, um em direção ao outro, a 80 km/h e a 70 km/h. Em quanto tempo eles se encontram?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "200,96 cm²",
+      "314 cm²",
+      "113,04 cm²",
+      "401,92 cm²"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "A área é π × (10² − 6²) = 3,14 × 64 = 200,96 cm².",
+    "pergunta": "Uma coroa circular tem raio maior de 10 cm e raio menor de 6 cm. Usando π = 3,14, qual é a sua área?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "254,34 cm³",
+      "84,78 cm³",
+      "28,26 cm³",
+      "169,56 cm³"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "O volume é (1/3) × π × 3² × 9 = 3,14 × 27 = 84,78 cm³.",
+    "pergunta": "Um cone tem raio de 3 cm e altura de 9 cm. Usando π = 3,14, qual é o seu volume?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "36 minutos",
+      "24 minutos",
+      "48 minutos",
+      "60 minutos"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "A vazão líquida é 30 + 20 − 10 = 40 L/min, e 1.440 ÷ 40 = 36 minutos.",
+    "pergunta": "Um tanque de 1.440 litros é enchido por duas torneiras, de 30 L/min e 20 L/min, mas um ralo aberto escoa 10 L/min. Em quanto tempo o tanque enche?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "R$ 145,00",
+      "R$ 174,00",
+      "R$ 261,00",
+      "R$ 87,00"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "São 450 ÷ 15 = 30 litros, e 30 × 5,80 = R$ 174,00.",
+    "pergunta": "Uma viagem de 450 km é feita em um carro que faz 15 km/L. Se o litro custa R$ 5,80, quanto se gasta de combustível?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "21,98 cm",
+      "43,96 cm",
+      "35,98 cm",
+      "28 cm"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "O perímetro é π × 7 + 2 × 7 = 21,98 + 14 = 35,98 cm.",
+    "pergunta": "Uma figura é um semicírculo de raio 7 cm. Usando π = 3,14, qual é o seu perímetro?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "60 caixas",
+      "12 caixas",
+      "120 caixas",
+      "1.200 caixas"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "O volume é 8 × 5 × 1,5 = 60 m³ = 60.000 L, e 60.000 ÷ 500 = 120 caixas.",
+    "pergunta": "Uma piscina mede 8 m × 5 m × 1,5 m. Quantas caixas-d'água de 500 litros seriam necessárias para enchê-la?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "R$ 180,00",
+      "R$ 200,00",
+      "R$ 220,00",
+      "R$ 198,00"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "Após o aumento: 200 × 1,10 = R$ 220,00. Após o desconto: 220 × 0,90 = R$ 198,00.",
+    "pergunta": "Um produto de R$ 200,00 sofreu um aumento de 10% e, depois, um desconto de 10% sobre o novo preço. Qual é o preço final?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "0h do dia seguinte",
+      "3h do dia seguinte",
+      "6h do dia seguinte",
+      "9h do dia seguinte"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "22h + 5 h de voo = 3h do dia seguinte na origem; com o destino 3 h adiantado, são 6h do dia seguinte.",
+    "pergunta": "Um voo sai às 22h de uma cidade, dura 5 horas e chega a uma cidade cujo relógio está 3 horas adiantado em relação à origem. A que horas ele chega, no horário do destino?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "48 m²",
+      "96 m²",
+      "9,6 m²",
+      "960 m²"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "Na escala 1 : 200, 6 cm viram 12 m e 4 cm viram 8 m, logo a área real é 12 × 8 = 96 m².",
+    "pergunta": "Em uma planta de escala 1 : 200, uma sala retangular mede 6 cm × 4 cm no desenho. Qual é a área real da sala?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "240 cm³",
+      "60 cm³",
+      "120 cm³",
+      "24 cm³"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "A base mede (6 × 4) ÷ 2 = 12 cm², e o volume é 12 × 10 = 120 cm³.",
+    "pergunta": "Um prisma reto tem base triangular de base 6 cm e altura 4 cm, e comprimento de 10 cm. Qual é o seu volume?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "40 litros",
+      "4.000 litros",
+      "120 litros",
+      "400 litros"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "12 m³ = 12.000 L, e 12.000 ÷ 30 = 400 litros por dia.",
+    "pergunta": "Uma casa consome 12 m³ de água em 30 dias. Qual é o consumo médio diário em litros?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "350.000 litros",
+      "35.000 litros",
+      "3.500.000 litros",
+      "350 litros"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "3,5 ha = 35.000 m² e 10 mm = 0,01 m, logo o volume é 35.000 × 0,01 = 350 m³ = 350.000 litros.",
+    "pergunta": "Para irrigar um terreno de 3,5 hectares com uma lâmina de água de 10 mm de espessura, quantos litros de água são necessários? (1 ha = 10.000 m²)",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "R$ 1.020,00",
+      "R$ 1.060,00",
+      "R$ 1.200,00",
+      "R$ 1.006,00"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "Os juros são 1.000 × 0,02 × 3 = 60, e o montante é R$ 1.060,00.",
+    "pergunta": "Um capital de R$ 1.000,00 rende juros simples de 2% ao mês durante 3 meses. Qual é o montante final?",
+    "unidade": "grandezas-medidas"
+  },
+  {
+    "alternativas": [
+      "6",
+      "8",
+      "7",
+      "28"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "A soma é 28 e 28 ÷ 4 = 7.",
+    "pergunta": "Qual é a média dos números 4, 6, 8 e 10?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "9",
+      "5",
+      "6",
+      "7"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "Com os valores ordenados, o valor central é 7.",
+    "pergunta": "Qual é a mediana de 3, 5, 7, 9 e 11?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "5",
+      "2",
+      "3",
+      "7"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "O número 3 é o que mais se repete.",
+    "pergunta": "Qual é a moda de 2, 3, 3, 5, 7 e 3?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "4",
+      "15",
+      "19",
+      "11"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "Amplitude é o maior menos o menor: 15 − 4 = 11.",
+    "pergunta": "Qual é a amplitude dos dados 4, 9, 12 e 15?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "1/2",
+      "2",
+      "1/4",
+      "1"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "Há 1 resultado favorável entre 2 possíveis.",
+    "pergunta": "Ao lançar uma moeda, qual é a probabilidade de sair cara?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "1/6",
+      "1/2",
+      "6",
+      "1/3"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "Há 1 face com o 6 entre 6 faces.",
+    "pergunta": "Ao lançar um dado de 6 faces, qual é a probabilidade de sair o número 6?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "2/5",
+      "1/5",
+      "3/2",
+      "3/5"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "São 3 vermelhas entre 5 bolas no total.",
+    "pergunta": "Uma urna tem 3 bolas vermelhas e 2 azuis. Qual é a probabilidade de retirar uma vermelha?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "10%",
+      "4%",
+      "25%",
+      "40%"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "10 ÷ 40 = 0,25, ou seja, 25%.",
+    "pergunta": "Em uma turma de 40 alunos, 10 gostam de futebol. Que porcentagem da turma gosta de futebol?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "13",
+      "19",
+      "20",
+      "18"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "O total é 5 + 8 + 6 = 19.",
+    "pergunta": "Uma tabela mostra vendas: segunda 5, terça 8 e quarta 6. Qual foi o total vendido?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "8",
+      "14",
+      "6",
+      "7"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "A média é (6 + 8) ÷ 2 = 7.",
+    "pergunta": "Um aluno tirou notas 6 e 8. Qual é a média dessas notas?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "8",
+      "5",
+      "2",
+      "15"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "Ordenando 2, 5, 8, o valor central é 5.",
+    "pergunta": "Qual é a mediana de 8, 2 e 5?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "Laranja",
+      "Banana",
+      "Maçã",
+      "Houve empate"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "A laranja tem a maior barra, com 15 votos.",
+    "pergunta": "Um gráfico de barras mostra: maçã 12 votos, banana 9 e laranja 15. Qual fruta foi a mais votada?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "1/6",
+      "1/3",
+      "2/3",
+      "1/2"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "Os pares são 2, 4 e 6: 3 entre 6, ou seja, 1/2.",
+    "pergunta": "Ao lançar um dado de 6 faces, qual é a probabilidade de sair um número par?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "9",
+      "6",
+      "5",
+      "3"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "Pelo princípio multiplicativo, 3 × 2 = 6 conjuntos.",
+    "pergunta": "Com 3 camisas e 2 calças, quantos conjuntos diferentes de camisa e calça podem ser formados?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "As perguntas do questionário",
+      "Metade do grupo estudado",
+      "Todo o grupo que se quer estudar",
+      "Apenas quem respondeu ao questionário"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "População é todo o grupo sobre o qual se quer concluir.",
+    "pergunta": "Em uma pesquisa, o que é a população?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "30%",
+      "70%",
+      "100%",
+      "20%"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "Eventos complementares somam 100%: 100% − 30% = 70%.",
+    "pergunta": "Se a probabilidade de chover amanhã é 30%, qual é a probabilidade de não chover?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "13 anos",
+      "11 anos",
+      "36 anos",
+      "12 anos"
+    ],
+    "correta": 3,
+    "dificuldade": "facil",
+    "explicacao": "A soma é 36 e 36 ÷ 3 = 12.",
+    "pergunta": "Qual é a média das idades 10, 12 e 14 anos?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "1",
+      "3",
+      "2",
+      "4"
+    ],
+    "correta": 1,
+    "dificuldade": "facil",
+    "explicacao": "A nota 7 aparece 3 vezes.",
+    "pergunta": "Nas notas 7, 7, 8, 9 e 7, qual é a frequência absoluta da nota 7?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "4/13",
+      "1/4",
+      "1/13",
+      "1/52"
+    ],
+    "correta": 2,
+    "dificuldade": "facil",
+    "explicacao": "Há 4 ases entre 52 cartas: 4/52 = 1/13.",
+    "pergunta": "Em um baralho de 52 cartas, qual é a probabilidade de retirar um ás?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "Azul",
+      "Amarelo",
+      "Vermelho",
+      "Verde"
+    ],
+    "correta": 0,
+    "dificuldade": "facil",
+    "explicacao": "Azul é a cor que mais se repete, 3 vezes.",
+    "pergunta": "Qual é a moda das cores: azul, verde, azul, vermelho e azul?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "7",
+      "7,33",
+      "6",
+      "14"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "A média ponderada é (8×2 + 6×1) ÷ 3 = 22/3 ≈ 7,33.",
+    "pergunta": "Uma nota 8 tem peso 2 e uma nota 6 tem peso 1. Qual é a média ponderada, aproximadamente?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "8",
+      "14",
+      "7",
+      "6"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "Com quantidade par, a mediana é (6 + 8) ÷ 2 = 7.",
+    "pergunta": "Qual é a mediana de 4, 6, 8 e 10?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "3",
+      "2",
+      "4",
+      "2 e 4"
+    ],
+    "correta": 3,
+    "dificuldade": "medio",
+    "explicacao": "Os valores 2 e 4 aparecem duas vezes cada um.",
+    "pergunta": "Quais são as modas de 2, 2, 3, 4, 4 e 5?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "1/5",
+      "6/4",
+      "3/5",
+      "4/10"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "São 6 azuis entre 10 bolas: 6/10 = 3/5.",
+    "pergunta": "Uma urna tem 4 bolas vermelhas e 6 azuis. Qual é a probabilidade de retirar uma azul?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "25",
+      "50",
+      "100",
+      "75"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "25% de 200 é 0,25 × 200 = 50.",
+    "pergunta": "Em um gráfico de setores, 25% de 200 alunos escolheram esporte. Quantos alunos são esses?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "100",
+      "19",
+      "20",
+      "90"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "São 10 escolhas para cada posição: 10 × 10 = 100.",
+    "pergunta": "Quantas senhas de 2 algarismos podem ser formadas usando dígitos de 0 a 9, podendo repetir?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "5/6",
+      "1/5",
+      "6/5",
+      "1/6"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "Cinco das seis faces são diferentes de 1.",
+    "pergunta": "Ao lançar um dado de 6 faces, qual é a probabilidade de NÃO sair o número 1?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "8",
+      "7",
+      "9",
+      "6"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "A soma deve ser 21, então a terceira nota é 21 − 13 = 8.",
+    "pergunta": "A média de três notas é 7. Duas notas são 6 e 7. Qual é a terceira nota?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "12",
+      "8",
+      "7",
+      "20"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "Ordenando 5, 7, 8, 12, 20, o valor central é 8.",
+    "pergunta": "Qual é a mediana de 12, 5, 8, 20 e 7?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "25%",
+      "40%",
+      "15%",
+      "60%"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "A frequência relativa é 15 ÷ 60 = 0,25 = 25%.",
+    "pergunta": "Em 60 respostas, 15 foram 'sim'. Qual é a frequência relativa de 'sim'?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "6/12",
+      "7/36",
+      "1/6",
+      "1/7"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "Há 6 somas iguais a 7 entre 36 resultados: 6/36 = 1/6.",
+    "pergunta": "Lançando dois dados, qual é a probabilidade de a soma ser 7?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "Dividir a população em grupos e sortear pessoas de cada grupo",
+      "Usar toda a população",
+      "Entrevistar apenas voluntários",
+      "Escolher só os primeiros da lista"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "Na estratificada, sorteia-se dentro de cada grupo da população.",
+    "pergunta": "O que caracteriza uma amostragem estratificada?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "A lista A, com amplitude 2",
+      "A lista B, com amplitude 8",
+      "As duas igualmente, com amplitude 4",
+      "A lista B, com amplitude 4"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "Na lista B os valores estão mais afastados da média e a amplitude é 9 − 1 = 8 (na A, é 6 − 4 = 2).",
+    "pergunta": "Duas listas de dados têm a mesma média, 5: a lista A é 4, 5, 6 e a lista B é 1, 5, 9. Qual lista é mais dispersa e qual é a amplitude dela?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "3",
+      "4",
+      "2,5",
+      "5"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "A média é (2×3 + 4×1) ÷ 4 = 10 ÷ 4 = 2,5.",
+    "pergunta": "Uma tabela indica: valor 2 com frequência 3 e valor 4 com frequência 1. Qual é a média?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "1/4",
+      "13/39",
+      "1/13",
+      "1/2"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "Há 13 cartas de copas entre 52: 13/52 = 1/4.",
+    "pergunta": "Em um baralho de 52 cartas, qual é a probabilidade de retirar uma carta de copas?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "10",
+      "20",
+      "25",
+      "5"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "O número de duplas é 5×4 ÷ 2 = 10.",
+    "pergunta": "De quantas maneiras 5 alunos podem formar uma dupla, sem importar a ordem?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "2,7 °C por dia",
+      "2 °C por dia",
+      "8 °C por dia",
+      "4 °C por dia"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "A subida total foi 28 − 20 = 8 °C em 3 intervalos de um dia: 8 ÷ 3 ≈ 2,7 °C por dia.",
+    "pergunta": "Um gráfico de linhas mostra as temperaturas: segunda 20 °C, terça 24 °C, quarta 22 °C e quinta 28 °C. De segunda a quinta, qual foi o aumento médio de temperatura por dia, aproximadamente?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "120",
+      "60",
+      "180",
+      "240"
+    ],
+    "correta": 2,
+    "dificuldade": "medio",
+    "explicacao": "60% de 300 é 0,60 × 300 = 180.",
+    "pergunta": "Em uma pesquisa com 300 pessoas, 60% aprovam uma proposta. Quantas pessoas aprovam?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "1/2",
+      "3/10",
+      "5/6",
+      "1/5"
+    ],
+    "correta": 0,
+    "dificuldade": "medio",
+    "explicacao": "A palavra tem 10 letras e 5 são vogais: 5/10 = 1/2.",
+    "pergunta": "Sorteando uma letra da palavra MATEMÁTICA, sem considerar o acento, qual é a probabilidade de ser uma vogal?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "16",
+      "10",
+      "3",
+      "7"
+    ],
+    "correta": 1,
+    "dificuldade": "medio",
+    "explicacao": "A amplitude é 13 − 3 = 10.",
+    "pergunta": "Qual é a amplitude dos dados 3, 7, 7, 10 e 13?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "8",
+      "7,33",
+      "7",
+      "6,5"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "A média é (21 + 18 + 5) ÷ 6 = 44/6 ≈ 7,33.",
+    "pergunta": "Notas 7 (peso 3), 9 (peso 2) e 5 (peso 1) compõem uma média ponderada. Qual é essa média, aproximadamente?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "6/25",
+      "9/25",
+      "3/10",
+      "1/2"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "A probabilidade é 3/5 × 2/4 = 6/20 = 3/10.",
+    "pergunta": "Uma urna tem 3 bolas vermelhas e 2 azuis. Retirando 2 bolas sem reposição, qual é a probabilidade de ambas serem vermelhas?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "2",
+      "2,67",
+      "4",
+      "8"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "A média é 4 e a média dos quadrados dos desvios é 8/3 ≈ 2,67.",
+    "pergunta": "Qual é a variância populacional dos dados 2, 4 e 6?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "32",
+      "16",
+      "12",
+      "22"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "O intervalo interquartil é 22 − 10 = 12.",
+    "pergunta": "Em um conjunto de dados, o primeiro quartil é 10 e o terceiro quartil é 22. Qual é o intervalo interquartil?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "7",
+      "9",
+      "8",
+      "7,5"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "(3x + 2×6 + 1×9) ÷ 6 = 7,5, ou seja, 3x + 21 = 45 e x = 8.",
+    "pergunta": "A média ponderada final de um aluno é 7,5. A prova tem peso 3 e nota x, o trabalho tem peso 2 e nota 6 e a participação tem peso 1 e nota 9. Qual é a nota x da prova?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "7",
+      "24",
+      "64",
+      "12"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "São 4 × 3 × 2 = 24 senhas.",
+    "pergunta": "Quantas senhas de 3 letras distintas podem ser formadas com as letras A, B, C e D?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "20",
+      "120",
+      "60",
+      "25"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "O número de ordens é 5! = 120.",
+    "pergunta": "De quantas maneiras 5 livros diferentes podem ser enfileirados em uma prateleira?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "30",
+      "12",
+      "15",
+      "36"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "A combinação é 6×5 ÷ 2 = 15.",
+    "pergunta": "De quantas maneiras podem ser escolhidas 2 pessoas entre 6, sem importar a ordem?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "10/36",
+      "3/36",
+      "1/3",
+      "1/6"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "Há 6 resultados favoráveis entre 36: 6/36 = 1/6.",
+    "pergunta": "Lançando dois dados, qual é a probabilidade de a soma ser maior ou igual a 10?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "R$ 110",
+      "R$ 100",
+      "R$ 90",
+      "R$ 99"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "Após o aumento são R$ 110 e 10% disso são R$ 11, restando R$ 99.",
+    "pergunta": "Um produto de R$ 100 sofre aumento de 10% e depois desconto de 10% sobre o novo preço. Qual é o preço final?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "Amostra maior que a população",
+      "Erro de arredondamento",
+      "Viés de seleção na amostra",
+      "Mediana incorreta"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "A amostra não representa a cidade, pois só inclui quem já se exercita.",
+    "pergunta": "Para saber se a cidade pratica exercícios, entrevistar apenas frequentadores de uma academia gera qual problema?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "5",
+      "6",
+      "8",
+      "6,5"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "O 10º dado é 5 (4 + 6 = 10) e o 11º é 8, então a mediana é (5 + 8) ÷ 2 = 6,5.",
+    "pergunta": "Uma tabela de frequências registra: o valor 2 aparece 4 vezes, o 5 aparece 6 vezes, o 8 aparece 6 vezes e o 11 aparece 4 vezes. Qual é a mediana desses 20 dados?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "3/4",
+      "1",
+      "1/4",
+      "1/2"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "Só não há cara em coroa-coroa, com probabilidade 1/4, logo 1 − 1/4 = 3/4.",
+    "pergunta": "Lançando duas moedas, qual é a probabilidade de sair pelo menos uma cara?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "10",
+      "30",
+      "25",
+      "15"
+    ],
+    "correta": 2,
+    "dificuldade": "avancado",
+    "explicacao": "A amplitude é máximo menos mínimo: 30 − 5 = 25.",
+    "pergunta": "Um boxplot mostra mínimo 5, primeiro quartil 10, mediana 15, terceiro quartil 20 e máximo 30. Qual é a amplitude?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "360",
+      "328",
+      "320",
+      "450"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "Com unidade 0: 9 × 8 = 72. Com unidade 2, 4, 6 ou 8: 4 × 8 × 8 = 256. Total: 72 + 256 = 328.",
+    "pergunta": "Quantos números de três algarismos, todos distintos, são pares?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "1/13",
+      "4/13",
+      "12/52",
+      "16/36"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "São 12 figuras mais 4 ases: 16/52 = 4/13.",
+    "pergunta": "Em um baralho de 52 cartas, qual é a probabilidade de retirar uma figura (valete, dama ou rei) ou um ás?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "20",
+      "1",
+      "5",
+      "0"
+    ],
+    "correta": 3,
+    "dificuldade": "avancado",
+    "explicacao": "Todos os valores são iguais à média, então não há dispersão.",
+    "pergunta": "Qual é o desvio padrão populacional dos dados 5, 5, 5 e 5?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "2/6",
+      "2/5",
+      "3/6",
+      "3/5"
+    ],
+    "correta": 1,
+    "dificuldade": "avancado",
+    "explicacao": "Restam 2 vermelhas entre 5 bolas: 2/5.",
+    "pergunta": "Uma urna tinha 3 bolas vermelhas e 3 azuis. Uma vermelha já foi retirada e não voltou. Qual é a probabilidade de a próxima também ser vermelha?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "8/15",
+      "12/25",
+      "4/15",
+      "3/5"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "Vermelha e azul ou azul e vermelha: 4/10 × 6/9 + 6/10 × 4/9 = 48/90 = 8/15.",
+    "pergunta": "Uma urna tem 4 bolas vermelhas e 6 azuis. Retirando duas bolas sem reposição, qual é a probabilidade de elas serem de cores diferentes?",
+    "unidade": "probabilidade-estatistica"
+  },
+  {
+    "alternativas": [
+      "A margem de erro tende a diminuir",
+      "A população aumenta",
+      "A estimativa fica sempre exata",
+      "A mediana vira moda"
+    ],
+    "correta": 0,
+    "dificuldade": "avancado",
+    "explicacao": "Amostras aleatórias maiores tendem a representar melhor a população.",
+    "pergunta": "Mantendo o método de sorteio, o que tende a acontecer ao aumentar o tamanho de uma amostra aleatória?",
+    "unidade": "probabilidade-estatistica"
+  }
+]
