@@ -2,9 +2,9 @@
 
 Puzzle de lógica em português feito em **Godot 4.8**: coloque um gato em cada linha, coluna e região colorida, sem que dois gatos se encostem (nem na diagonal). Cada nível é gerado por código próprio e só é aceito depois que o resolvedor por backtracking confirma **solução única**.
 
-O jogo é local, sem anúncios, sem coleta de dados, sem cadastro, sem internet e sem assets de terceiros: gatos, avatares, ícones, sons e música são desenhados/sintetizados no próprio projeto.
+O jogo é local, sem anúncios, sem coleta de dados, sem cadastro. A internet é usada apenas para consultar o update.json (ver se há uma versão mais nova) e para abrir o link do APK quando o jogador escolher. Sem assets de terceiros: gatos, avatares, ícones, sons e música são desenhados/sintetizados no próprio projeto.
 
-**Versão do APK:** 1.1.1 (código de versão 3).
+**Versão do APK:** 1.2.0 (código de versão 4).
 
 ## Como jogar
 
@@ -130,7 +130,7 @@ No Linux, normalmente:
 ~/.local/share/godot/app_userdata/Gato Lógico/gato_logico_save.json
 ```
 
-A versão atual do save é **4**, com migração de campos antigos. O arquivo é gravado por escrita atômica (`.tmp` + renomeio). Ele guarda:
+A versão atual do save é **5**, com migração de campos antigos. O arquivo é gravado por escrita atômica (`.tmp` + renomeio). Ele guarda:
 
 - nível atual, níveis concluídos, vitórias e pontuação total;
 - contadores totais de dicas e revelações;
@@ -139,7 +139,38 @@ A versão atual do save é **4**, com migração de campos antigos. O arquivo é
 - nome, avatar e moldura;
 - configurações de música/sons/vibração;
 - datas do desafio diário;
-- partida em andamento: tabuleiro, regiões, solução, células, vidas, pontuação, contadores da partida, linhas/colunas concluídas e histórico de desfazer.
+- partida em andamento: tabuleiro, regiões, solução, células, vidas, pontuação, contadores da partida, linhas/colunas concluídas e histórico de desfazer;
+- sementres dos níveis concluídos (`level_seeds`), permitindo rejogar o mesmo tabuleiro;
+- medalha atual, derivada dos níveis concluídos.
+
+## Níveis e rejogar
+
+- A tela inicial tem um botão **Níveis** que lista os níveis desbloqueados (até o nível atual).
+- Níveis concluídos aparecem marcados; o nível atual está destacado.
+- Ao tocar em um nível concluído, o jogo abre o **replay** desse nível: o mesmo tabuleiro é regenerado (mesmas regiões e solução), pois o progresso guarda a semente de cada nível concluído.
+- O replay não altera o progresso (nível atual, vitórias, medalha) nem as vidas/dicas da partida original; vencer ou perder no replay oferece voltar à seleção ou continuar.
+- Níveis concluídos antes desta versão, sem semente salva: ao rejogar, um novo tabuleiro do mesmo tamanho é gerado e a semente passa a ser salva.
+
+## Medalhas e divisões
+
+- A medalha atual é derivada dos níveis concluídos (salva no progresso).
+- Escada com 8 medalhas, cada uma com divisões I, II e III: Bronze I→II→III→Prata I→II→III→Ouro→Platina→Diamante→Elite→Campeão→Mestre dos Gatos.
+- Marcos: Bronze I no nível 3, Mestre dos Gatos III no nível 150.
+- Ao subir de divisão ou trocar de medalha, há comemoração com a nova medalha.
+- A medalha atual aparece no perfil e na tela inicial.
+
+## Cartão de conquista
+
+- Na tela de perfil (e na comemoração de subida de rank) existe o botão **Compartilhar conquista**.
+- O cartão é vertical 9:16 (1080x1920) e é gerado pelo jogo com arte própria: fundo, mascote, medalha/divisão atual, nível, nome do jogador e frase de gabar.
+- Como não há plugin de share nativo no Godot 4.8 nesta versão, o jogo salva o PNG em `user://cartao_conquista.png` e mostra o caminho; abra o arquivo para compartilhar no story.
+
+## Atualização
+
+- O jogo consulta, somente ao tocar em **Verificar atualização** (na tela de configurações), o `update.json` publicado em `https://raw.githubusercontent.com/Douglas130/GatoLogico/main/update.json`.
+- Se houver versão mais nova: mostra a versão, as novidades e um botão para abrir o link do APK (abre no navegador).
+- Se estiver atualizado: "Você já está na versão mais recente".
+- Sem internet/erro: mensagem amigável, sem travar.
 
 ## Como rodar
 
@@ -229,7 +260,11 @@ A keystore e sua senha ficam fora do git. A assinatura é validada com `apksigne
 - `scripts/math_challenge.gd` — contas por faixa, estágios de uso e combinação adaptativa.
 - `scripts/question_bank.gd` — carregamento e validação do banco JSON de 300 perguntas.
 - `scripts/daily_challenge.gd` — data, seed determinística e conclusão do desafio diário.
-- `scripts/save_manager.gd` — save JSON v4, perfil, configurações, diário e nivelamento.
+- `scripts/save_manager.gd` — save JSON v5, perfil, configurações, diário, nivelamento, medalhas e sementres de níveis.
+- `scripts/level_selection.gd` — lista de níveis desbloqueados e sementre de níveis concluídos (rejogar).
+- `scripts/medal_ranks.gd` — escada de medalhas com divisões I, II e III.
+- `scripts/conquista_card.gd` — montagem do cartão de conquista (1080x1920).
+- `scripts/update_checker.gd` — consulta o update.json publicado no GitHub e compara versões.
 - `scripts/board_view.gd` — tabuleiro, gestos, animações, ondas e coordenadas.
 - `scripts/hint_glow.gd` — contornos pulsantes da dica.
 - `scripts/main.gd` — todas as telas e fluxos.
@@ -237,6 +272,7 @@ A keystore e sua senha ficam fora do git. A assinatura é validada com `apksigne
 - `scripts/sound_fx.gd` — efeitos e música.
 - `data/banco-perguntas.json` — banco oficial de perguntas.
 - `tools/generate_sounds.py` — síntese dos WAVs.
+- `tools/gerar_cartao_conquista.gd` — gera o cartão de conquista de exemplo.
 - `scenes/main.tscn` — cena principal.
 - `tests/` — testes automatizados e gerador de prints.
 

@@ -8,6 +8,8 @@ const MAX_UNDO := 80
 enum CellState { EMPTY, CAT, MARK, ERROR }
 
 var level: int = 1
+## Seed usada para gerar o tabuleiro; permite replay exato de um nível concluído.
+var seed: int = 0
 var size: int = 5
 ## "level" = fase normal; "daily" = desafio diário (não avança o nível).
 var kind: String = "level"
@@ -43,16 +45,44 @@ static func create_for_level(level_value: int) -> GameLogic:
 	var lvl: int = maxi(1, level_value)
 	var sz: int = size_for_level(lvl)
 	var board: Dictionary = {}
+	var used_seed := 0
 	# O seed depende do nível; se um seed não gerar, tenta o próximo sal deterministicamente.
 	for salt in range(12):
 		var seed_value: int = lvl * 1000003 + salt * 7919 + 424242
 		board = PuzzleGenerator.generate(sz, seed_value, 800)
 		if not board.is_empty():
+			used_seed = seed_value
 			break
 	if board.is_empty():
 		push_error("Gato Lógico: não foi possível gerar o nível %d" % lvl)
 		return null
-	return create_from_board(sz, board["regions"], board["solution"], lvl, "level", "")
+	var game: GameLogic = create_from_board(sz, board["regions"], board["solution"], lvl, "level", "")
+	game.seed = used_seed
+	return game
+
+## Cria uma partida nova a partir de uma seed explícita.
+## Usado para replay de níveis concluídos: o mesmo seed regenera o mesmo tabuleiro.
+static func create_for_level_with_seed(level_value: int, seed_value: int) -> GameLogic:
+	var lvl: int = maxi(1, level_value)
+	var sz: int = size_for_level(lvl)
+	var board: Dictionary = {}
+	var used_seed := seed_value
+	for salt in range(12):
+		var candidate: int = seed_value + salt * 7919
+		board = PuzzleGenerator.generate(sz, candidate, 800)
+		if not board.is_empty():
+			used_seed = candidate
+			break
+	if board.is_empty():
+		push_error("Gato Lógico: seed %d não gerou o nível %d" % [seed_value, lvl])
+		return null
+	var game: GameLogic = create_from_board(sz, board["regions"], board["solution"], lvl, "level", "")
+	game.seed = used_seed
+	return game
+
+## Seed primária de um nível (o primeiro que create_for_level tenta).
+static func seed_for_level(level_value: int) -> int:
+	return maxi(1, level_value) * 1000003 + 424242
 
 ## Cria uma partida a partir de um tabuleiro já validado (fases ou desafio diário).
 static func create_from_board(board_size: int, board_regions: Array, board_solution: Array, level_value: int = 1, board_kind: String = "level", date_key: String = "") -> GameLogic:

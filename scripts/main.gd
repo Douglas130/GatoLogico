@@ -4,7 +4,8 @@ extends Control
 
 const COLOR_OK := Color("#2F8F5B")
 const COLOR_ERR := Color("#C24B4B")
-const APP_VERSION := "1.1.1"
+const APP_VERSION := "1.2.0"
+const APP_VERSION_CODE := 4
 
 var _profile: Dictionary = {}
 var _game: GameLogic = null
@@ -59,6 +60,12 @@ var _undo_btn: Button
 var _drag_painted: bool = false
 var _drag_count: int = 0
 var _drag_erase_mode: bool = false
+var _is_replay: bool = false
+var _replay_level: int = -1
+var _replay_seed: int = 0
+var _levels_root: Control
+var _levels_btn: Button
+var _medal_label: Label
 
 # Sobreposição de vitória/falha
 var _overlay_root: Control
@@ -344,6 +351,21 @@ func _build_home() -> void:
 	_daily_btn.custom_minimum_size = Vector2(0, 56)
 	_daily_btn.pressed.connect(_on_daily_pressed)
 	vbox.add_child(_daily_btn)
+
+	var levels_btn := AppTheme.make_button("Níveis", false, 19, AppTheme.TEAL)
+	levels_btn.custom_minimum_size = Vector2(0, 56)
+	levels_btn.pressed.connect(_on_levels_pressed)
+	vbox.add_child(levels_btn)
+	_levels_btn = levels_btn
+
+	var medal_label := Label.new()
+	medal_label.text = MedalRanks.rank_label(int(_profile.get("completed_levels", 0)))
+	medal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	medal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	medal_label.add_theme_font_size_override("font_size", 14)
+	medal_label.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	vbox.add_child(medal_label)
+	_medal_label = medal_label
 
 	var footer := Label.new()
 	footer.text = "Sem anúncios • Sem cadastro • Progresso salvo no aparelho"
@@ -791,6 +813,21 @@ func _build_profile_overlay() -> void:
 		frame_row.add_child(fbtn)
 		_frame_choice_buttons.append(fbtn)
 
+	var medal_caption := Label.new()
+	medal_caption.text = "Medalha atual"
+	medal_caption.add_theme_font_size_override("font_size", 15)
+	medal_caption.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	cv.add_child(medal_caption)
+	var medal_label := Label.new()
+	medal_label.text = MedalRanks.rank_label(int(_profile.get("completed_levels", 0)))
+	medal_label.add_theme_font_size_override("font_size", 20)
+	medal_label.add_theme_color_override("font_color", AppTheme.ACCENT_DARK)
+	cv.add_child(medal_label)
+	var share_conquest_btn := AppTheme.make_button("Compartilhar conquista", false, 18)
+	share_conquest_btn.custom_minimum_size = Vector2(0, 50)
+	share_conquest_btn.pressed.connect(_on_share_conquest_pressed)
+	cv.add_child(share_conquest_btn)
+
 	_profile_status = Label.new()
 	_profile_status.text = ""
 	_profile_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -858,6 +895,10 @@ func _build_settings_overlay() -> void:
 	terms_btn.custom_minimum_size = Vector2(0, 50)
 	terms_btn.pressed.connect(_open_terms_overlay)
 	cv.add_child(terms_btn)
+	var update_btn := AppTheme.make_button("Verificar atualização", false, 18)
+	update_btn.custom_minimum_size = Vector2(0, 50)
+	update_btn.pressed.connect(_on_check_update_pressed)
+	cv.add_child(update_btn)
 	_settings_status = Label.new()
 	_settings_status.text = ""
 	_settings_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -949,13 +990,122 @@ func _build_terms_overlay() -> void:
 func _terms_text() -> String:
 	return "O Gato Lógico é um jogo educativo local, feito por código e com arte e sons próprios.\n\n" \
 		+ "1. Sem coleta de dados: o jogo não envia nome, respostas, progresso ou qualquer informação para a internet.\n" \
-		+ "2. Sem internet e sem anúncios: o APK não solicita permissão de internet, não mostra propaganda e não usa serviços de rastreamento.\n" \
-		+ "3. Salvamento no aparelho: nível, partida em andamento, vidas, perfil, avatar, configurações, desafio diário e estatísticas ficam apenas em um arquivo JSON local do próprio jogo.\n" \
-		+ "4. Desafios: dicas explicadas e revelação de gato usam contas e perguntas de matemática. Errar uma resposta pode custar um coração, como no jogo; acertar libera o conteúdo.\n" \
-		+ "5. Compartilhar: o botão copia um texto próprio do jogo para a área de transferência. Sem plugin nativo no Godot, o compartilhamento direto pelo menu do Android é limitado; o texto pode ser colado em qualquer aplicativo.\n" \
-		+ "6. Conteúdo: perguntas, sons, desenhos e código foram produzidos para este projeto, sem copiar bancos de perguntas, imagens ou áudios de terceiros.\n" \
-		+ "7. Uso: o jogo é oferecido como está, para estudo e entretenimento. O progresso pode ser apagado pelos dados do aplicativo ou ao desinstalar.\n\n" \
+		+ "2. Internet só para atualização: o APK usa a permissão de internet apenas para consultar, quando o jogador tocar em 'Verificar atualização', o arquivo update.json publicado no repositório do projeto e saber se existe uma versão mais nova. Nenhum dado pessoal é enviado.\n" \
+		+ "3. Sem anúncios e sem rastreamento: o jogo não mostra propaganda e não usa serviços de rastreamento.\n" \
+		+ "4. Salvamento no aparelho: nível, partida em andamento, vidas, perfil, avatar, configurações, desafio diário, medalhas e estatísticas ficam apenas em um arquivo JSON local do próprio jogo.\n" \
+		+ "5. Desafios: dicas explicadas e revelação de gato usam contas e perguntas de matemática. Errar uma resposta pode custar um coração, como no jogo; acertar libera o conteúdo.\n" \
+		+ "6. Compartilhar: o botão copia um texto próprio do jogo para a área de transferência. O cartão de conquista é salvo como imagem no aparelho para você compartilhar no story.\n" \
+		+ "7. Conteúdo: perguntas, sons, desenhos e código foram produzidos para este projeto, sem copiar bancos de perguntas, imagens ou áudios de terceiros.\n" \
+		+ "8. Uso: o jogo é oferecido como está, para estudo e entretenimento. O progresso pode ser apagado pelos dados do aplicativo ou ao desinstalar.\n\n" \
 		+ "Versão %s." % APP_VERSION
+
+func _build_levels_overlay() -> void:
+	if _levels_root != null:
+		return
+	_levels_root = Control.new()
+	_levels_root.visible = false
+	_levels_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	_full_rect(_levels_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0.16, 0.12, 0.10, 0.62)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_levels_root.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 20)
+	margin.add_theme_constant_override("margin_right", 20)
+	margin.add_theme_constant_override("margin_top", 34)
+	margin.add_theme_constant_override("margin_bottom", 24)
+	_levels_root.add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	margin.add_child(center)
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(400, 0)
+	AppTheme.style_panel(card, AppTheme.SURFACE, 28, AppTheme.BORDER, 2, true, 22, 18)
+	center.add_child(card)
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 8)
+	card.add_child(cv)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 8)
+	cv.add_child(header)
+	var title := Label.new()
+	title.text = "Níveis"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", AppTheme.INK)
+	header.add_child(title)
+	var close_btn := AppTheme.make_button("Fechar", false, 16)
+	close_btn.custom_minimum_size = Vector2(92, 44)
+	close_btn.pressed.connect(_close_levels_overlay)
+	header.add_child(close_btn)
+	var list_label := Label.new()
+	list_label.text = "Toque em um nível para jogar ou rejogar. Níveis concluídos podem ser rejogados."
+	list_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list_label.add_theme_font_size_override("font_size", 14)
+	list_label.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	cv.add_child(list_label)
+	for entry_variant in LevelSelection.build_list(_profile):
+		var entry: Dictionary = entry_variant
+		var btn := AppTheme.make_button("Nível %d • %dx%d" % [int(entry["level"]), int(entry["size"]), int(entry["size"])], false, 16)
+		btn.custom_minimum_size = Vector2(0, 52)
+		var status: String = ""
+		if bool(entry["current"]):
+			status = " • Atual"
+		elif bool(entry["completed"]):
+			status = " • Concluído"
+		btn.text = String(btn.text) + status
+		btn.pressed.connect(_on_level_selected.bind(int(entry["level"])))
+		cv.add_child(btn)
+
+func _on_levels_pressed() -> void:
+	if _home_root == null or not _home_root.visible:
+		return
+	# Reconstroi para refletir o progresso atual.
+	if _levels_root != null:
+		_levels_root.queue_free()
+		_levels_root = null
+	_build_levels_overlay()
+	_levels_root.visible = true
+
+func _close_levels_overlay() -> void:
+	if _levels_root != null:
+		_levels_root.visible = false
+
+func _on_level_selected(level_value: int) -> void:
+	_close_levels_overlay()
+	var current: int = int(_profile.get("current_level", 1))
+	if level_value == current:
+		_start_level(level_value)
+	else:
+		_start_replay(level_value)
+
+## Inicia o replay de um nível concluído, usando a seed salva.
+## O replay não altera o progresso (nível atual, vitórias, sementres).
+func _start_replay(level_value: int) -> void:
+	var seed: int = LevelSelection.find_seed(_profile, level_value)
+	var new_game: GameLogic
+	if seed > 0:
+		new_game = GameLogic.create_for_level_with_seed(level_value, seed)
+	else:
+		# Nível concluído antes desta versão: novo tabuleiro do mesmo tamanho;
+		# a semente passa a ser salva para permitir replay exato depois.
+		new_game = GameLogic.create_for_level(level_value)
+		if new_game != null:
+			if not (_profile.get("level_seeds", {}) is Dictionary):
+				_profile["level_seeds"] = {}
+			_profile["level_seeds"][str(level_value)] = new_game.seed
+			SaveManager.save_data(_profile)
+	if new_game == null:
+		push_error("Gato Lógico: falha ao criar o replay do nível %d" % level_value)
+		return
+	_game = new_game
+	_is_replay = true
+	_replay_level = int(new_game.level)
+	_replay_seed = int(new_game.seed)
+	# O progresso permanece intacto: não atualiza current_level nem session.
+	_open_game_screen()
 
 func _open_settings_overlay() -> void:
 	_sync_settings_switches()
@@ -1054,6 +1204,107 @@ func _on_share_pressed() -> void:
 	DisplayServer.clipboard_set(text)
 	if _settings_status != null:
 		_settings_status.text = "Texto de compartilhar copiado! Cole no WhatsApp, Telegram ou outro app. (Sem plugin nativo, o jogo não abre o menu do Android direto.)"
+
+func _on_check_update_pressed() -> void:
+	var url := UpdateChecker.DEFAULT_URL
+	var http := HTTPRequest.new()
+	http.use_threads = true
+	var done := func(result: Dictionary, code: int) -> void:
+		var outcome: Dictionary
+		if result == null or result.error != OK or code != HTTPRequest.RESULT_SUCCESS:
+			outcome = {"status": "error", "message": "Não foi possível verificar atualizações agora."}
+		else:
+			var text: String = String(result.response.body.get_string_from_utf8())
+			var parsed: Variant = JSON.parse_string(text)
+			if typeof(parsed) != TYPE_DICTIONARY:
+				outcome = {"status": "error", "message": "Resposta inválida do servidor de atualizações."}
+			else:
+				outcome = UpdateChecker.evaluate(parsed, APP_VERSION, APP_VERSION_CODE)
+		_show_update_result(outcome)
+		http.queue_free()
+	http.request_completed.connect(done)
+	add_child(http)
+	http.request(url)
+
+func _show_update_result(outcome: Dictionary) -> void:
+	var dlg := AcceptDialog.new()
+	dlg.title = "Verificação de atualização"
+	var status: String = String(outcome.get("status", "error"))
+	if status == "newer":
+		dlg.dialog_text = "Gato Lógico %s está disponível.\nNovidades:\n%s" % [String(outcome.get("version", "")), String(outcome.get("notes", ""))]
+		var open_btn := dlg.add_button("Abrir APK", true)
+		dlg.button_pressed.connect(func(button: Button) -> void:
+			OS.shell_open(String(outcome.get("apk_url", ""))))
+		dlg.add_button("Continuar")
+	elif status == "same":
+		dlg.dialog_text = "Você já está na versão mais recente."
+		dlg.add_button("Entendi")
+	else:
+		dlg.dialog_text = "Não foi possível verificar atualizações agora."
+		dlg.add_button("Entendi")
+	dlg.popup_centered(Vector2i(480, 260))
+
+func _current_medal_text() -> String:
+	var count: int = maxi(0, int(_profile.get("completed_levels", 0)))
+	var info: Dictionary = MedalRanks.data_for_count(count)
+	if String(info["medal"]) == "":
+		return ""
+	return "%s %s" % [String(info["medal"]), String(info["division"])]
+
+func _show_rank_up_dialog(rank_label: String) -> void:
+	if _sound != null:
+		_sound.play("victory")
+	var dlg := AcceptDialog.new()
+	dlg.title = "Nova medalha!"
+	dlg.dialog_text = "Parabéns! Você alcançou %s.\nA medalha atual aparece no perfil e na tela inicial." % rank_label
+	var share_btn := dlg.add_button("Compartilhar conquista", true)
+	dlg.button_pressed.connect(func(button: Button) -> void:
+		_on_share_conquest_pressed())
+	dlg.add_button("Continuar")
+	dlg.popup_centered(Vector2i(460, 260))
+
+func _on_share_conquest_pressed() -> void:
+	_do_share_conquest()
+
+func _do_share_conquest() -> void:
+	var name: String = String(_profile.get("player_name", "Jogador"))
+	var medal_text: String = _current_medal_text()
+	var level: int = maxi(1, int(_profile.get("current_level", 1)))
+	var phrase: String = "Cheguei no %s no Gato Lógico!" % medal_text if medal_text != "" else "Completei níveis no Gato Lógico!"
+	var spec: Dictionary = ConquistaCard.build_spec(name, medal_text, level, phrase)
+	var card: ConquistaCard = ConquistaCard.new()
+	var img: Image = await card.capture(spec)
+	if img == null:
+		var dlg := AcceptDialog.new()
+		dlg.title = "Cartão de conquista"
+		dlg.dialog_text = "Não foi possível gerar o cartão agora."
+		dlg.add_button("Entendi")
+		dlg.popup_centered(Vector2i(420, 220))
+		return
+	# Tenta salvar em Downloads (para aparecer na galeria) e também em user://.
+	var saved_paths: Array = []
+	var downloads: String = OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
+	if downloads != "":
+		var p1 := downloads.path_join("GatoLogico-conquista.png")
+		if img.save_png(p1) == OK:
+			saved_paths.append(p1)
+	var p2: String = ProjectSettings.globalize_path("user://cartao_conquista.png")
+	if img.save_png(p2) == OK:
+		saved_paths.append(p2)
+	if saved_paths.is_empty():
+		var dlg2 := AcceptDialog.new()
+		dlg2.title = "Cartão de conquista"
+		dlg2.dialog_text = "Falhou ao salvar o cartão."
+		dlg2.add_button("Entendi")
+		dlg2.popup_centered(Vector2i(420, 220))
+		return
+	var msg: String = "Cartão salvo em:\n%s" % "\n".join(saved_paths)
+	msg += "\n\nAbra a imagem para compartilhar no story (WhatsApp/Instagram)."
+	var dlg := AcceptDialog.new()
+	dlg.title = "Cartão de conquista"
+	dlg.dialog_text = msg
+	dlg.add_button("Entendi")
+	dlg.popup_centered(Vector2i(500, 280))
 
 func _haptic(duration_ms: int = 55) -> void:
 	if _profile.is_empty():
@@ -1259,6 +1510,7 @@ func _can_interact() -> bool:
 	return true
 
 func _show_home() -> void:
+	_is_replay = false
 	_overlay_token += 1
 	_hint_token += 1
 	_challenge_token += 1
@@ -1286,6 +1538,8 @@ func _show_home() -> void:
 
 func _update_home_progress() -> void:
 	_refresh_profile_header()
+	if _medal_label != null:
+		_medal_label.text = MedalRanks.rank_label(int(_profile.get("completed_levels", 0)))
 	var session: Variant = _profile.get("session", null)
 	var session_is_daily := false
 	if typeof(session) == TYPE_DICTIONARY:
@@ -1488,6 +1742,8 @@ func _on_overlay_secondary_pressed() -> void:
 	_on_home_pressed()
 
 func _save_session() -> void:
+	if _is_replay:
+		return
 	if _game == null:
 		return
 	# O desafio diário não altera o nível normal do jogador.
@@ -1497,6 +1753,8 @@ func _save_session() -> void:
 	SaveManager.save_data(_profile)
 
 func _register_win() -> void:
+	if _is_replay:
+		return
 	if _game.kind == "daily":
 		DailyChallenge.record_completion(_profile, _game.daily_date)
 		_profile["total_score"] = int(_profile.get("total_score", 0)) + _game.score
@@ -1505,8 +1763,18 @@ func _register_win() -> void:
 		SaveManager.save_data(_profile)
 		return
 	var won_level: int = _game.level
+	var prev_completed: int = int(_profile.get("completed_levels", 0))
+	# Guarda a semente do nível concluído para permitir replay exato.
+	if not (_profile.get("level_seeds", {}) is Dictionary):
+		_profile["level_seeds"] = {}
+	_profile["level_seeds"][str(won_level)] = int(_game.seed)
 	_profile["current_level"] = won_level + 1
-	_profile["completed_levels"] = maxi(int(_profile.get("completed_levels", 0)), won_level)
+	_profile["completed_levels"] = maxi(prev_completed, won_level)
+	# Comemoração quando a medalha/divisão muda (sobe de divisão ou troca de medalha).
+	var new_label: String = MedalRanks.rank_label(int(_profile["completed_levels"]))
+	var old_label: String = MedalRanks.rank_label(prev_completed)
+	if new_label != old_label and new_label != "":
+		_show_rank_up_dialog(new_label)
 	_profile["total_wins"] = int(_profile.get("total_wins", 0)) + 1
 	_profile["total_score"] = int(_profile.get("total_score", 0)) + _game.score
 	_profile["session"] = null
@@ -2174,6 +2442,9 @@ func _schedule_fail_overlay() -> void:
 		_show_fail_overlay()
 
 func _show_victory_overlay() -> void:
+	if _is_replay:
+		_show_replay_win_overlay()
+		return
 	var is_daily: bool = _game.kind == "daily"
 	_overlay_mode = "daily_win" if is_daily else "win"
 	_overlay_title.text = "Desafio diário!" if is_daily else "Parabéns!"
@@ -2204,6 +2475,40 @@ func _show_victory_overlay() -> void:
 		_overlay_secondary.pressed.connect(_on_daily_share_pressed)
 	_overlay_root.visible = true
 
+func _show_replay_win_overlay() -> void:
+	_overlay_mode = "replay_win"
+	_overlay_title.text = "Nível %d concluído (replay)!" % _replay_level
+	_overlay_title.add_theme_color_override("font_color", AppTheme.ACCENT_DARK)
+	_overlay_subtitle.text = "Você concluiu o nível %d de novo, sem alterar o progresso." % _replay_level
+	_overlay_stats_label.visible = false
+	_overlay_secondary.visible = false
+	_overlay_primary.text = "Voltar à seleção"
+	_overlay_primary.pressed.disconnect(_on_overlay_primary_pressed)
+	_overlay_primary.pressed.connect(_on_replay_back_pressed)
+	_overlay_root.visible = true
+
+func _show_replay_fail_overlay() -> void:
+	_overlay_mode = "replay_fail"
+	_overlay_title.text = "Fim dos corações (replay)"
+	_overlay_title.add_theme_color_override("font_color", AppTheme.ACCENT_DARK)
+	_overlay_subtitle.text = "Não foi dessa vez no replay do nível %d." % _replay_level
+	_overlay_stats_label.visible = false
+	_overlay_primary.text = "Tentar de novo"
+	_overlay_primary.pressed.disconnect(_on_overlay_primary_pressed)
+	_overlay_primary.pressed.connect(_on_replay_retry_pressed)
+	_overlay_secondary.text = "Voltar à seleção"
+	_overlay_secondary.visible = true
+	_overlay_secondary.pressed.disconnect(_on_overlay_secondary_pressed)
+	_overlay_secondary.pressed.connect(_on_replay_back_pressed)
+	_overlay_root.visible = true
+
+func _on_replay_back_pressed() -> void:
+	_is_replay = false
+	_show_home()
+
+func _on_replay_retry_pressed() -> void:
+	_start_replay(_replay_level)
+
 func _on_daily_share_pressed() -> void:
 	if _overlay_mode == "daily_win":
 		_on_share_pressed()
@@ -2213,6 +2518,9 @@ func _on_daily_share_pressed() -> void:
 		DisplayServer.clipboard_set(text)
 
 func _show_fail_overlay() -> void:
+	if _is_replay:
+		_show_replay_fail_overlay()
+		return
 	_overlay_mode = "fail"
 	_overlay_title.text = "Fim dos corações"
 	_overlay_title.add_theme_color_override("font_color", AppTheme.ACCENT_DARK)

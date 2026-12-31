@@ -6,7 +6,7 @@ extends RefCounted
 ## perfil (nome/avatar/moldura), configurações, desafio diário e partida.
 
 const SAVE_PATH := "user://gato_logico_save.json"
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 
 ## Nivelamento adaptativo (documentado no README):
 ## janela = últimos 8 resultados; acerto rápido (até 10 s) vale +2,
@@ -38,6 +38,8 @@ static func default_data() -> Dictionary:
 		"version": SAVE_VERSION,
 		"current_level": 1,
 		"completed_levels": 0,
+		"level_seeds": {},
+		"medal": MedalRanks.data_for_count(0),
 		"total_wins": 0,
 		"total_score": 0,
 		"hints_used_total": 0,
@@ -76,6 +78,8 @@ static func load_data() -> Dictionary:
 		return data
 	data["current_level"] = maxi(1, int(raw.get("current_level", 1)))
 	data["completed_levels"] = maxi(0, int(raw.get("completed_levels", 0)))
+	# A medalha é derivada dos níveis concluídos (migração segura).
+	data["medal"] = MedalRanks.data_for_count(int(data.get("completed_levels", 0)))
 	data["total_wins"] = maxi(0, int(raw.get("total_wins", 0)))
 	data["total_score"] = maxi(0, int(raw.get("total_score", 0)))
 	data["hints_used_total"] = maxi(0, int(raw.get("hints_used_total", 0)))
@@ -88,6 +92,7 @@ static func load_data() -> Dictionary:
 	data["frame"] = _sanitize_frame(raw.get("frame", DEFAULT_PROFILE["frame"]))
 	data["settings"] = _sanitize_settings(raw.get("settings", {}))
 	data["daily"] = _sanitize_daily(raw.get("daily", {}))
+	data["level_seeds"] = _sanitize_level_seeds(raw.get("level_seeds", {}))
 	var session: Variant = raw.get("session", null)
 	if typeof(session) == TYPE_DICTIONARY:
 		data["session"] = session
@@ -104,6 +109,8 @@ static func save_data(data: Dictionary) -> bool:
 	payload["hints_used_total"] = maxi(0, int(payload.get("hints_used_total", 0)))
 	payload["reveals_used_total"] = maxi(0, int(payload.get("reveals_used_total", 0)))
 	payload["player_level"] = clampi(int(payload.get("player_level", 1)), PLAYER_LEVEL_MIN, PLAYER_LEVEL_MAX)
+	# A medalha é derivada dos níveis concluídos.
+	payload["medal"] = MedalRanks.data_for_count(int(payload.get("completed_levels", 0)))
 	payload["recent_results"] = _sanitize_results(payload.get("recent_results", []))
 	payload["recent_question_ids"] = _sanitize_recent_ids(payload.get("recent_question_ids", []))
 	payload["player_name"] = _sanitize_name(payload.get("player_name", DEFAULT_PROFILE["player_name"]))
@@ -111,6 +118,7 @@ static func save_data(data: Dictionary) -> bool:
 	payload["frame"] = _sanitize_frame(payload.get("frame", DEFAULT_PROFILE["frame"]))
 	payload["settings"] = _sanitize_settings(payload.get("settings", {}))
 	payload["daily"] = _sanitize_daily(payload.get("daily", {}))
+	payload["level_seeds"] = _sanitize_level_seeds(payload.get("level_seeds", {}))
 	var tmp_path := SAVE_PATH + ".tmp"
 	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:
@@ -133,6 +141,31 @@ static func delete_save() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	if FileAccess.file_exists(SAVE_PATH + ".tmp"):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH + ".tmp"))
+
+## Normaliza o mapa de sementres de níveis concluídos: {"1": 123, ...}.
+static func _sanitize_level_seeds(raw: Variant) -> Dictionary:
+	var out: Dictionary = {}
+	if typeof(raw) == TYPE_DICTIONARY:
+		for key in raw.keys():
+			var level_num: int = 0
+			if typeof(key) == TYPE_STRING:
+				level_num = int(key)
+			elif typeof(key) == TYPE_INT:
+				level_num = key
+			if level_num < 1:
+				continue
+			var value: int = int(raw[key])
+			if value > 0:
+				out[str(level_num)] = value
+	elif typeof(raw) == TYPE_ARRAY:
+		for entry in raw:
+			if typeof(entry) != TYPE_DICTIONARY:
+				continue
+			var lvl: int = int(entry.get("level", 0))
+			var seed_value: int = int(entry.get("seed", 0))
+			if lvl >= 1 and seed_value > 0:
+				out[str(lvl)] = seed_value
+	return out
 
 static func _sanitize_name(value: Variant) -> String:
 	var name: String = str(value).strip_edges()
