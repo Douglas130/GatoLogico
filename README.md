@@ -1,4 +1,4 @@
-# Gato Lógico
+# Miatriz (Miatriz)
 
 Puzzle de lógica em português feito em **Godot 4.8**: coloque um gato em cada linha, coluna e região colorida, sem que dois gatos se encostem (nem na diagonal). Cada nível é gerado por código próprio e só é aceito depois que o resolvedor por backtracking confirma **solução única**.
 
@@ -127,7 +127,7 @@ user://gato_logico_save.json
 No Linux, normalmente:
 
 ```text
-~/.local/share/godot/app_userdata/Gato Lógico/gato_logico_save.json
+~/.local/share/godot/app_userdata/Miatriz/gato_logico_save.json
 ```
 
 A versão atual do save é **5**, com migração de campos antigos. O arquivo é gravado por escrita atômica (`.tmp` + renomeio). Ele guarda:

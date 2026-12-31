@@ -1,11 +1,11 @@
 extends Control
-## Interface e fluxo do Gato Lógico: tela inicial, tabuleiro com gestos,
+## Interface e fluxo do Miatriz: tela inicial, tabuleiro com gestos,
 ## dica explicada, desafio de matemática, revelação de gato, vitória e falha.
 
 const COLOR_OK := Color("#2F8F5B")
 const COLOR_ERR := Color("#C24B4B")
-const APP_VERSION := "1.2.0"
-const APP_VERSION_CODE := 4
+const APP_VERSION := "1.3.0"
+const APP_VERSION_CODE := 5
 
 var _profile: Dictionary = {}
 var _game: GameLogic = null
@@ -112,6 +112,10 @@ var _math_current: Dictionary = {}
 var _mc_current: Dictionary = {}
 var _mc_locked: bool = false
 
+var _update_toast: Label = null
+var _update_toast_timer: Timer = null
+var _opening_root: Control = null
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(queue_redraw)
@@ -130,10 +134,78 @@ func _ready() -> void:
 	_build_profile_overlay()
 	_build_settings_overlay()
 	_build_terms_overlay()
+	_build_opening_overlay()
 	_wire_button_sounds(self)
 	_refresh_profile_header()
 	_update_home_progress()
 	_show_home()
+	_show_opening()
+	call_deferred("_start_background_update_check")
+
+func _build_opening_overlay() -> void:
+	if _opening_root != null:
+		return
+	_opening_root = Control.new()
+	_opening_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	_full_rect(_opening_root)
+	var bg := ColorRect.new()
+	bg.color = Color(0.16, 0.33, 0.28, 1.0)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_opening_root.add_child(bg)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_opening_root.add_child(center)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 18)
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	center.add_child(vbox)
+	var prof := Label.new()
+	prof.text = "Prof. Douglas apresenta"
+	prof.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prof.add_theme_font_size_override("font_size", 28)
+	prof.add_theme_color_override("font_color", Color(0.96, 0.93, 0.86, 0.95))
+	vbox.add_child(prof)
+	var title := Label.new()
+	title.text = "Miatriz"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 72)
+	title.add_theme_color_override("font_color", Color(1.0, 0.98, 0.94, 1.0))
+	vbox.add_child(title)
+	var cat := CatArt.new()
+	cat.custom_minimum_size = Vector2(220, 220)
+	cat.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vbox.add_child(cat)
+	var hint := Label.new()
+	hint.text = "Toque para começar"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_font_size_override("font_size", 20)
+	hint.add_theme_color_override("font_color", Color(0.96, 0.93, 0.86, 0.82))
+	vbox.add_child(hint)
+	_opening_root.gui_input.connect(_on_opening_input)
+
+func _show_opening() -> void:
+	if _opening_root == null:
+		return
+	_opening_root.visible = true
+	_opening_root.modulate = Color(1, 1, 1, 1)
+	var tw := create_tween()
+	tw.tween_interval(2.2)
+	tw.tween_callback(_hide_opening)
+
+func _on_opening_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
+		_hide_opening()
+	elif event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			_hide_opening()
+
+func _hide_opening() -> void:
+	if _opening_root == null or not _opening_root.visible:
+		return
+	_opening_root.visible = false
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), AppTheme.BG, true)
@@ -265,7 +337,7 @@ func _build_home() -> void:
 	cat_wrap.add_child(cat)
 
 	var title := Label.new()
-	title.text = "Gato Lógico"
+	title.text = "Miatriz"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 54)
 	title.add_theme_color_override("font_color", AppTheme.INK)
@@ -907,7 +979,7 @@ func _build_settings_overlay() -> void:
 	_settings_status.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
 	cv.add_child(_settings_status)
 	var version := Label.new()
-	version.text = "Gato Lógico • versão %s" % APP_VERSION
+	version.text = "Miatriz • versão %s" % APP_VERSION
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	version.add_theme_font_size_override("font_size", 13)
 	version.add_theme_color_override("font_color", AppTheme.INK_SOFT)
@@ -988,7 +1060,7 @@ func _build_terms_overlay() -> void:
 	cv.add_child(close_btn)
 
 func _terms_text() -> String:
-	return "O Gato Lógico é um jogo educativo local, feito por código e com arte e sons próprios.\n\n" \
+	return "O Miatriz é um jogo educativo local, feito por código e com arte e sons próprios.\n\n" \
 		+ "1. Sem coleta de dados: o jogo não envia nome, respostas, progresso ou qualquer informação para a internet.\n" \
 		+ "2. Internet só para atualização: o APK usa a permissão de internet apenas para consultar, quando o jogador tocar em 'Verificar atualização', o arquivo update.json publicado no repositório do projeto e saber se existe uma versão mais nova. Nenhum dado pessoal é enviado.\n" \
 		+ "3. Sem anúncios e sem rastreamento: o jogo não mostra propaganda e não usa serviços de rastreamento.\n" \
@@ -1098,7 +1170,7 @@ func _start_replay(level_value: int) -> void:
 			_profile["level_seeds"][str(level_value)] = new_game.seed
 			SaveManager.save_data(_profile)
 	if new_game == null:
-		push_error("Gato Lógico: falha ao criar o replay do nível %d" % level_value)
+		push_error("Miatriz: falha ao criar o replay do nível %d" % level_value)
 		return
 	_game = new_game
 	_is_replay = true
@@ -1198,12 +1270,74 @@ func _on_share_pressed() -> void:
 	var level_text: String = "nível %d" % int(_profile.get("current_level", 1))
 	if _game != null and _game.kind == "daily":
 		level_text = "desafio diário de hoje"
-	var text: String = "Estou jogando Gato Lógico: gatos, lógica, coordenadas e matemática! " \
+	var text: String = "Estou jogando Miatriz: gatos, lógica, coordenadas e matemática! " \
 		+ "Jogo próprio em português, sem anúncios e sem internet. Estou no(a) %s. " \
 		+ "Versão %s — instale o APK de teste e venha jogar!" % [level_text, APP_VERSION]
 	DisplayServer.clipboard_set(text)
 	if _settings_status != null:
 		_settings_status.text = "Texto de compartilhar copiado! Cole no WhatsApp, Telegram ou outro app. (Sem plugin nativo, o jogo não abre o menu do Android direto.)"
+
+func _start_background_update_check() -> void:
+	_bg_update_check()
+
+func _bg_update_check() -> void:
+	# Verificação discreta em segundo plano: não trava a abertura.
+	var http := HTTPRequest.new()
+	http.timeout = 8.0
+	add_child(http)
+	var err := http.request(UpdateChecker.DEFAULT_URL)
+	if err != OK:
+		http.queue_free()
+		return
+	var result: Array = await http.request_completed
+	http.queue_free()
+	if result.size() < 4:
+		return
+	var req_result: int = int(result[0])
+	var response_code: int = int(result[1])
+	var body: PackedByteArray = result[3]
+	if req_result != HTTPRequest.RESULT_SUCCESS or response_code < 200 or response_code >= 300:
+		return
+	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var outcome: Dictionary = UpdateChecker.evaluate(parsed, APP_VERSION, APP_VERSION_CODE)
+	if String(outcome.get("status", "")) != "newer":
+		return
+	var latest: String = String(outcome.get("version", ""))
+	var last_notified: String = String(_profile.get("last_notified_version", ""))
+	if latest == "" or latest == last_notified:
+		return
+	_profile["last_notified_version"] = latest
+	SaveManager.save_data(_profile)
+	_show_update_toast("Nova versão %s disponível. Abra Configurações > Verificar atualização." % latest)
+
+func _show_update_toast(message: String) -> void:
+	if _home_root == null:
+		return
+	var container: Node = _home_root
+	# Coloca dentro do VBox da home quando existir.
+	if _home_root.get_child_count() > 0:
+		container = _home_root.get_child(0)
+	if _update_toast == null:
+		_update_toast = Label.new()
+		_update_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_update_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_update_toast.add_theme_font_size_override("font_size", 15)
+		_update_toast.add_theme_color_override("font_color", Color(0.23, 0.42, 0.36, 1.0))
+		container.add_child(_update_toast)
+		container.move_child(_update_toast, 0)
+		_update_toast_timer = Timer.new()
+		_update_toast_timer.one_shot = true
+		_update_toast_timer.timeout.connect(func() -> void:
+			if _update_toast != null:
+				_update_toast.visible = false
+		)
+		add_child(_update_toast_timer)
+	_update_toast.text = message
+	_update_toast.visible = true
+	if _update_toast_timer != null:
+		_update_toast_timer.start(8.0)
 
 func _on_check_update_pressed() -> void:
 	var url := UpdateChecker.DEFAULT_URL
@@ -1231,7 +1365,7 @@ func _show_update_result(outcome: Dictionary) -> void:
 	dlg.title = "Verificação de atualização"
 	var status: String = String(outcome.get("status", "error"))
 	if status == "newer":
-		dlg.dialog_text = "Gato Lógico %s está disponível.\nNovidades:\n%s" % [String(outcome.get("version", "")), String(outcome.get("notes", ""))]
+		dlg.dialog_text = "Miatriz %s está disponível.\nNovidades:\n%s" % [String(outcome.get("version", "")), String(outcome.get("notes", ""))]
 		var open_btn := dlg.add_button("Abrir APK", true)
 		dlg.button_pressed.connect(func(button: Button) -> void:
 			OS.shell_open(String(outcome.get("apk_url", ""))))
@@ -1270,7 +1404,7 @@ func _do_share_conquest() -> void:
 	var name: String = String(_profile.get("player_name", "Jogador"))
 	var medal_text: String = _current_medal_text()
 	var level: int = maxi(1, int(_profile.get("current_level", 1)))
-	var phrase: String = "Cheguei no %s no Gato Lógico!" % medal_text if medal_text != "" else "Completei níveis no Gato Lógico!"
+	var phrase: String = "Cheguei no %s no Miatriz!" % medal_text if medal_text != "" else "Completei níveis no Miatriz!"
 	var spec: Dictionary = ConquistaCard.build_spec(name, medal_text, level, phrase)
 	var card: ConquistaCard = ConquistaCard.new()
 	var img: Image = await card.capture(spec)
@@ -1285,7 +1419,7 @@ func _do_share_conquest() -> void:
 	var saved_paths: Array = []
 	var downloads: String = OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
 	if downloads != "":
-		var p1 := downloads.path_join("GatoLogico-conquista.png")
+		var p1 := downloads.path_join("Miatriz-conquista.png")
 		if img.save_png(p1) == OK:
 			saved_paths.append(p1)
 	var p2: String = ProjectSettings.globalize_path("user://cartao_conquista.png")
@@ -1637,7 +1771,7 @@ func _start_level(level_value: int) -> void:
 	_challenge_mode = ""
 	var new_game: GameLogic = GameLogic.create_for_level(level_value)
 	if new_game == null:
-		push_error("Gato Lógico: falha ao criar o nível %d" % level_value)
+		push_error("Miatriz: falha ao criar o nível %d" % level_value)
 		return
 	_game = new_game
 	_in_session = true
@@ -2514,7 +2648,7 @@ func _on_daily_share_pressed() -> void:
 		_on_share_pressed()
 		# Mantém o overlay de conclusão visível; o status de compartilhar fica nas configurações.
 		# Copia também uma mensagem específica da conquista.
-		var text: String = "Completei o Desafio Diário do Gato Lógico de %s! 🐱🧩" % _format_date_br(_game.daily_date if _game != null else DailyChallenge.today_key())
+		var text: String = "Completei o Desafio Diário do Miatriz de %s! 🐱🧩" % _format_date_br(_game.daily_date if _game != null else DailyChallenge.today_key())
 		DisplayServer.clipboard_set(text)
 
 func _show_fail_overlay() -> void:

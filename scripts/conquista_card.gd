@@ -54,7 +54,7 @@ static func spec_to_scene(spec: Dictionary) -> Control:
 	root.add_child(border)
 
 	var y: float = 140.0
-	_add_label(root, "GATO LÓGICO", y, 72, Color(0.23, 0.42, 0.36, 1.0), w)
+	_add_label(root, "MIATRIZ", y, 72, Color(0.23, 0.42, 0.36, 1.0), w)
 	y += 130
 	_add_label(root, "CONQUISTA DESBLOQUEADA", y, 42, Color(0.35, 0.35, 0.35, 1.0), w)
 	y += 180
@@ -81,7 +81,7 @@ static func spec_to_scene(spec: Dictionary) -> Control:
 	root.add_child(cat)
 
 	_add_label(root, "Chegue lá também!", h * 0.84, 52, Color(1, 1, 1, 0.96), w)
-	_add_label(root, "Gato Lógico", h * 0.90, 38, Color(1, 1, 1, 0.86), w)
+	_add_label(root, "Miatriz", h * 0.90, 38, Color(1, 1, 1, 0.86), w)
 
 	return root
 

@@ -1,7 +1,7 @@
 class_name SoundFx
 extends Node
-## Toca os sons próprios sintetizados em assets/sounds/*.wav e a música de
-## fundo em loop. Usa pequenos pools de AudioStreamPlayer para sobreposição.
+## Toca os sons próprios sintetizados em assets/sounds/*.wav e a rádio/música
+## de fundo. Usa pequenos pools de AudioStreamPlayer para sobreposição.
 
 const SOUND_PATHS := {
 	"mark_x": "res://assets/sounds/mark_x.wav",
@@ -17,6 +17,8 @@ const SOUND_PATHS := {
 	"life_lost": "res://assets/sounds/life_lost.wav",
 }
 const MUSIC_PATH := "res://assets/sounds/music_loop.wav"
+const RADIO_DIR := "res://assets/radio"
+const RADIO_EXTENSIONS := [".ogg", ".mp3", ".wav"]
 
 const BASE_DB := {
 	"mark_x": -10.0,
@@ -39,6 +41,9 @@ const POOL_SIZE := {
 var _players: Dictionary = {}
 var _next_index: Dictionary = {}
 var _music_player: AudioStreamPlayer = null
+var _radio_player: AudioStreamPlayer = null
+var _radio_playlist: Array = []
+var _radio_index: int = 0
 var _rng := RandomNumberGenerator.new()
 var sfx_enabled: bool = true
 var music_enabled: bool = true
@@ -54,7 +59,7 @@ func _ready() -> void:
 		var path: String = String(SOUND_PATHS[key])
 		var stream: AudioStream = load(path) as AudioStream
 		if stream == null:
-			push_warning("Gato Lógico: som não carregado: %s" % path)
+			push_warning("Miatriz: som não carregado: %s" % path)
 			continue
 		var count: int = int(POOL_SIZE.get(key, 1))
 		var pool: Array = []
@@ -69,6 +74,10 @@ func _ready() -> void:
 	_setup_music()
 
 func _setup_music() -> void:
+	_setup_radio()
+	if not _radio_playlist.is_empty():
+		return
+	# Fallback: música única em loop.
 	if not ResourceLoader.exists(MUSIC_PATH):
 		return
 	var stream: AudioStream = load(MUSIC_PATH) as AudioStream
@@ -77,7 +86,6 @@ func _setup_music() -> void:
 	if stream is AudioStreamWAV:
 		var wav: AudioStreamWAV = stream as AudioStreamWAV
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		# O WAV tem 1 canal e 2 bytes por amostra; loop_end em frames.
 		var frames: int = maxi(1, int(wav.data.size() / 2))
 		wav.loop_begin = 0
 		wav.loop_end = frames
@@ -88,6 +96,78 @@ func _setup_music() -> void:
 	add_child(_music_player)
 	if music_enabled:
 		start_music()
+
+func _setup_radio() -> void:
+	_radio_playlist = _discover_radio_tracks()
+	if _radio_playlist.is_empty():
+		return
+	_radio_player = AudioStreamPlayer.new()
+	_radio_player.bus = "Master"
+	_radio_player.volume_db = -14.0
+	_radio_player.finished.connect(_on_radio_finished)
+	add_child(_radio_player)
+	_radio_index = 0
+	if music_enabled:
+		start_music()
+
+func _discover_radio_tracks() -> Array:
+	var tracks: Array = []
+	# Nomes esperados (ordem preferida); aceita .ogg/.mp3/.wav.
+	var preferred := [
+		"01-piano", "03-caixa-de-musica", "04-violao", "06-marimba",
+		"07-jazz", "09-chiptune", "10-bossa",
+	]
+	for base_name: String in preferred:
+		for ext: String in RADIO_EXTENSIONS:
+			var path: String = RADIO_DIR + "/" + base_name + ext
+			if ResourceLoader.exists(path):
+				tracks.append(path)
+				break
+	if not tracks.is_empty():
+		return tracks
+	# Fallback: qualquer faixa suportada na pasta, em ordem alfabética.
+	var dir := DirAccess.open(RADIO_DIR)
+	if dir == null:
+		return tracks
+	var names: Array = []
+	dir.list_dir_begin()
+	var fname := dir.get_next()
+	while fname != "":
+		if not dir.current_is_dir():
+			var lower := String(fname).to_lower()
+			for ext: String in RADIO_EXTENSIONS:
+				if lower.ends_with(ext):
+					names.append(String(fname))
+					break
+		fname = dir.get_next()
+	dir.list_dir_end()
+	names.sort()
+	for n in names:
+		tracks.append(RADIO_DIR + "/" + String(n))
+	return tracks
+
+func _on_radio_finished() -> void:
+	if not music_enabled or _radio_playlist.is_empty():
+		return
+	_radio_index = (_radio_index + 1) % _radio_playlist.size()
+	_play_radio_index(_radio_index)
+
+func _play_radio_index(index: int) -> void:
+	if _radio_player == null or _radio_playlist.is_empty():
+		return
+	if index < 0 or index >= _radio_playlist.size():
+		index = 0
+	_radio_index = index
+	var path: String = String(_radio_playlist[index])
+	var stream: AudioStream = load(path) as AudioStream
+	if stream == null:
+		# tenta próxima faixa
+		var next := (index + 1) % _radio_playlist.size()
+		if next != index:
+			_play_radio_index(next)
+		return
+	_radio_player.stream = stream
+	_radio_player.play()
 
 func configure(settings: Dictionary) -> void:
 	sfx_enabled = bool(settings.get("sounds", true))
@@ -100,20 +180,24 @@ func set_sfx_enabled(value: bool) -> void:
 
 func set_music_enabled(value: bool) -> void:
 	music_enabled = value
-	if _music_player == null:
+	if not value:
+		stop_music()
 		return
-	if value:
-		start_music()
-	else:
-		_music_player.stop()
+	start_music()
 
 func start_music() -> void:
-	if _music_player == null or not music_enabled:
+	if not music_enabled:
 		return
-	if not _music_player.playing:
+	if _radio_player != null and not _radio_playlist.is_empty():
+		if not _radio_player.playing:
+			_play_radio_index(_radio_index)
+		return
+	if _music_player != null and not _music_player.playing:
 		_music_player.play()
 
 func stop_music() -> void:
+	if _radio_player != null and _radio_player.playing:
+		_radio_player.stop()
 	if _music_player != null and _music_player.playing:
 		_music_player.stop()
 
@@ -140,3 +224,6 @@ func sounds_present() -> bool:
 		if not FileAccess.file_exists(String(SOUND_PATHS[key])):
 			return false
 	return FileAccess.file_exists(MUSIC_PATH)
+
+func radio_track_count() -> int:
+	return _radio_playlist.size()

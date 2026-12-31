@@ -6,7 +6,7 @@ extends RefCounted
 ## perfil (nome/avatar/moldura), configurações, desafio diário e partida.
 
 const SAVE_PATH := "user://gato_logico_save.json"
-const SAVE_VERSION := 5
+const SAVE_VERSION := 6
 
 ## Nivelamento adaptativo (documentado no README):
 ## janela = últimos 8 resultados; acerto rápido (até 10 s) vale +2,
@@ -56,14 +56,24 @@ static func default_data() -> Dictionary:
 			"last_completed": "",
 			"completed_count": 0,
 		},
+		"last_notified_version": "",
 		"session": null,
 	}
 
+static func _legacy_save_path() -> String:
+	# Migração de desktop: projeto renomeado de "Gato Lógico" para "Miatriz".
+	return OS.get_user_data_dir().get_base_dir().path_join("Gato Lógico").path_join("gato_logico_save.json")
+
 static func load_data() -> Dictionary:
 	var data: Dictionary = default_data()
-	if not FileAccess.file_exists(SAVE_PATH):
-		return data
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var path := SAVE_PATH
+	if not FileAccess.file_exists(path):
+		var legacy := _legacy_save_path()
+		if legacy != path and FileAccess.file_exists(legacy):
+			path = legacy
+		else:
+			return data
+	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return data
 	var text := file.get_as_text()
@@ -93,6 +103,7 @@ static func load_data() -> Dictionary:
 	data["settings"] = _sanitize_settings(raw.get("settings", {}))
 	data["daily"] = _sanitize_daily(raw.get("daily", {}))
 	data["level_seeds"] = _sanitize_level_seeds(raw.get("level_seeds", {}))
+	data["last_notified_version"] = str(raw.get("last_notified_version", ""))
 	var session: Variant = raw.get("session", null)
 	if typeof(session) == TYPE_DICTIONARY:
 		data["session"] = session
@@ -119,6 +130,7 @@ static func save_data(data: Dictionary) -> bool:
 	payload["settings"] = _sanitize_settings(payload.get("settings", {}))
 	payload["daily"] = _sanitize_daily(payload.get("daily", {}))
 	payload["level_seeds"] = _sanitize_level_seeds(payload.get("level_seeds", {}))
+	payload["last_notified_version"] = str(payload.get("last_notified_version", ""))
 	var tmp_path := SAVE_PATH + ".tmp"
 	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:
