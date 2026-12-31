@@ -1,0 +1,43 @@
+# Godot: cache e importações geradas
+.godot/
+*.translation
+
+# Builds e exportações
+build/
+builds/
+export/
+dist/
+*.apk
+*.aab
+*.pck
+*.xapk
+*.exe
+*.app
+*.dmg
+*.msi
+*.zip
+
+# Assinaturas, keystores e senhas (nunca commitar)
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+key.properties
+keystore.properties
+*.password
+*.senha
+passwords*
+secrets*
+.env
+.env.*
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+*.tmp
+*.log
