@@ -154,8 +154,7 @@ A versão atual do save é **5**, com migração de campos antigos. O arquivo é
 ## Medalhas e divisões
 
 - A medalha atual é derivada dos níveis concluídos (salva no progresso).
-- Escada com 8 medalhas, cada uma com divisões I, II e III: Bronze I→II→III→Prata I→II→III→Ouro→Platina→Diamante→Elite→Campeão→Mestre dos Gatos.
-- Marcos: Bronze I no nível 3, Mestre dos Gatos III no nível 150.
+- Escada longa com 8 medalhas, cada uma com divisões I, II e III (24 ranks, espaçados): Bronze I 3, II 6, III 9; Prata I 12, II 18, III 24; Ouro I 30, II 40, III 50; Platina I 60, II 75, III 90; Diamante I 105, II 125, III 145; Elite I 165, II 190, III 215; Campeão I 240, II 275, III 310; Mestre dos Gatos I 350, II 400, III 450.
 - Ao subir de divisão ou trocar de medalha, há comemoração com a nova medalha.
 - A medalha atual aparece no perfil e na tela inicial.
 

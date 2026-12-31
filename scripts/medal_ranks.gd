@@ -12,23 +12,23 @@ const LADDER: Array = [
 	{"medal": "Prata", "division": "II", "threshold": 18},
 	{"medal": "Prata", "division": "III", "threshold": 24},
 	{"medal": "Ouro", "division": "I", "threshold": 30},
-	{"medal": "Ouro", "division": "II", "threshold": 45},
-	{"medal": "Ouro", "division": "III", "threshold": 60},
-	{"medal": "Platina", "division": "I", "threshold": 75},
-	{"medal": "Platina", "division": "II", "threshold": 90},
-	{"medal": "Platina", "division": "III", "threshold": 105},
-	{"medal": "Diamante", "division": "I", "threshold": 120},
-	{"medal": "Diamante", "division": "II", "threshold": 135},
-	{"medal": "Diamante", "division": "III", "threshold": 150},
-	{"medal": "Elite", "division": "I", "threshold": 150},
-	{"medal": "Elite", "division": "II", "threshold": 150},
-	{"medal": "Elite", "division": "III", "threshold": 150},
-	{"medal": "Campeão", "division": "I", "threshold": 150},
-	{"medal": "Campeão", "division": "II", "threshold": 150},
-	{"medal": "Campeão", "division": "III", "threshold": 150},
-	{"medal": "Mestre dos Gatos", "division": "I", "threshold": 150},
-	{"medal": "Mestre dos Gatos", "division": "II", "threshold": 150},
-	{"medal": "Mestre dos Gatos", "division": "III", "threshold": 150},
+	{"medal": "Ouro", "division": "II", "threshold": 40},
+	{"medal": "Ouro", "division": "III", "threshold": 50},
+	{"medal": "Platina", "division": "I", "threshold": 60},
+	{"medal": "Platina", "division": "II", "threshold": 75},
+	{"medal": "Platina", "division": "III", "threshold": 90},
+	{"medal": "Diamante", "division": "I", "threshold": 105},
+	{"medal": "Diamante", "division": "II", "threshold": 125},
+	{"medal": "Diamante", "division": "III", "threshold": 145},
+	{"medal": "Elite", "division": "I", "threshold": 165},
+	{"medal": "Elite", "division": "II", "threshold": 190},
+	{"medal": "Elite", "division": "III", "threshold": 215},
+	{"medal": "Campeão", "division": "I", "threshold": 240},
+	{"medal": "Campeão", "division": "II", "threshold": 275},
+	{"medal": "Campeão", "division": "III", "threshold": 310},
+	{"medal": "Mestre dos Gatos", "division": "I", "threshold": 350},
+	{"medal": "Mestre dos Gatos", "division": "II", "threshold": 400},
+	{"medal": "Mestre dos Gatos", "division": "III", "threshold": 450},
 ]
 
 ## Índice (0-based) do rank alcançado com `count` níveis concluídos; -1 se nenhum.
@@ -67,6 +67,19 @@ static func rank_for_label(label: String) -> int:
 		if candidate == label:
 			return i
 	return -1
+
+## Progresso para a próxima divisão: current, next, remaining (níveis que faltam).
+static func progress_for_count(count: int) -> Dictionary:
+	var cur_label: String = rank_label(count)
+	var next_label: String = ""
+	var remaining: int = 0
+	for entry in LADDER:
+		var t: int = int(entry["threshold"])
+		if count < t:
+			next_label = "%s %s" % [String(entry["medal"]), String(entry["division"])]
+			remaining = t - count
+			break
+	return {"current": cur_label, "next": next_label, "remaining": remaining}
 
 ## A escada completa como Array de dicionários.
 static func build_ladder() -> Array:
