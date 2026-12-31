@@ -4,14 +4,15 @@ Puzzle de lógica em português feito em **Godot 4.8**: coloque um gato em cada 
 
 O jogo é local, sem anúncios, sem coleta de dados, sem cadastro, sem internet e sem assets de terceiros: gatos, avatares, ícones, sons e música são desenhados/sintetizados no próprio projeto.
 
-**Versão do APK:** 1.1.0 (código de versão 2).
+**Versão do APK:** 1.1.1 (código de versão 3).
 
 ## Como jogar
 
 - **Toque simples** numa casa vazia: marca um **X**.
-- **Toque duplo** numa casa: coloca um **gato**.
+- **Toque duplo** (janela tolerante de 450 ms) numa casa: coloca um **gato**; também vale um segundo toque em casa vizinha muito próxima, com o gato indo para a casa do segundo toque.
+- **Toque longo** (segurar ~450 ms parado): alternativa para colocar um **gato**.
 - **Novo toque** numa casa com X, gato ou erro: limpa a marcação.
-- **Arraste o dedo** pelo tabuleiro: pinta X nas casas do caminho, sem sobrescrever gatos.
+- **Arraste o dedo** pelo tabuleiro: se começar em casa vazia, pinta X no caminho; se começar em cima de um X, **apaga os X** do caminho. O modo fica fixo na casa inicial e o arrasto nunca apaga/sobrescreve gatos.
 - Um gato errado custa **1 coração**. Se os 3 corações acabarem, a partida termina e pode ser reiniciada.
 - O tabuleiro mostra coordenadas: **(coluna, linha)**.
 - Quando uma linha ou coluna fica com 1 gato correto e X no resto, o jogo toca um som próprio e dispara uma onda luminosa, uma vez por linha/coluna na partida.

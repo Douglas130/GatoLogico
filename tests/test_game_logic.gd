@@ -71,6 +71,21 @@ func _init() -> void:
 	_check(game.get_cell(cat_cell.x, cat_cell.y) == GameLogic.CellState.CAT, "arrasto não sobrescreve gato")
 	_check(String(game.paint_x(drag_cells[0].x, drag_cells[0].y)["type"]) == "skipped", "arrasto não pinta de novo casa já marcada")
 
+	# Arrasto no modo apagar: começa num X e remove X do caminho, sem mexer em gato/erro/vazio.
+	var erase_a := Vector2i(4, 0)
+	var erase_b := Vector2i(4, 1)
+	game.paint_x(erase_a.x, erase_a.y)
+	game.paint_x(erase_b.x, erase_b.y)
+	var erase_res: Dictionary = game.erase_x(erase_a.x, erase_a.y)
+	_check(String(erase_res["type"]) == "erase" and game.get_cell(erase_a.x, erase_a.y) == GameLogic.CellState.EMPTY, "arrasto apagar remove o X inicial")
+	_check(String(game.erase_x(erase_b.x, erase_b.y)["type"]) == "erase" and game.get_cell(erase_b.x, erase_b.y) == GameLogic.CellState.EMPTY, "arrasto apagar remove o X seguinte")
+	_check(String(game.erase_x(cat_cell.x, cat_cell.y)["type"]) == "skipped" and game.get_cell(cat_cell.x, cat_cell.y) == GameLogic.CellState.CAT, "arrasto apagar não remove gato")
+	_check(String(game.erase_x(0, 4)["type"]) == "skipped" and game.get_cell(0, 4) == GameLogic.CellState.EMPTY, "arrasto apagar não marca casa vazia")
+	# Modo fixo: num caminho apagar, um X é removido; uma casa vazia permanece vazia.
+	game.paint_x(2, 4)
+	game.erase_x(2, 4)
+	_check(game.get_cell(2, 4) == GameLogic.CellState.EMPTY, "modo apagar do arrasto é consistente no caminho")
+
 	# 4) Aplicar dica (mark e cat).
 	game.restart()
 	var hint_mark := {

@@ -6,14 +6,17 @@ extends Control
 
 signal single_tapped(row: int, col: int)
 signal double_tapped(row: int, col: int)
+signal long_pressed(row: int, col: int)
 signal drag_begin(row: int, col: int)
 signal drag_cells(cells: Array)
 signal drag_finished()
 
 enum CellState { EMPTY, CAT, MARK, ERROR }
 
-const DOUBLE_TAP_WINDOW_MS := 280
-const TAP_MAX_MS := 650
+## Janela humana tolerante para dois toques no mesmo alvo (ou vizinho muito próximo).
+const DOUBLE_TAP_WINDOW_MS := 450
+const LONG_PRESS_MS := 450
+const TAP_MAX_MS := 700
 const CAT_POP_MS := 320
 const X_DRAW_MS := 180
 const LINE_WAVE_MS := 950
@@ -29,6 +32,7 @@ var input_enabled: bool = true
 var _tile_styles: Array = []
 var _pending_single_active: bool = false
 var _pending_cell: Vector2i = Vector2i(-1, -1)
+var _pending_pos: Vector2 = Vector2.ZERO
 var _pending_time_ms: int = 0
 var _pointer_active: bool = false
 var _pointer_start_pos: Vector2 = Vector2.ZERO
@@ -38,6 +42,8 @@ var _dragging: bool = false
 var _drag_last_cell: Vector2i = Vector2i(-1, -1)
 var _drag_visited: Dictionary = {}
 var _double_candidate: bool = false
+var _long_press_fired: bool = false
+var _last_touch_input_ms: int = -10000
 var _cat_pops: Dictionary = {}
 var _x_draws: Dictionary = {}
 var _line_waves: Array = []
@@ -159,6 +165,7 @@ func _cancel_gestures() -> void:
 	_pointer_active = false
 	_dragging = false
 	_double_candidate = false
+	_long_press_fired = false
 	_drag_visited.clear()
 
 func _board_geometry() -> Dictionary:
@@ -231,6 +238,13 @@ func _process(_delta: float) -> void:
 		var cell: Vector2i = _pending_cell
 		_pending_single_active = false
 		single_tapped.emit(cell.x, cell.y)
+	# Toque longo parado: alternativa acessível ao duplo toque para colocar gato.
+	if _pointer_active and not _dragging and not _long_press_fired \
+			and now - _press_time_ms >= LONG_PRESS_MS:
+		_long_press_fired = true
+		_double_candidate = false
+		long_pressed.emit(_pointer_start_cell.x, _pointer_start_cell.y)
+		needs_redraw = true
 	# Limpa animações concluídas.
 	for key in _cat_pops.keys():
 		if now - int(_cat_pops[key]) >= CAT_POP_MS:
@@ -438,6 +452,13 @@ func _draw_coordinates(origin: Vector2, cs: float, margin: float) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if not input_enabled:
 		return
+	# No Android o Godot pode entregar o toque real e o mouse emulado.
+	# A fonte touch manda; eventos de mouse repetidos perto de um toque são ignorados.
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		_last_touch_input_ms = Time.get_ticks_msec()
+	if event is InputEventMouseButton or event is InputEventMouseMotion:
+		if Time.get_ticks_msec() - _last_touch_input_ms < 900:
+			return
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -469,8 +490,14 @@ func _pointer_down(pos: Vector2) -> void:
 	if cell.x < 0:
 		return
 	var now: int = Time.get_ticks_msec()
-	# Um toque pendente em outra casa é resolvido antes de começar o novo.
-	if _pending_single_active and _pending_cell != cell:
+	# Proteção extra contra down duplicado da emulação touch/mouse no mesmo instante.
+	if _pointer_active and pos.distance_to(_pointer_start_pos) <= 2.0 and now - _press_time_ms <= 60:
+		return
+	var close_to_pending: bool = _pending_single_active and _is_close_double(
+		_pending_cell, _pending_pos, cell, pos
+	) and now - _pending_time_ms <= DOUBLE_TAP_WINDOW_MS
+	# Um toque pendente em outra casa distante é confirmado como X antes do novo toque.
+	if _pending_single_active and not close_to_pending:
 		var old_cell: Vector2i = _pending_cell
 		_pending_single_active = false
 		single_tapped.emit(old_cell.x, old_cell.y)
@@ -480,15 +507,26 @@ func _pointer_down(pos: Vector2) -> void:
 	_press_time_ms = now
 	_dragging = false
 	_double_candidate = false
+	_long_press_fired = false
 	_drag_last_cell = cell
 	_drag_visited.clear()
-	if _pending_single_active and _pending_cell == cell and now - _pending_time_ms <= DOUBLE_TAP_WINDOW_MS:
+	if close_to_pending:
 		# O segundo toque cancela o X pendente: só o gato será marcado no fim.
+		# O gato vai na casa do segundo toque, inclusive com pequena migração de célula.
 		_double_candidate = true
 		_pending_single_active = false
 
+## Tolerância para dedo humano: mesma casa ou casa vizinha imediata com deslocamento pequeno.
+func _is_close_double(a_cell: Vector2i, a_pos: Vector2, b_cell: Vector2i, b_pos: Vector2) -> bool:
+	if a_cell == b_cell:
+		return true
+	if absi(a_cell.x - b_cell.x) <= 1 and absi(a_cell.y - b_cell.y) <= 1:
+		var cs: float = float(_board_geometry().get("cell", 72.0))
+		return a_pos.distance_to(b_pos) <= maxf(26.0, cs * 0.34)
+	return false
+
 func _pointer_move(pos: Vector2) -> void:
-	if not _pointer_active:
+	if not _pointer_active or _long_press_fired:
 		return
 	var geo: Dictionary = _board_geometry()
 	var cs: float = geo["cell"]
@@ -545,6 +583,11 @@ func _pointer_up(pos: Vector2) -> void:
 	_pointer_active = false
 	var now: int = Time.get_ticks_msec()
 	var up_cell: Vector2i = _cell_at(pos)
+	if _long_press_fired:
+		_long_press_fired = false
+		_double_candidate = false
+		_dragging = false
+		return
 	if _dragging:
 		if up_cell.x >= 0:
 			_advance_drag_to(pos)
@@ -553,9 +596,13 @@ func _pointer_up(pos: Vector2) -> void:
 		_double_candidate = false
 		return
 	var release_cell: Vector2i = up_cell if up_cell.x >= 0 else _pointer_start_cell
-	if _double_candidate and release_cell == _pointer_start_cell:
+	if _double_candidate:
+		var target_cell: Vector2i = _pointer_start_cell
+		if release_cell.x >= 0 and _is_close_double(_pointer_start_cell, _pointer_start_pos, release_cell, pos):
+			target_cell = release_cell
 		_double_candidate = false
-		double_tapped.emit(release_cell.x, release_cell.y)
+		_pending_single_active = false
+		double_tapped.emit(target_cell.x, target_cell.y)
 		return
 	_double_candidate = false
 	if now - _press_time_ms > TAP_MAX_MS:
@@ -567,4 +614,5 @@ func _pointer_up(pos: Vector2) -> void:
 		single_tapped.emit(old_cell.x, old_cell.y)
 	_pending_single_active = true
 	_pending_cell = _pointer_start_cell
+	_pending_pos = _pointer_start_pos
 	_pending_time_ms = now

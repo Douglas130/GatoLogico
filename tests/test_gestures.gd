@@ -25,6 +25,9 @@ func _on_single(row: int, col: int) -> void:
 func _on_double(row: int, col: int) -> void:
 	_events.append({"kind": "double", "row": row, "col": col})
 
+func _on_long(row: int, col: int) -> void:
+	_events.append({"kind": "long", "row": row, "col": col})
+
 func _on_drag_begin(row: int, col: int) -> void:
 	_events.append({"kind": "drag_begin", "row": row, "col": col})
 
@@ -43,8 +46,33 @@ func _count(kind: String) -> int:
 
 func _tap_cell(board: BoardView, row: int, col: int) -> void:
 	var center: Vector2 = board.cell_center_local(row, col)
-	board._pointer_down(center)
-	board._pointer_up(center)
+	_tap_pos(board, center)
+
+func _tap_pos(board: BoardView, pos: Vector2) -> void:
+	board._pointer_down(pos)
+	board._pointer_up(pos)
+
+func _touch_event(pressed: bool, pos: Vector2) -> InputEventScreenTouch:
+	var ev := InputEventScreenTouch.new()
+	ev.pressed = pressed
+	ev.position = pos
+	return ev
+
+func _mouse_event(pressed: bool, pos: Vector2) -> InputEventMouseButton:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = pressed
+	ev.position = pos
+	return ev
+
+## Toque físico no Android: ScreenTouch + MouseButton emulado chegando juntos.
+func _physical_tap(board: BoardView, pos: Vector2) -> void:
+	board._gui_input(_touch_event(true, pos))
+	board._gui_input(_mouse_event(true, pos))
+	await process_frame
+	board._gui_input(_touch_event(false, pos))
+	board._gui_input(_mouse_event(false, pos))
+	await process_frame
 
 func _run() -> void:
 	print("=== Teste Gato Lógico: gestos do tabuleiro ===")
@@ -63,6 +91,7 @@ func _run() -> void:
 	board.setup_board(5, regions)
 	board.single_tapped.connect(_on_single)
 	board.double_tapped.connect(_on_double)
+	board.long_pressed.connect(_on_long)
 	board.drag_begin.connect(_on_drag_begin)
 	board.drag_cells.connect(_on_drag_cells)
 	board.drag_finished.connect(_on_drag_finished)
@@ -73,7 +102,7 @@ func _run() -> void:
 	_tap_cell(board, 2, 3)
 	await process_frame
 	_check(_events.is_empty(), "toque simples não dispara antes da janela de toque duplo")
-	await _wait(0.34)
+	await _wait(0.52)
 	_check(_count("single") == 1 and _count("double") == 0, "toque simples vira X depois da janela")
 	if _count("single") == 1:
 		var ev: Dictionary = _events[0]
@@ -100,7 +129,7 @@ func _run() -> void:
 	await process_frame
 	var single_immediate := _count("single")
 	_tap_cell(board, 0, 2)
-	await _wait(0.34)
+	await _wait(0.52)
 	_check(single_immediate == 1, "tocar em outra casa resolve o X pendente na hora")
 	_check(_count("single") == 3 and _count("double") == 0, "três toques em casas diferentes geram três X")
 
@@ -143,7 +172,7 @@ func _run() -> void:
 	_tap_cell(board, 4, 0)
 	await process_frame
 	board.set_input_enabled(false)
-	await _wait(0.34)
+	await _wait(0.52)
 	_check(_count("single") == 0, "desligar entrada cancela toque simples pendente")
 	_check(not board.input_enabled and board.mouse_filter == Control.MOUSE_FILTER_IGNORE, "tabuleiro desligado ignora o mouse")
 	board.set_input_enabled(true)
@@ -152,10 +181,60 @@ func _run() -> void:
 	# 6) Toque duplo lento (fora da janela) vira dois X.
 	_events.clear()
 	_tap_cell(board, 2, 2)
-	await _wait(0.32)
+	await _wait(0.52)
 	_tap_cell(board, 2, 2)
-	await _wait(0.34)
+	await _wait(0.55)
 	_check(_count("single") == 2 and _count("double") == 0, "dois toques espaçados viram X, não gato")
+
+	# 7) Intervalos humanos realistas dentro da janela de 450 ms.
+	for interval in [0.15, 0.25, 0.35, 0.40]:
+		_events.clear()
+		var human_row: int = int(interval * 100.0) % 5
+		_tap_cell(board, human_row, 4)
+		await _wait(interval)
+		_tap_cell(board, human_row, 4)
+		await _wait(0.05)
+		_check(_count("double") == 1 and _count("single") == 0, "duplo toque em %d ms vira gato" % int(interval * 1000.0))
+		await _wait(0.50)
+
+	# 8) Duplo toque levemente deslocado na borda entre duas casas vizinhas.
+	_events.clear()
+	var geo: Dictionary = board._board_geometry()
+	var origin: Vector2 = geo["origin"]
+	var cs: float = geo["cell"]
+	var boundary_x: float = origin.x + 2.0 * cs
+	var edge_y: float = origin.y + 2.5 * cs
+	var pos_left := Vector2(boundary_x - 8.0, edge_y)
+	var pos_right := Vector2(boundary_x + 8.0, edge_y)
+	_tap_pos(board, pos_left)
+	await _wait(0.18)
+	_tap_pos(board, pos_right)
+	await _wait(0.05)
+	_check(_count("double") == 1, "duplo toque com leve deslocamento é aceito")
+	if _count("double") == 1:
+		var displaced: Dictionary = _events[0]
+		_check(int(displaced["row"]) == 2 and int(displaced["col"]) == 2, "gato vai na casa do segundo toque")
+	await _wait(0.50)
+
+	# 9) Toque longo parado coloca gato sem gerar X.
+	_events.clear()
+	var long_pos: Vector2 = board.cell_center_local(1, 1)
+	board._pointer_down(long_pos)
+	await _wait(0.52)
+	board._pointer_up(long_pos)
+	await process_frame
+	_check(_count("long") == 1 and _count("double") == 0 and _count("single") == 0, "segurar 450 ms emite toque longo para gato")
+	await _wait(0.50)
+
+	# 10) Toque físico Android: ScreenTouch e mouse emulado duplicados não duplicam ação.
+	_events.clear()
+	var android_pos: Vector2 = board.cell_center_local(4, 3)
+	await _physical_tap(board, android_pos)
+	await _wait(0.18)
+	await _physical_tap(board, android_pos)
+	await _wait(0.08)
+	_check(_count("double") == 1 and _count("single") == 0, "eventos touch+mouse duplicados reconhecem um duplo toque")
+	await _wait(0.50)
 
 	board.queue_free()
 	await process_frame

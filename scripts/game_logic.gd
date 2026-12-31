@@ -173,7 +173,7 @@ func place_cat(row: int, col: int) -> Dictionary:
 		return {"type": "fail", "row": row, "col": col}
 	return {"type": "wrong", "row": row, "col": col}
 
-## Marcação contínua (arrasto): só converte casas vazias em X.
+## Marcação contínua (arrasto no modo marcar): só converte casas vazias em X.
 ## Casas com gato, erro ou X já existente não são sobrescritas.
 func paint_x(row: int, col: int) -> Dictionary:
 	if _is_locked() or row < 0 or row >= size or col < 0 or col >= size:
@@ -184,6 +184,18 @@ func paint_x(row: int, col: int) -> Dictionary:
 	_push_undo()
 	cells[row][col] = CellState.MARK
 	return {"type": "mark", "row": row, "col": col}
+
+## Arrasto no modo apagar: remove apenas X comum (MARK) do caminho.
+## Gatos, erros vermelhos e casas vazias não são alterados.
+func erase_x(row: int, col: int) -> Dictionary:
+	if _is_locked() or row < 0 or row >= size or col < 0 or col >= size:
+		return {"type": "blocked"}
+	var state: int = int(cells[row][col])
+	if state != CellState.MARK:
+		return {"type": "skipped", "row": row, "col": col}
+	_push_undo()
+	cells[row][col] = CellState.EMPTY
+	return {"type": "erase", "row": row, "col": col}
 
 ## Erro ao responder a conta ou a pergunta de revelar gato: custa 1 coração,
 ## igual a um gato errado, sem mexer em casas do tabuleiro. Não entra no

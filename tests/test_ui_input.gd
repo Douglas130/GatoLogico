@@ -96,8 +96,8 @@ func _tap(pos: Vector2) -> void:
 
 func _single_click_cell(board: BoardView, row: int, col: int) -> void:
 	await _tap(_cell_pos(board, row, col))
-	# Espera a janela de toque duplo (280 ms) + folga.
-	await _sleep(0.36)
+	# Espera a janela de toque duplo (450 ms) + folga.
+	await _sleep(0.55)
 	await _wait(2)
 
 func _double_click_cell(board: BoardView, row: int, col: int) -> void:
@@ -208,6 +208,16 @@ func _run() -> void:
 		await _click_button(main, "Desfazer")
 	_check(game.get_cell(drag_a.x, drag_a.y) == GameLogic.CellState.EMPTY and game.get_cell(drag_b.x, drag_b.y) == GameLogic.CellState.EMPTY, "Desfazer remove os X do arrasto")
 	_check(game.get_cell(1, wrong_col) == GameLogic.CellState.EMPTY and game.hearts == 3, "Desfazer após erro limpa a casa e devolve o coração")
+
+	# 4b) Arrasto começando em X apaga os X do caminho, sem apagar gato.
+	var erase_a := Vector2i(4, 0)
+	var erase_b := Vector2i(4, 1)
+	await _single_click_cell(board, erase_a.x, erase_a.y)
+	await _single_click_cell(board, erase_b.x, erase_b.y)
+	_check(game.get_cell(erase_a.x, erase_a.y) == GameLogic.CellState.MARK and game.get_cell(erase_b.x, erase_b.y) == GameLogic.CellState.MARK, "dois X preparados para o arrasto apagar")
+	await _drag(board, [erase_a, erase_b])
+	_check(game.get_cell(erase_a.x, erase_a.y) == GameLogic.CellState.EMPTY and game.get_cell(erase_b.x, erase_b.y) == GameLogic.CellState.EMPTY, "arrasto sobre X apaga os X do trajeto")
+	_check(game.hearts == 3, "apagar X com arrasto não perde vida")
 
 	# 5) Reiniciar via botão.
 	_check(await _click_button(main, "Reiniciar"), "botão Reiniciar encontrado e clicado")

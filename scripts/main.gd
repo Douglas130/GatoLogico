@@ -4,7 +4,7 @@ extends Control
 
 const COLOR_OK := Color("#2F8F5B")
 const COLOR_ERR := Color("#C24B4B")
-const APP_VERSION := "1.1.0"
+const APP_VERSION := "1.1.1"
 
 var _profile: Dictionary = {}
 var _game: GameLogic = null
@@ -58,6 +58,7 @@ var _reveal_btn: Button
 var _undo_btn: Button
 var _drag_painted: bool = false
 var _drag_count: int = 0
+var _drag_erase_mode: bool = false
 
 # Sobreposição de vitória/falha
 var _overlay_root: Control
@@ -286,8 +287,8 @@ func _build_home() -> void:
 	rules_title.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
 	rules_vbox.add_child(rules_title)
 	var lines: Array = [
-		"Toque uma vez para marcar X. Toque duas vezes para colocar um gato.",
-		"Arraste o dedo para pintar vários X. Toque de novo numa casa para limpar.",
+		"Toque uma vez para marcar X. Toque duas vezes ou segure para colocar um gato.",
+		"Arraste para pintar X; se começar em cima de um X, o arrasto apaga os X do caminho.",
 		"Um gato por linha, coluna e região — sem encostar nem na diagonal. Gato errado custa um coração.",
 		"Dica explicada e Revelar gato pedem uma conta ou pergunta. Errar a resposta custa um coração.",
 	]
@@ -434,7 +435,7 @@ func _build_game() -> void:
 	hud_sep.add_theme_color_override("font_color", AppTheme.INK_SOFT)
 	hud_row.add_child(hud_sep)
 	var gesture_label := Label.new()
-	gesture_label.text = "Toque = X  •  Duplo = gato  •  Arraste = X"
+	gesture_label.text = "Toque X • Duplo/Segure gato • Arraste marca/apaga X"
 	gesture_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gesture_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	gesture_label.add_theme_font_size_override("font_size", 13)
@@ -454,6 +455,7 @@ func _build_game() -> void:
 	_board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_board.single_tapped.connect(_on_single_tapped)
 	_board.double_tapped.connect(_on_double_tapped)
+	_board.long_pressed.connect(_on_long_pressed)
 	_board.drag_begin.connect(_on_drag_begin)
 	_board.drag_cells.connect(_on_drag_cells)
 	_board.drag_finished.connect(_on_drag_finished)
@@ -1241,7 +1243,7 @@ func _build_challenge_overlay() -> void:
 # ---------------------------------------------------------------------------
 
 func _default_tip() -> String:
-	return "Toque = X  •  Toque duplo = gato  •  Arraste = vários X. Dica e Revelar pedem uma pergunta."
+	return "Toque = X • Duplo ou segurar = gato • Arraste marca X; começando no X, apaga. Dica e Revelar pedem pergunta."
 
 func _has_blocking_overlay() -> bool:
 	return _overlay_root.visible or _hint_root.visible or _challenge_root.visible \
@@ -1632,34 +1634,54 @@ func _on_double_tapped(row: int, col: int) -> void:
 			_haptic(120)
 			_finish_action("Gato errado! Seus corações acabaram.", false, true)
 
+func _on_long_pressed(row: int, col: int) -> void:
+	# O toque longo é uma alternativa ao duplo toque e usa as mesmas regras.
+	_on_double_tapped(row, col)
+
 func _on_drag_begin(row: int, col: int) -> void:
 	if not _can_interact():
 		return
 	_drag_painted = false
 	_drag_count = 0
-	_paint_drag_cell(row, col)
+	# O modo fica fixo na casa inicial: se começou sobre X, apaga; senão, marca.
+	_drag_erase_mode = _game.get_cell(row, col) == GameLogic.CellState.MARK
+	_apply_drag_cell(row, col)
 
 func _on_drag_cells(cells: Array) -> void:
 	if not _can_interact():
 		return
 	for cell_variant in cells:
 		var cell: Vector2i = cell_variant
-		_paint_drag_cell(cell.x, cell.y)
+		_apply_drag_cell(cell.x, cell.y)
 
-func _paint_drag_cell(row: int, col: int) -> void:
-	var result: Dictionary = _game.paint_x(row, col)
-	if String(result.get("type", "")) == "mark":
+func _apply_drag_cell(row: int, col: int) -> void:
+	var result: Dictionary
+	if _drag_erase_mode:
+		result = _game.erase_x(row, col)
+	else:
+		result = _game.paint_x(row, col)
+	var result_type: String = String(result.get("type", ""))
+	if result_type == "mark" or result_type == "erase":
 		_drag_painted = true
 		_drag_count += 1
 		_board.set_cell_state(row, col, _game.get_cell(row, col))
-		_sound.play_mark_x()
+		if result_type == "erase":
+			_sound.play("erase_x", _rng.randf_range(0.94, 1.06))
+		else:
+			_sound.play_mark_x()
 
 func _on_drag_finished() -> void:
 	if not _drag_painted:
+		_drag_erase_mode = false
 		return
-	_drag_painted = false
 	var count: int = _drag_count
-	_finish_action("%d X marcado%s com o arrasto." % [count, "" if count == 1 else "s"])
+	var erase_mode: bool = _drag_erase_mode
+	_drag_painted = false
+	_drag_erase_mode = false
+	if erase_mode:
+		_finish_action("%d X apagado%s com o arrasto." % [count, "" if count == 1 else "s"])
+	else:
+		_finish_action("%d X marcado%s com o arrasto." % [count, "" if count == 1 else "s"])
 
 func _on_undo_pressed() -> void:
 	if not _can_interact():
