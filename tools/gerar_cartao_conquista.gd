@@ -8,7 +8,7 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	var spec: Dictionary = ConquistaCard.build_spec("Douglas", "Ouro II", 7, "Cheguei no Ouro II no Gato Lógico!")
+	var spec: Dictionary = ConquistaCard.build_spec("Douglas", "Ouro II", 42, "Cheguei no Ouro II no Gato Lógico! Quem manda aqui é o Douglas.")
 	var card := ConquistaCard.new()
 	var img: Image = await card.capture(spec)
 	if img == null:
