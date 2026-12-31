@@ -145,12 +145,6 @@ func _ready() -> void:
 	call_deferred("_start_background_update_check")
 
 
-func _show_howto_overlay() -> void:
-	if _howto_root == null:
-		_build_howto_overlay()
-	if _howto_root != null:
-		_howto_root.visible = true
-
 func _build_howto_overlay() -> void:
 	_howto_root = Control.new()
 	_howto_root.visible = false
