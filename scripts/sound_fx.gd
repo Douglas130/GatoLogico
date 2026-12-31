@@ -44,6 +44,8 @@ var _music_player: AudioStreamPlayer = null
 var _radio_player: AudioStreamPlayer = null
 var _radio_playlist: Array = []
 var _radio_index: int = 0
+var _radio_base_db: float = -14.0
+var _radio_ducked: bool = false
 var _rng := RandomNumberGenerator.new()
 var sfx_enabled: bool = true
 var music_enabled: bool = true
@@ -103,9 +105,12 @@ func _setup_radio() -> void:
 		return
 	_radio_player = AudioStreamPlayer.new()
 	_radio_player.bus = "Master"
-	_radio_player.volume_db = -14.0
+	_radio_player.volume_db = _radio_base_db
 	_radio_player.finished.connect(_on_radio_finished)
 	add_child(_radio_player)
+	# Mantém o contrato legado de um player de música único: a rádio É a música.
+	if _music_player == null:
+		_music_player = _radio_player
 	_radio_index = 0
 	if music_enabled:
 		start_music()
@@ -167,11 +172,13 @@ func _play_radio_index(index: int) -> void:
 			_play_radio_index(next)
 		return
 	_radio_player.stream = stream
+	_apply_radio_volume()
 	_radio_player.play()
 
 func configure(settings: Dictionary) -> void:
 	sfx_enabled = bool(settings.get("sounds", true))
 	enabled = sfx_enabled
+	set_radio_volume_percent(int(settings.get("radio_volume", 70)))
 	set_music_enabled(bool(settings.get("music", true)))
 
 func set_sfx_enabled(value: bool) -> void:
@@ -200,6 +207,51 @@ func stop_music() -> void:
 		_radio_player.stop()
 	if _music_player != null and _music_player.playing:
 		_music_player.stop()
+
+## Abaixa a música de fundo enquanto a narração do tutorial fala.
+func set_music_ducked(ducked: bool) -> void:
+	_radio_ducked = ducked
+	_apply_radio_volume()
+	if _music_player != null and _music_player != _radio_player:
+		_music_player.volume_db = -26.0 if ducked else -17.0
+
+func _apply_radio_volume() -> void:
+	if _radio_player == null:
+		return
+	var duck_offset := -9.0 if _radio_ducked else 0.0
+	_radio_player.volume_db = _radio_base_db + duck_offset
+
+func set_radio_volume_percent(percent: int) -> void:
+	var p: int = clampi(percent, 0, 100)
+	# 0% = silêncio (-40dB), 100% = -6dB (evita estourar).
+	_radio_base_db = -40.0 + (34.0 * float(p) / 100.0)
+	_apply_radio_volume()
+
+func get_radio_volume_percent() -> int:
+	return clampi(int(round((_radio_base_db + 40.0) * 100.0 / 34.0)), 0, 100)
+
+func next_track() -> void:
+	if _radio_playlist.is_empty():
+		return
+	_radio_index = (_radio_index + 1) % _radio_playlist.size()
+	if music_enabled:
+		_play_radio_index(_radio_index)
+
+func prev_track() -> void:
+	if _radio_playlist.is_empty():
+		return
+	_radio_index = (_radio_index - 1 + _radio_playlist.size()) % _radio_playlist.size()
+	if music_enabled:
+		_play_radio_index(_radio_index)
+
+func toggle_music() -> void:
+	set_music_enabled(not music_enabled)
+
+func current_track_name() -> String:
+	if _radio_playlist.is_empty() or _radio_index < 0 or _radio_index >= _radio_playlist.size():
+		return ""
+	var path: String = String(_radio_playlist[_radio_index])
+	return path.get_file().get_basename()
 
 func play(sound_name: String, pitch_scale: float = 1.0, volume_offset_db: float = 0.0) -> void:
 	if not sfx_enabled or not enabled or not _players.has(sound_name):

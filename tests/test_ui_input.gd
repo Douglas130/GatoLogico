@@ -154,6 +154,9 @@ func _run() -> void:
 	SaveManager.delete_save()
 	var main: Control = _new_main()
 	await _wait(5)
+	# A abertura do Prof. Douglas (1.3.0) fica por cima até ser dispensada.
+	main.call("_hide_opening")
+	await _wait(3)
 	var progress_label: Label = main.get("_progress_label")
 	_check(progress_label.text.contains("Nível 1"), "tela inicial mostra o nível 1")
 
@@ -400,6 +403,9 @@ func _run() -> void:
 	await _wait(4)
 	var main2: Control = _new_main()
 	await _wait(5)
+	# A abertura do Prof. Douglas também aparece na segunda instância.
+	main2.call("_hide_opening")
+	await _wait(2)
 	var progress2: Label = main2.get("_progress_label")
 	_check(progress2.text.begins_with("Continuar do nível 2"), "tela inicial mostra 'Continuar' no nível 2 após reabrir")
 	await _click_play(main2)

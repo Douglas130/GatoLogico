@@ -26,6 +26,7 @@ const DEFAULT_SETTINGS := {
 	"music": true,
 	"sounds": true,
 	"vibration": true,
+	"radio_volume": 70,
 }
 const DEFAULT_PROFILE := {
 	"player_name": "Jogador",
@@ -202,7 +203,11 @@ static func _sanitize_settings(raw: Variant) -> Dictionary:
 	if typeof(raw) == TYPE_DICTIONARY:
 		var d: Dictionary = raw
 		for key in DEFAULT_SETTINGS.keys():
-			if d.has(key):
+			if not d.has(key):
+				continue
+			if key == "radio_volume":
+				out[key] = clampi(int(d[key]), 0, 100)
+			else:
 				out[key] = bool(d[key])
 	return out
 

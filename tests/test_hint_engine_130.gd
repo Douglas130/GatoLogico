@@ -86,7 +86,9 @@ func _init() -> void:
 	# resolução completa: 7 gatos e bate com solução histórica
 	var gatos_final: Array = estado.get("gatos", [])
 	gatos_final.sort()
-	var sol := ["2,3","4,0","5,3","2,6","6,5","1,4","0,1"]
+	# Gabarito histórico em chaves "col,linha" (0-based), igual ao test_hint_7x7:
+	# (linha,col) 1-based: (5,1),(1,2),(4,3),(6,4),(2,5),(7,6),(3,7).
+	var sol := ["0,4","1,0","2,3","3,5","4,1","5,6","6,2"]
 	sol.sort()
 	_check(gatos_final.size() == 7, "resolução completa: 7 gatos (got %d)" % gatos_final.size())
 	_check(gatos_final == sol, "solução bate com o histórico: %s" % str(gatos_final))

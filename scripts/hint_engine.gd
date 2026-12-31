@@ -38,6 +38,21 @@ static func _state(n: int, grid: Array, regions: Array, cats: Array) -> Dictiona
 				xs.append(_k(col, row))
 	return {"n": n, "grid": grid, "regions": regions, "cats": cats, "cor_da_casa": cor_da_casa, "casas_da_cor": casas_da_cor, "cores": cores, "gatos": gatos, "xs": xs}
 
+## Atalho público: estado inicial só com as regiões (tabuleiro vazio).
+static func state_from_regions(regions: Array) -> Dictionary:
+	var n: int = regions.size()
+	var grid: Array = []
+	var cats: Array = []
+	for r in range(n):
+		var grow: Array = []
+		var crow: Array = []
+		for c in range(n):
+			grow.append(0)
+			crow.append(0)
+		grid.append(grow)
+		cats.append(crow)
+	return _state(n, grid, regions, cats)
+
 static func _k(col: int, row: int) -> String:
 	return "%d,%d" % [col, row]
 
@@ -817,7 +832,7 @@ static func _to_legacy(hint: Dictionary, st: Dictionary) -> Dictionary:
 		destaque.append(Vector2i(v.x, v.y))
 	var onde: String = String(hint.get("onde_olhar", ""))
 	var porque: String = String(hint.get("porque", ""))
-	var jogada: String = String(hint.get("jogada", ""))
+	var jogada: String = String(hint.get("jogada", hint.get("sua_jogada", "")))
 	var message: String = "%s\n\n%s\n\n%s" % [onde, porque, jogada]
 	var out: Dictionary = {
 		"type": tipo,
@@ -827,6 +842,7 @@ static func _to_legacy(hint: Dictionary, st: Dictionary) -> Dictionary:
 		"onde_olhar": onde,
 		"porque": porque,
 		"sua_jogada": jogada,
+		"jogada": jogada,
 		"destaque": destaque,
 		"xs": hint.get("xs", []),
 		"gatos": hint.get("gatos", []),
@@ -841,6 +857,11 @@ static func _to_legacy(hint: Dictionary, st: Dictionary) -> Dictionary:
 			out["cause_group"] = int(st["cor_da_casa"][String(g[0])])
 	elif regra == "eliminacao_gato":
 		out["cause_cat"] = cells[0] if not cells.is_empty() else Vector2i.ZERO
+	var dados: Dictionary = hint.get("dados", {})
+	if dados.has("cores"):
+		out["cause_regions"] = dados["cores"]
+	if dados.has("cor"):
+		out["cause_group"] = int(dados["cor"])
 	return out
 
 # ----------------- API principal -----------------
@@ -894,34 +915,339 @@ static func compute_hint(grid: Array, regions: Array, cats: Array) -> Dictionary
 static func compute_hint_with_label(grid: Array, regions: Array, cats: Array, _group_label: String) -> Dictionary:
 	return compute_hint(grid, regions, cats)
 
-static func _to_legacy(hint: Dictionary, st: Dictionary) -> Dictionary:
-	var tipo: String = "place_cat" if not (hint.get("gatos", []) as Array).is_empty() else "mark_x"
-	var cells: Array = []
-	for k in (hint.get("gatos", []) as Array):
-		var v: Vector2i = _p(String(k))
-		cells.append(Vector2i(v.x, v.y))
-	for k in (hint.get("xs", []) as Array):
-		var v: Vector2i = _p(String(k))
-		cells.append(Vector2i(v.x, v.y))
-	var destaque: Array = []
-	for k in (hint.get("destaque", []) as Array):
-		var v: Vector2i = _p(String(k))
-		destaque.append(Vector2i(v.x, v.y))
-	var onde: String = String(hint.get("onde_olhar", ""))
-	var porque: String = String(hint.get("porque", ""))
-	var jogada: String = String(hint.get("sua_jogada", ""))
-	var message: String = "%s\n\n%s\n\n%s" % [onde, porque, jogada]
-	var out: Dictionary = {"type": tipo, "cells": cells, "message": message, "rule": String(hint.get("regra", "")), "onde_olhar": onde, "porque": porque, "sua_jogada": jogada, "destaque": destaque, "xs": hint.get("xs", []), "gatos": hint.get("gatos", [])}
-	var regra: String = String(hint.get("regra", ""))
-	if regra == "casa_unica":
-		var g: Array = hint.get("gatos", [])
-		if not g.is_empty():
-			var v: Vector2i = _p(String(g[0]))
-			out["cause_row"] = v.y
-			out["cause_group"] = int(st["cor_da_casa"][String(g[0])])
+# ===========================================================================
+# Adapter 1.3.0: motor novo -> contrato da interface/jogo.
+# O motor usa chaves "col,linha" e Vector2i(col,linha); a interface e o
+# GameLogic usam Vector2i(linha,coluna). A conversão é feita aqui.
+# ===========================================================================
+
+static func _game_vec(key: String) -> Vector2i:
+	var v: Vector2i = _p(key)
+	return Vector2i(v.y, v.x)
+
+static func _jogo_none(texto: String = "") -> Dictionary:
+	var msg: String = texto
+	if msg == "":
+		msg = "Não encontrei uma dedução segura com as regras de agora. Tente marcar seus X ou use Revelar gato para ver uma casa certa. Lembre: errar a pergunta custa uma vida."
+	return {
+		"type": "none", "cell": Vector2i(-1, -1), "cells": [],
+		"highlight": [], "context": [], "forced": false, "unit": "",
+		"rule": "", "text": msg,
+		"onde_olhar": "", "porque": "", "jogada": "",
+		"bloco_onde": "", "bloco_porque": "", "bloco_jogada": "",
+	}
+
+static func _unit_para_jogo(regra: String, d: Dictionary) -> String:
+	match regra:
+		"eliminacao_gato":
+			return "cat"
+		"casa_unica":
+			var motivo: String = String((d.get("dados", {}) as Dictionary).get("motivo", ""))
+			if motivo == "linha":
+				return "row"
+			if motivo == "coluna":
+				return "col"
+			return "region"
+		"confinamento":
+			var eixo: int = int((d.get("dados", {}) as Dictionary).get("eixo", 0))
+			return "row" if eixo == 0 else "col"
+		_:
+			return "region"
+
+## Texto no formato legado (o teste de interface confere a frase da eliminação).
+static func _texto_legado_jogo(regra: String, d: Dictionary, cat_game: Vector2i, qtd_x: int) -> String:
+	if regra == "eliminacao_gato" and cat_game.x >= 0:
+		var why: String = "O gato em (coluna %d, linha %d) não pode dividir a linha, a coluna nem a vizinhança com outro gato." % [cat_game.y + 1, cat_game.x + 1]
+		var amount: String = "Marque X na casa destacada." if qtd_x <= 1 else "Marque X nas %d casas destacadas." % qtd_x
+		return why + " " + amount
+	return "%s\n\n%s\n\n%s" % [String(d.get("onde_olhar", "")), String(d.get("porque", "")), String(d.get("jogada", ""))]
+
+## Dica pronta para a interface do jogo. `cells` do jogo usam Vector2i(linha,coluna).
+## Além do contrato legado (type/cells/cell/highlight/context/text/unit), traz os
+## três blocos: bloco_onde, bloco_porque, bloco_jogada.
+static func dica_para_jogo(size: int, regions: Array, cells: Array) -> Dictionary:
+	if size <= 0 or regions.size() != size or cells.size() != size:
+		return _jogo_none()
+	# O mesmo grid de células serve como grid de X (valor 2) e de gatos (valor 1).
+	var st: Dictionary = _state(size, cells, regions, cells)
+	var d: Dictionary = _next_hint(st)
+	if d.is_empty():
+		return _jogo_none()
+	var regra: String = String(d.get("regra", ""))
+	var onde: String = String(d.get("onde_olhar", ""))
+	var porque: String = String(d.get("porque", ""))
+	var jogada: String = String(d.get("jogada", ""))
+	if regra == "conflito":
+		return _jogo_none("%s\n\n%s\n\n%s" % [onde, porque, jogada])
+
+	var gatos_game: Array = []
+	for k in (d.get("gatos", []) as Array):
+		gatos_game.append(_game_vec(String(k)))
+	var xs_game: Array = []
+	for k in (d.get("xs", []) as Array):
+		xs_game.append(_game_vec(String(k)))
+	var destaque_game: Array = []
+	for k in (d.get("destaque", []) as Array):
+		destaque_game.append(_game_vec(String(k)))
+
+	# Gato causador (para o texto legado da eliminação).
+	var cat_ref := Vector2i(-1, -1)
+	if not gatos_game.is_empty():
+		cat_ref = gatos_game[0]
 	elif regra == "eliminacao_gato":
-		out["cause_cat"] = cells[0] if not cells.is_empty() else Vector2i.ZERO
-	var dados: Dictionary = hint.get("dados", {})
-	if dados.has("cores"): out["cause_regions"] = dados["cores"]
-	if dados.has("cor"): out["cause_group"] = int(dados["cor"])
-	return out
+		var gk: String = String((d.get("dados", {}) as Dictionary).get("gato", ""))
+		if gk != "":
+			cat_ref = _game_vec(gk)
+
+	var unit: String = _unit_para_jogo(regra, d)
+	var text: String = _texto_legado_jogo(regra, d, cat_ref, xs_game.size())
+	var base: Dictionary = {
+		"rule": regra, "unit": unit, "forced": true,
+		"text": text,
+		"onde_olhar": onde, "porque": porque, "jogada": jogada,
+		"bloco_onde": onde, "bloco_porque": porque, "bloco_jogada": jogada,
+		"highlight": destaque_game, "context": [],
+	}
+
+	if not gatos_game.is_empty():
+		var cat: Vector2i = gatos_game[0]
+		base["type"] = "cat"
+		base["cell"] = cat
+		base["cells"] = [cat]
+		# O motor já calcula os X de eliminação após colocar o gato.
+		base["mark_cells"] = xs_game
+		return base
+
+	if xs_game.is_empty():
+		# Regra sem jogada automática (raro): mostra explicação honesta.
+		var n: Dictionary = _jogo_none(text)
+		n["onde_olhar"] = onde
+		n["porque"] = porque
+		n["jogada"] = jogada
+		n["bloco_onde"] = onde
+		n["bloco_porque"] = porque
+		n["bloco_jogada"] = jogada
+		n["rule"] = regra
+		return n
+
+	base["type"] = "mark"
+	base["cell"] = xs_game[0]
+	base["cells"] = xs_game
+	return base
+
+# ===========================================================================
+# API legada 1.2.x (preservada para compatibilidade e testes).
+# Contrato: next_hint(size, regions, solution, cells) ->
+# {type:"mark"|"cat"|"none", cells:[Vector2i(linha,coluna)], ...}.
+# ===========================================================================
+
+const EMPTY := 0
+const CAT := 1
+const MARK := 2
+const ERROR := 3
+
+static func next_hint(size: int, regions: Array, solution: Array, cells: Array) -> Dictionary:
+	if size <= 0 or regions.size() != size or cells.size() != size:
+		return _legacy_none()
+	var cats: Array = []
+	for r in range(size):
+		for c in range(size):
+			if int(cells[r][c]) == CAT:
+				cats.append(Vector2i(r, c))
+	var available: Array = []
+	for r in range(size):
+		var row_avail: Array = []
+		row_avail.resize(size)
+		row_avail.fill(false)
+		available.append(row_avail)
+	for r in range(size):
+		for c in range(size):
+			if int(cells[r][c]) != EMPTY:
+				continue
+			available[r][c] = _legacy_can_place(r, c, size, regions, cats)
+
+	# 1) Eliminação por gato colocado.
+	for cat_variant in cats:
+		var cat: Vector2i = cat_variant
+		var targets: Array = []
+		for r in range(size):
+			for c in range(size):
+				if r == cat.x and c == cat.y:
+					continue
+				if int(cells[r][c]) != EMPTY:
+					continue
+				var same_row: bool = (r == cat.x)
+				var same_col: bool = (c == cat.y)
+				var near: bool = (absi(r - cat.x) <= 1 and absi(c - cat.y) <= 1)
+				if same_row or same_col or near:
+					targets.append(Vector2i(r, c))
+		if not targets.is_empty():
+			var why: String = "O gato em (coluna %d, linha %d) não pode dividir a linha, a coluna nem a vizinhança com outro gato." % [cat.y + 1, cat.x + 1]
+			var amount: String = "Marque X na casa destacada." if targets.size() == 1 else "Marque X nas %d casas destacadas." % targets.size()
+			var highlight: Array = [cat]
+			highlight.append_array(targets)
+			return _legacy_mark(targets, highlight, [], "cat", why + " " + amount)
+
+	# 2) Região sem gato com uma única casa possível.
+	for reg in range(size):
+		if _legacy_region_has_cat(regions, cells, size, reg):
+			continue
+		var only := Vector2i(-1, -1)
+		var count := 0
+		var region_cells: Array = []
+		for r in range(size):
+			for c in range(size):
+				if int(regions[r][c]) != reg:
+					continue
+				region_cells.append(Vector2i(r, c))
+				if bool(available[r][c]):
+					count += 1
+					only = Vector2i(r, c)
+		if count == 1 and _legacy_matches_solution(only, solution):
+			var text: String = "A região colorida ainda está sem gato e só tem uma casa possível: coluna %d, linha %d. O próximo gato vai ali." % [only.y + 1, only.x + 1]
+			return _legacy_cat(only, region_cells, "region", text)
+
+	# 3) Linha/coluna sem gato com uma única casa possível.
+	for r in range(size):
+		if _legacy_row_has_cat(cells, r, size):
+			continue
+		var only := Vector2i(-1, -1)
+		var count := 0
+		var row_cells: Array = []
+		for c in range(size):
+			row_cells.append(Vector2i(r, c))
+			if bool(available[r][c]):
+				count += 1
+				only = Vector2i(r, c)
+		if count == 1 and _legacy_matches_solution(only, solution):
+			var text: String = "A linha %d ainda está sem gato e só tem uma casa possível: coluna %d. O próximo gato vai ali." % [r + 1, only.y + 1]
+			return _legacy_cat(only, row_cells, "row", text)
+	for c in range(size):
+		if _legacy_col_has_cat(cells, c, size):
+			continue
+		var only := Vector2i(-1, -1)
+		var count := 0
+		var col_cells: Array = []
+		for r in range(size):
+			col_cells.append(Vector2i(r, c))
+			if bool(available[r][c]):
+				count += 1
+				only = Vector2i(r, c)
+		if count == 1 and _legacy_matches_solution(only, solution):
+			var text: String = "A coluna %d ainda está sem gato e só tem uma casa possível: linha %d. O próximo gato vai ali." % [c + 1, only.x + 1]
+			return _legacy_cat(only, col_cells, "col", text)
+
+	# 4) Região já resolvida.
+	for reg in range(size):
+		if not _legacy_region_has_cat(regions, cells, size, reg):
+			continue
+		var targets: Array = []
+		var region_cells: Array = []
+		for r in range(size):
+			for c in range(size):
+				if int(regions[r][c]) != reg:
+					continue
+				region_cells.append(Vector2i(r, c))
+				if int(cells[r][c]) == EMPTY:
+					targets.append(Vector2i(r, c))
+		if not targets.is_empty():
+			var text: String = "Esta região já tem um gato. Nenhuma outra casa dela pode receber gato, então as casas restantes ficam com X."
+			return _legacy_mark(targets, targets, region_cells, "region", text)
+
+	# 4b) Linha/coluna já com gato.
+	for r in range(size):
+		if not _legacy_row_has_cat(cells, r, size):
+			continue
+		var targets: Array = []
+		for c in range(size):
+			if int(cells[r][c]) == EMPTY:
+				targets.append(Vector2i(r, c))
+		if not targets.is_empty():
+			var text: String = "A linha %d já tem um gato. As outras casas dela não podem receber gato e ficam com X." % (r + 1)
+			return _legacy_mark(targets, targets, [], "row", text)
+	for c in range(size):
+		if not _legacy_col_has_cat(cells, c, size):
+			continue
+		var targets: Array = []
+		for r in range(size):
+			if int(cells[r][c]) == EMPTY:
+				targets.append(Vector2i(r, c))
+		if not targets.is_empty():
+			var text: String = "A coluna %d já tem um gato. As outras casas dela não podem receber gato e ficam com X." % (c + 1)
+			return _legacy_mark(targets, targets, [], "col", text)
+
+	return _legacy_none()
+
+static func _legacy_can_place(row: int, col: int, size: int, regions: Array, cats: Array) -> bool:
+	var reg: int = int(regions[row][col])
+	for cat_variant in cats:
+		var cat: Vector2i = cat_variant
+		if cat.x == row or cat.y == col:
+			return false
+		if absi(cat.x - row) <= 1 and absi(cat.y - col) <= 1:
+			return false
+		if int(regions[cat.x][cat.y]) == reg:
+			return false
+	return true
+
+static func _legacy_matches_solution(cell: Vector2i, solution: Array) -> bool:
+	if solution.size() == 0:
+		return true
+	if cell.x < 0 or cell.x >= solution.size():
+		return false
+	return int(solution[cell.x]) == cell.y
+
+static func _legacy_mark(cells: Array, highlight: Array, context: Array, unit: String, text: String) -> Dictionary:
+	return {
+		"type": "mark",
+		"cell": cells[0] if not cells.is_empty() else Vector2i(-1, -1),
+		"cells": cells,
+		"highlight": highlight,
+		"context": context,
+		"forced": true,
+		"unit": unit,
+		"text": text,
+	}
+
+static func _legacy_cat(cell: Vector2i, context: Array, unit: String, text: String) -> Dictionary:
+	return {
+		"type": "cat",
+		"cell": cell,
+		"cells": [cell],
+		"highlight": [cell],
+		"context": context,
+		"forced": true,
+		"unit": unit,
+		"text": text,
+	}
+
+static func _legacy_none() -> Dictionary:
+	return {
+		"type": "none",
+		"cell": Vector2i(-1, -1),
+		"cells": [],
+		"highlight": [],
+		"context": [],
+		"forced": false,
+		"unit": "",
+		"text": "Não encontrei uma dedução segura com as regras de agora. Tente marcar seus X ou use Revelar gato para ver uma casa certa. Lembre: errar a pergunta custa uma vida.",
+	}
+
+static func _legacy_region_has_cat(regions: Array, cells: Array, size: int, reg: int) -> bool:
+	for r in range(size):
+		for c in range(size):
+			if int(regions[r][c]) == reg and int(cells[r][c]) == CAT:
+				return true
+	return false
+
+static func _legacy_row_has_cat(cells: Array, row: int, size: int) -> bool:
+	for c in range(size):
+		if int(cells[row][c]) == CAT:
+			return true
+	return false
+
+static func _legacy_col_has_cat(cells: Array, col: int, size: int) -> bool:
+	for r in range(size):
+		if int(cells[r][col]) == CAT:
+			return true
+	return false

@@ -36,6 +36,8 @@ var _music_switch: CheckButton
 var _sounds_switch: CheckButton
 var _vibration_switch: CheckButton
 var _settings_status: Label
+var _radio_track_label: Label = null
+var _radio_volume_slider: HSlider = null
 var _profile_root: Control
 var _name_edit: LineEdit
 var _profile_preview: AvatarArt
@@ -85,6 +87,9 @@ var _hint_title: Label
 var _hint_text: Label
 var _hint_primary: Button
 var _hint_secondary: Button
+# Três blocos da dica nova: Onde olhar / Por quê / Sua jogada agora.
+var _hint_block_panels: Array = []
+var _hint_block_bodies: Array = []
 
 # Sobreposição de desafio (conta ou múltipla escolha)
 var _challenge_root: Control
@@ -115,7 +120,18 @@ var _mc_locked: bool = false
 var _update_toast: Label = null
 var _update_toast_timer: Timer = null
 var _opening_root: Control = null
+var _opening_anim: AnimatedSprite2D = null
 var _howto_root: Control = null
+var _howto_anim: AnimatedSprite2D = null
+var _howto_frame_rect: TextureRect = null
+var _howto_voice: AudioStreamPlayer = null
+var _howto_play_btn: Button = null
+var _howto_scene: int = 0
+var _howto_time: float = 0.0
+var _howto_playing: bool = false
+var _howto_textures: Array = []
+# Duração de cada cena da v3 (tabela oficial do vídeo, em segundos).
+const HOWTO_DURS := [3.85, 3.13, 2.97, 4.59, 4.57, 4.27, 5.19, 5.09, 3.28]
 var _mascote_tex: TextureRect = null
 
 func _ready() -> void:
@@ -145,101 +161,54 @@ func _ready() -> void:
 	call_deferred("_start_background_update_check")
 
 
-func _build_howto_overlay() -> void:
-	_howto_root = Control.new()
-	_howto_root.visible = false
-	_full_rect(_howto_root)
-	var dim := ColorRect.new()
-	dim.color = Color(0.05,0.05,0.05,0.72)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	_howto_root.add_child(dim)
-	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.custom_minimum_size = Vector2(520, 860)
-	panel.position = Vector2(-260, -430)
-	panel.anchor_left = 0.5; panel.anchor_right = 0.5; panel.anchor_top = 0.5; panel.anchor_bottom = 0.5
-	panel.offset_left = -260; panel.offset_right = 260; panel.offset_top = -460; panel.offset_bottom = 460
-	_howto_root.add_child(panel)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 10)
-	panel.add_child(vb)
-	var title := Label.new()
-	title.text = "Como jogar"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 34)
-	vb.add_child(title)
-	var info := Label.new()
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.text = "• 1 toque marca X\n• 2 toques/segurar coloca gato\n• Arraste para marcar/apagar\n• Um gato por território, linha e coluna\n• Gatos não podem encostar (nem na diagonal)"
-	info.add_theme_font_size_override("font_size", 20)
-	vb.add_child(info)
-	# animação de frames se existir
-	var sf_path := "res://assets/animacoes/como-jogar/como-jogar-spriteframes.tres"
-	if ResourceLoader.exists(sf_path):
-		var sf = load(sf_path)
-		var anim := AnimatedSprite2D.new()
-		anim.sprite_frames = sf
-		anim.animation = "default"
-		anim.centered = true
-		anim.scale = Vector2(0.95, 0.95)
-		var holder := CenterContainer.new()
-		holder.custom_minimum_size = Vector2(480, 560)
-		var inner := Control.new()
-		inner.custom_minimum_size = Vector2(480, 560)
-		holder.add_child(inner)
-		anim.position = Vector2(240, 280)
-		inner.add_child(anim)
-		vb.add_child(holder)
-		anim.play()
-	var close := AppTheme.make_button("Fechar", true, 20)
-	close.custom_minimum_size = Vector2(0, 52)
-	close.pressed.connect(func(): _howto_root.visible = false)
-	vb.add_child(close)
-	dim.gui_input.connect(func(ev):
-		if (ev is InputEventScreenTouch and ev.pressed) or (ev is InputEventMouseButton and ev.pressed):
-			_howto_root.visible = false)
 func _build_opening_overlay() -> void:
 	if _opening_root != null:
 		return
 	_opening_root = Control.new()
 	_opening_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	_full_rect(_opening_root)
-	var bg := ColorRect.new()
-	bg.color = Color(0.16, 0.33, 0.28, 1.0)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_opening_root.add_child(bg)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_opening_root.add_child(center)
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 18)
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	center.add_child(vbox)
-	var prof := Label.new()
-	prof.text = "Prof. Douglas apresenta"
-	prof.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	prof.add_theme_font_size_override("font_size", 28)
-	prof.add_theme_color_override("font_color", Color(0.96, 0.93, 0.86, 0.95))
-	vbox.add_child(prof)
-	var title := Label.new()
-	title.text = "Miatriz"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 72)
-	title.add_theme_color_override("font_color", Color(1.0, 0.98, 0.94, 1.0))
-	vbox.add_child(title)
-	var cat := CatArt.new()
-	cat.custom_minimum_size = Vector2(220, 220)
-	cat.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	vbox.add_child(cat)
+	# Os quadros da abertura (450x800) já trazem o Prof. Douglas, o gato e o
+	# título Miatriz; em 540x960 o scale 1.2 preenche a tela inteira.
+	var sf_path := "res://assets/animacoes/abertura/abertura-spriteframes.tres"
+	if ResourceLoader.exists(sf_path):
+		_opening_anim = AnimatedSprite2D.new()
+		_opening_anim.sprite_frames = load(sf_path)
+		_opening_anim.animation = "abertura"
+		_opening_anim.centered = true
+		_opening_anim.position = Vector2(270, 480)
+		_opening_anim.scale = Vector2(1.2, 1.2)
+		_opening_root.add_child(_opening_anim)
+	else:
+		var bg := ColorRect.new()
+		bg.color = Color(0.16, 0.33, 0.28, 1.0)
+		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_opening_root.add_child(bg)
+		var fallback := Label.new()
+		fallback.text = "Prof. Douglas apresenta\nMiatriz"
+		fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		fallback.add_theme_font_size_override("font_size", 44)
+		fallback.add_theme_color_override("font_color", Color.WHITE)
+		fallback.position = Vector2(30, 360)
+		fallback.size = Vector2(480, 180)
+		_opening_root.add_child(fallback)
+	# Pílula com "toque para começar" sobre a área clara inferior do quadro.
 	var hint := Label.new()
 	hint.text = "Toque para começar"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 20)
-	hint.add_theme_color_override("font_color", Color(0.96, 0.93, 0.86, 0.82))
-	vbox.add_child(hint)
+	hint.add_theme_font_size_override("font_size", 22)
+	hint.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	hint.add_theme_color_override("font_shadow_color", Color(1, 1, 1, 0.65))
+	hint.add_theme_constant_override("shadow_offset_y", 2)
+	hint.position = Vector2(70, 872)
+	hint.size = Vector2(400, 36)
+	_opening_root.add_child(hint)
+	var skip := AppTheme.make_button("Pular  ›", false, 16)
+	skip.custom_minimum_size = Vector2(104, 44)
+	skip.position = Vector2(540 - 104 - 14, 16)
+	skip.size = Vector2(104, 44)
+	skip.pressed.connect(_hide_opening)
+	_opening_root.add_child(skip)
 	_opening_root.gui_input.connect(_on_opening_input)
 
 func _show_opening() -> void:
@@ -247,8 +216,13 @@ func _show_opening() -> void:
 		return
 	_opening_root.visible = true
 	_opening_root.modulate = Color(1, 1, 1, 1)
+	if _opening_anim != null and _opening_anim.sprite_frames != null:
+		_opening_anim.stop()
+		_opening_anim.frame = 0
+		_opening_anim.play("abertura")
+	# 30 quadros a 12 fps = 2,5 s; deixa o cartão final por ~1,9 s.
 	var tw := create_tween()
-	tw.tween_interval(2.2)
+	tw.tween_interval(4.4)
 	tw.tween_callback(_hide_opening)
 
 func _on_opening_input(event: InputEvent) -> void:
@@ -385,18 +359,18 @@ func _build_home() -> void:
 	vbox.add_child(top_spacer)
 
 	var cat_wrap := CenterContainer.new()
-	cat_wrap.custom_minimum_size = Vector2(0, 150)
+	cat_wrap.custom_minimum_size = Vector2(0, 92)
 	vbox.add_child(cat_wrap)
 	var cat := CatArt.new()
 	cat.glow = true
-	cat.custom_minimum_size = Vector2(150, 150)
+	cat.custom_minimum_size = Vector2(92, 92)
 	cat.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	cat_wrap.add_child(cat)
 
 	var title := Label.new()
 	title.text = "Miatriz"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 54)
+	title.add_theme_font_size_override("font_size", 46)
 	title.add_theme_color_override("font_color", AppTheme.INK)
 	title.add_theme_color_override("font_shadow_color", Color(0.91, 0.53, 0.35, 0.30))
 	title.add_theme_constant_override("shadow_offset_x", 0)
@@ -411,48 +385,14 @@ func _build_home() -> void:
 	subtitle.add_theme_color_override("font_color", AppTheme.INK_SOFT)
 	vbox.add_child(subtitle)
 
-	var rules := PanelContainer.new()
-	AppTheme.style_panel(rules, AppTheme.SURFACE, 24, AppTheme.BORDER, 2, true, 18, 14)
-	vbox.add_child(rules)
-	var rules_vbox := VBoxContainer.new()
-	rules_vbox.add_theme_constant_override("separation", 9)
-	rules.add_child(rules_vbox)
-	var rules_title := Label.new()
-	rules_title.text = "Como jogar"
-	rules_title.add_theme_font_size_override("font_size", 18)
-	rules_title.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
-	rules_vbox.add_child(rules_title)
-	var lines: Array = [
-		"Toque uma vez para marcar X. Toque duas vezes ou segure para colocar um gato.",
-		"Arraste para pintar X; se começar em cima de um X, o arrasto apaga os X do caminho.",
-		"Um gato por linha, coluna e região — sem encostar nem na diagonal. Gato errado custa um coração.",
-		"Dica explicada e Revelar gato pedem uma conta ou pergunta. Errar a resposta custa um coração.",
-	]
-	for i in range(lines.size()):
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		rules_vbox.add_child(row)
-		var badge := Label.new()
-		badge.text = str(i + 1)
-		badge.custom_minimum_size = Vector2(28, 28)
-		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		badge.add_theme_font_size_override("font_size", 16)
-		badge.add_theme_color_override("font_color", Color.WHITE)
-		var badge_sb := StyleBoxFlat.new()
-		badge_sb.bg_color = AppTheme.TEAL
-		badge_sb.set_corner_radius_all(14)
-		badge.add_theme_stylebox_override("normal", badge_sb)
-		row.add_child(badge)
-		var text := Label.new()
-		text.text = String(lines[i])
-		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		text.add_theme_font_size_override("font_size", 17)
-		text.add_theme_color_override("font_color", AppTheme.INK)
-		text.add_theme_constant_override("line_spacing", 1)
-		row.add_child(text)
+	# Resumo curto; o tutorial completo é o botão "Como jogar" (v3 com voz).
+	var quick_tip := Label.new()
+	quick_tip.text = "Toque: X  •  Duplo toque/segure: gato  •  Arraste: marca/apaga X"
+	quick_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	quick_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	quick_tip.add_theme_font_size_override("font_size", 14)
+	quick_tip.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	vbox.add_child(quick_tip)
 
 	var progress_pill := PanelContainer.new()
 	progress_pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -501,12 +441,18 @@ func _build_home() -> void:
 	vbox.add_child(medal_label)
 	_medal_label = medal_label
 
-	# Mascote evolutivo (1.3.0)
+	# Mascote evolutivo (1.3.0): retângulo de tamanho fixo no VBox; a textura
+	# ancora nos pés (pivô em ~97% da altura) e só escala sutilmente por
+	# divisão, sem empurrar o layout nem dar "pulo".
 	_mascote_tex = TextureRect.new()
-	_mascote_tex.custom_minimum_size = Vector2(180, 220)
+	_mascote_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_mascote_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_mascote_tex.custom_minimum_size = Vector2(176, 190)
 	_mascote_tex.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_mascote_tex.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_mascote_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vbox.add_child(_mascote_tex)
+	_mascote_tex.resized.connect(_apply_mascote_transform)
 	_update_mascote_sprite()
 
 	var footer := Label.new()
@@ -805,12 +751,58 @@ func _build_hint_overlay() -> void:
 	_hint_title.add_theme_color_override("font_color", AppTheme.INK)
 	cv.add_child(_hint_title)
 
+	# Texto completo legado: fica oculto, mas continua disponível para testes
+	# e para qualquer fluxo que leia _hint_text.text.
 	_hint_text = Label.new()
 	_hint_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint_text.add_theme_font_size_override("font_size", 18)
 	_hint_text.add_theme_color_override("font_color", AppTheme.INK)
 	_hint_text.add_theme_constant_override("line_spacing", 2)
+	_hint_text.visible = false
 	cv.add_child(_hint_text)
+
+	# Dica nova em 3 blocos (Onde olhar / Por quê / Sua jogada agora), com rolagem.
+	var hint_scroll := ScrollContainer.new()
+	hint_scroll.custom_minimum_size = Vector2(0, 302)
+	hint_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cv.add_child(hint_scroll)
+	var blocks_box := VBoxContainer.new()
+	blocks_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	blocks_box.add_theme_constant_override("separation", 7)
+	hint_scroll.add_child(blocks_box)
+	var block_titles := ["ONDE OLHAR", "POR QUÊ", "SUA JOGADA AGORA"]
+	for block_i in range(3):
+		var block_panel := PanelContainer.new()
+		var block_sb := StyleBoxFlat.new()
+		block_sb.bg_color = Color(0.985, 0.965, 0.915, 1.0) if block_i != 1 else Color(0.93, 0.965, 0.95, 1.0)
+		block_sb.set_corner_radius_all(14)
+		block_sb.set_border_width_all(1)
+		block_sb.border_color = Color(AppTheme.TEAL_DARK, 0.16)
+		block_sb.content_margin_left = 11
+		block_sb.content_margin_right = 11
+		block_sb.content_margin_top = 8
+		block_sb.content_margin_bottom = 9
+		block_panel.add_theme_stylebox_override("panel", block_sb)
+		blocks_box.add_child(block_panel)
+		var block_vbox := VBoxContainer.new()
+		block_vbox.add_theme_constant_override("separation", 2)
+		block_panel.add_child(block_vbox)
+		var block_head := Label.new()
+		block_head.text = block_titles[block_i]
+		block_head.add_theme_font_size_override("font_size", 12)
+		block_head.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+		block_head.add_theme_constant_override("letter_spacing", 1)
+		block_vbox.add_child(block_head)
+		var block_body := Label.new()
+		block_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		block_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		block_body.add_theme_font_size_override("font_size", 15)
+		block_body.add_theme_color_override("font_color", AppTheme.INK)
+		block_body.add_theme_constant_override("line_spacing", 1)
+		block_vbox.add_child(block_body)
+		_hint_block_panels.append(block_panel)
+		_hint_block_bodies.append(block_body)
 
 	var hint_buttons := HBoxContainer.new()
 	hint_buttons.add_theme_constant_override("separation", 8)
@@ -1029,6 +1021,63 @@ func _build_settings_overlay() -> void:
 	_sounds_switch.toggled.connect(_on_setting_toggled.bind("sounds"))
 	_vibration_switch.toggled.connect(_on_setting_toggled.bind("vibration"))
 
+	# Rádio: próxima/anterior e volume separado (preferência salva).
+	var radio_panel := PanelContainer.new()
+	var rsb := StyleBoxFlat.new()
+	rsb.bg_color = AppTheme.FIELD
+	rsb.set_corner_radius_all(16)
+	rsb.border_color = AppTheme.BORDER
+	rsb.set_border_width_all(1)
+	rsb.content_margin_left = 14
+	rsb.content_margin_right = 14
+	rsb.content_margin_top = 10
+	rsb.content_margin_bottom = 10
+	radio_panel.add_theme_stylebox_override("panel", rsb)
+	cv.add_child(radio_panel)
+	var rv := VBoxContainer.new()
+	rv.add_theme_constant_override("separation", 8)
+	radio_panel.add_child(rv)
+	var radio_title := Label.new()
+	radio_title.text = "Rádio do jogo"
+	radio_title.add_theme_font_size_override("font_size", 17)
+	radio_title.add_theme_color_override("font_color", AppTheme.INK)
+	rv.add_child(radio_title)
+	_radio_track_label = Label.new()
+	_radio_track_label.text = "Faixa: —"
+	_radio_track_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_radio_track_label.add_theme_font_size_override("font_size", 13)
+	_radio_track_label.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	rv.add_child(_radio_track_label)
+	var radio_row := HBoxContainer.new()
+	radio_row.add_theme_constant_override("separation", 8)
+	rv.add_child(radio_row)
+	var prev_btn := AppTheme.make_button("◀ Anterior", false, 15)
+	prev_btn.custom_minimum_size = Vector2(0, 44)
+	prev_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	prev_btn.pressed.connect(_on_radio_prev_pressed)
+	radio_row.add_child(prev_btn)
+	var next_btn := AppTheme.make_button("Próxima ▶", false, 15)
+	next_btn.custom_minimum_size = Vector2(0, 44)
+	next_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	next_btn.pressed.connect(_on_radio_next_pressed)
+	radio_row.add_child(next_btn)
+	var vol_row := HBoxContainer.new()
+	vol_row.add_theme_constant_override("separation", 10)
+	rv.add_child(vol_row)
+	var vol_lbl := Label.new()
+	vol_lbl.text = "Volume"
+	vol_lbl.add_theme_font_size_override("font_size", 14)
+	vol_lbl.add_theme_color_override("font_color", AppTheme.INK)
+	vol_row.add_child(vol_lbl)
+	_radio_volume_slider = HSlider.new()
+	_radio_volume_slider.min_value = 0
+	_radio_volume_slider.max_value = 100
+	_radio_volume_slider.step = 1
+	_radio_volume_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_radio_volume_slider.custom_minimum_size = Vector2(0, 36)
+	_radio_volume_slider.value_changed.connect(_on_radio_volume_changed)
+	vol_row.add_child(_radio_volume_slider)
+
 	var share_btn := AppTheme.make_button("Compartilhar com amigos", true, 19, AppTheme.TEAL)
 	share_btn.custom_minimum_size = Vector2(0, 56)
 	share_btn.pressed.connect(_on_share_pressed)
@@ -1201,42 +1250,160 @@ func _build_levels_overlay() -> void:
 		btn.pressed.connect(_on_level_selected.bind(int(entry["level"])))
 		cv.add_child(btn)
 
+func _process(delta: float) -> void:
+	if _howto_root != null and _howto_root.visible and _howto_playing:
+		_howto_time += delta
+		if _howto_scene >= 0 and _howto_scene < HOWTO_DURS.size():
+			if _howto_time >= float(HOWTO_DURS[_howto_scene]):
+				if _howto_scene < 8:
+					_howto_play_scene(_howto_scene + 1)
+				else:
+					_howto_playing = false
+					_howto_time = float(HOWTO_DURS[8])
+					if _howto_voice != null:
+						_howto_voice.stop()
+
 func _show_howto_overlay() -> void:
-	# Overlay simples com animação "Como jogar" (frames do pacote).
-	var dlg := AcceptDialog.new()
-	dlg.title = "Como jogar"
-	dlg.size = Vector2i(520, 760)
-	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 10)
-	dlg.add_child(root)
-	var info := Label.new()
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.text = "1 toque marca X. 2 toques (ou segurar) coloca gato. Arraste para marcar/apagar vários X.\nRegra: 1 gato por território, por linha e por coluna, e gatos não podem se encostar (nem na diagonal)."
-	info.add_theme_font_size_override("font_size", 16)
-	root.add_child(info)
-	if ResourceLoader.exists("res://assets/animacoes/como-jogar/como-jogar-spriteframes.tres"):
-		var anim := AnimatedSprite2D.new()
-		anim.sprite_frames = load("res://assets/animacoes/como-jogar/como-jogar-spriteframes.tres")
-		anim.animation = &"como_jogar"
-		anim.centered = true
-		var holder := CenterContainer.new()
-		holder.custom_minimum_size = Vector2(420, 520)
-		var inner := Control.new()
-		inner.custom_minimum_size = Vector2(420, 520)
-		holder.add_child(inner)
-		anim.position = Vector2(210, 260)
-		anim.scale = Vector2(0.75, 0.75)
-		inner.add_child(anim)
-		root.add_child(holder)
-		anim.play()
+	_build_howto_v3()
+	_howto_root.visible = true
+	_howto_play_scene(0)
+
+## Player "Como jogar" v3: frames das 9 cenas aprovadas (voz Mayla) +
+## narração MP3 por cena + música do rádio com ducking.
+func _build_howto_v3() -> void:
+	if _howto_root != null:
+		return
+	_howto_root = Control.new()
+	_howto_root.visible = false
+	_howto_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	_full_rect(_howto_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0.10, 0.08, 0.06, 0.80)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_howto_root.add_child(dim)
+	dim.gui_input.connect(_on_howto_dim_input)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_howto_root.add_child(center)
+	var card := PanelContainer.new()
+	AppTheme.style_panel(card, AppTheme.SURFACE, 26, AppTheme.BORDER, 2, true, 14, 14)
+	card.custom_minimum_size = Vector2(392, 0)
+	center.add_child(card)
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 9)
+	card.add_child(cv)
+	# Frame da cena: a arte já traz título, indicadores de cena e legenda.
+	_howto_frame_rect = TextureRect.new()
+	_howto_frame_rect.custom_minimum_size = Vector2(360, 640)
+	_howto_frame_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_howto_frame_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_howto_frame_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cv.add_child(_howto_frame_rect)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	cv.add_child(row)
+	var replay := AppTheme.make_button("Repetir", false, 15)
+	replay.custom_minimum_size = Vector2(0, 48)
+	replay.pressed.connect(_on_howto_replay)
+	row.add_child(replay)
+	_howto_play_btn = AppTheme.make_button("Pausar", false, 15)
+	_howto_play_btn.custom_minimum_size = Vector2(0, 48)
+	_howto_play_btn.pressed.connect(_on_howto_pause_toggle)
+	row.add_child(_howto_play_btn)
+	var close_btn := AppTheme.make_button("Fechar", true, 15)
+	close_btn.custom_minimum_size = Vector2(0, 48)
+	close_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	close_btn.pressed.connect(_close_howto_v3)
+	row.add_child(close_btn)
+	# Player de narração da Mayla.
+	_howto_voice = AudioStreamPlayer.new()
+	_howto_voice.bus = "Master"
+	_howto_voice.volume_db = -1.0
+	_howto_root.add_child(_howto_voice)
+	# Pré-carrega os 9 frames.
+	_howto_textures.clear()
+	for i in range(9):
+		var p := "res://assets/animacoes/como-jogar-v3/frames/cena-%02d.png" % (i + 1)
+		if ResourceLoader.exists(p):
+			_howto_textures.append(load(p))
+		else:
+			_howto_textures.append(null)
+
+func _on_howto_dim_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		_close_howto_v3()
+	elif event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
+		_close_howto_v3()
+
+func _on_howto_replay() -> void:
+	_howto_play_scene(0)
+
+func _on_howto_pause_toggle() -> void:
+	if _howto_playing:
+		_howto_playing = false
+		if _howto_voice != null and _howto_voice.playing:
+			_howto_voice.stream_paused = true
+		if _howto_play_btn != null:
+			_howto_play_btn.text = "Continuar"
 	else:
-		var fallback := Label.new()
-		fallback.text = "(animação não encontrada)"
-		root.add_child(fallback)
-	add_child(dlg)
-	dlg.confirmed.connect(func(): dlg.queue_free())
-	dlg.canceled.connect(func(): dlg.queue_free())
-	dlg.popup_centered()
+		_howto_playing = true
+		if _howto_voice != null:
+			_howto_voice.stream_paused = false
+		if _howto_play_btn != null:
+			_howto_play_btn.text = "Pausar"
+
+func _howto_play_scene(i: int) -> void:
+	_howto_scene = clampi(i, 0, 8)
+	_howto_time = 0.0
+	_howto_playing = true
+	if _howto_play_btn != null:
+		_howto_play_btn.text = "Pausar"
+	if _howto_frame_rect != null and _howto_scene < _howto_textures.size():
+		var tex: Texture2D = _howto_textures[_howto_scene]
+		if tex != null:
+			_howto_frame_rect.texture = tex
+	if _sound != null:
+		_sound.start_music()
+		_sound.set_music_ducked(true)
+	if _howto_voice != null:
+		_howto_voice.stream_paused = false
+		_howto_voice.stop()
+		# A narração respeita a chave "Sons" das configurações.
+		if _sound != null and _sound.sfx_enabled:
+			var mp3 := "res://assets/animacoes/como-jogar-v3/audio/cena-%02d.mp3" % (_howto_scene + 1)
+			if ResourceLoader.exists(mp3):
+				_howto_voice.stream = load(mp3)
+				_howto_voice.play()
+
+func _close_howto_v3() -> void:
+	_howto_playing = false
+	if _howto_voice != null:
+		_howto_voice.stop()
+	if _sound != null:
+		_sound.set_music_ducked(false)
+	if _howto_root != null:
+		_howto_root.visible = false
+
+## Estado estável para captura de tela: mostra a cena pedida, parada e sem áudio.
+func _howto_jump_scene(i: int) -> void:
+	_build_howto_v3()
+	_howto_root.visible = true
+	_howto_scene = clampi(i, 0, 8)
+	_howto_time = 0.0
+	_howto_playing = false
+	if _howto_voice != null:
+		_howto_voice.stop()
+	if _howto_play_btn != null:
+		_howto_play_btn.text = "Pausar"
+	if _howto_frame_rect != null and _howto_scene < _howto_textures.size():
+		var tex: Texture2D = _howto_textures[_howto_scene]
+		if tex != null:
+			_howto_frame_rect.texture = tex
+	if _sound != null:
+		_sound.set_music_ducked(false)
+
 
 func _on_levels_pressed() -> void:
 	if _home_root == null or not _home_root.visible:
@@ -1300,6 +1467,9 @@ func _sync_settings_switches() -> void:
 	_music_switch.set_pressed_no_signal(bool(settings.get("music", true)))
 	_sounds_switch.set_pressed_no_signal(bool(settings.get("sounds", true)))
 	_vibration_switch.set_pressed_no_signal(bool(settings.get("vibration", true)))
+	if _radio_volume_slider != null:
+		_radio_volume_slider.set_value_no_signal(float(int(settings.get("radio_volume", 70))))
+	_refresh_radio_label()
 
 func _on_setting_toggled(pressed: bool, key: String) -> void:
 	if typeof(_profile.get("settings", null)) != TYPE_DICTIONARY:
@@ -1310,8 +1480,44 @@ func _on_setting_toggled(pressed: bool, key: String) -> void:
 		_sound.set_music_enabled(pressed)
 	elif key == "sounds" and _sound != null:
 		_sound.set_sfx_enabled(pressed)
+	_refresh_radio_label()
 	if _settings_status != null:
 		_settings_status.text = "Configuração salva automaticamente."
+
+func _refresh_radio_label() -> void:
+	if _radio_track_label == null or _sound == null:
+		return
+	var name: String = _sound.current_track_name()
+	if name == "":
+		name = "(sem faixa)"
+	var status: String = "tocando" if bool(_profile.get("settings", {}).get("music", true)) else "desligada"
+	_radio_track_label.text = "Faixa: %s  •  %s" % [name, status]
+
+func _on_radio_prev_pressed() -> void:
+	if _sound == null:
+		return
+	_sound.prev_track()
+	_refresh_radio_label()
+	if _settings_status != null:
+		_settings_status.text = "Faixa anterior."
+
+func _on_radio_next_pressed() -> void:
+	if _sound == null:
+		return
+	_sound.next_track()
+	_refresh_radio_label()
+	if _settings_status != null:
+		_settings_status.text = "Próxima faixa."
+
+func _on_radio_volume_changed(value: float) -> void:
+	if typeof(_profile.get("settings", null)) != TYPE_DICTIONARY:
+		_profile["settings"] = SaveManager.DEFAULT_SETTINGS.duplicate()
+	(_profile["settings"] as Dictionary)["radio_volume"] = int(value)
+	SaveManager.save_data(_profile)
+	if _sound != null:
+		_sound.set_radio_volume_percent(int(value))
+	if _settings_status != null:
+		_settings_status.text = "Volume da rádio salvo automaticamente."
 
 func _open_profile_overlay() -> void:
 	_name_edit.text = String(_profile.get("player_name", "Jogador"))
@@ -1792,11 +1998,25 @@ func _mascote_sprite_for_progress(completed: int) -> String:
 	return "res://assets/mascote/" + names[idx]
 
 func _mascote_scale_for_progress(completed: int) -> float:
-	# interpolação sutil por divisão dentro da medalha
-	var base := 0.86
-	var step := 0.02
-	var t := clampi(completed, 0, 450)
-	return base + float(t) * (0.18 / 450.0)
+	# Escala sutil por DIVISÃO (I, II, III) dentro da medalha atual.
+	var rank: int = MedalRanks.current_rank(completed)
+	if rank < 0:
+		return 0.92
+	var divisao: int = rank % 3  # 0 = I, 1 = II, 2 = III
+	return 0.94 + 0.03 * float(divisao)  # 0.94 / 0.97 / 1.00
+
+## Aplica pivô nos pés e escala sem alterar o layout (a moldura é fixa).
+func _apply_mascote_transform() -> void:
+	if _mascote_tex == null:
+		return
+	var completed: int = maxi(0, int(_profile.get("completed_levels", 0)))
+	var sc: float = _mascote_scale_for_progress(completed)
+	var sz: Vector2 = _mascote_tex.size
+	var pw: float = sz.x if sz.x > 1.0 else 176.0
+	var ph: float = sz.y if sz.y > 1.0 else 190.0
+	# A base dos pés fica em ~97% da altura do quadro (bbox dos PNGs).
+	_mascote_tex.pivot_offset = Vector2(pw * 0.5, ph * 0.97)
+	_mascote_tex.scale = Vector2(sc, sc)
 
 func _update_mascote_sprite() -> void:
 	if _mascote_tex == null:
@@ -1805,8 +2025,7 @@ func _update_mascote_sprite() -> void:
 	var path := _mascote_sprite_for_progress(completed)
 	if ResourceLoader.exists(path):
 		_mascote_tex.texture = load(path)
-		var sc := _mascote_scale_for_progress(completed)
-		_mascote_tex.custom_minimum_size = Vector2(180.0 * sc, 220.0 * sc)
+	_apply_mascote_transform()
 
 func _update_home_progress() -> void:
 	_update_mascote_sprite()
@@ -2336,7 +2555,9 @@ func _mark_heart_empty(heart: HeartArt) -> void:
 func _on_hint_pressed() -> void:
 	if not _can_interact():
 		return
-	var hint: Dictionary = HintEngine.next_hint(_game.size, _game.regions, _game.solution, _game.cells)
+	# Motor novo (1.3.0): dedução em 3 blocos, com coordenadas convertidas
+	# para o contrato do jogo (Vector2i(linha, coluna)).
+	var hint: Dictionary = HintEngine.dica_para_jogo(_game.size, _game.regions, _game.cells)
 	if hint.is_empty():
 		_hint_label.text = "Todos os gatos já estão no tabuleiro."
 		return
@@ -2489,6 +2710,8 @@ func _open_hint_overlay(hint: Dictionary) -> void:
 			context.append(cell_variant)
 	_hint_glow.set_hint(targets, context)
 	_hint_text.text = String(hint.get("text", ""))
+	_populate_hint_blocks(hint)
+	var rule: String = String(hint.get("rule", ""))
 	if kind == "none":
 		_hint_mode = "none"
 		_hint_kind_label.text = "NENHUMA REGRA SEGURA AGORA"
@@ -2497,10 +2720,65 @@ func _open_hint_overlay(hint: Dictionary) -> void:
 		_hint_secondary.text = "Fechar"
 	else:
 		_hint_mode = "apply"
-		_hint_kind_label.text = _unit_badge(String(hint.get("unit", "")))
+		_hint_kind_label.text = _rule_badge(rule, String(hint.get("unit", "")))
 		_hint_title.text = "Dica explicada"
 		_hint_primary.text = "Aplicar automaticamente"
 		_hint_secondary.text = "Fechar sem aplicar"
+
+## Remove emojis que a fonte padrão do Godot pode não ter (evita quadradinhos).
+func _hint_clean_text(text: String) -> String:
+	var out := text
+	out = out.replace("🐱", "gato")
+	out = out.replace("❌", "X")
+	out = out.replace("🔎", "")
+	out = out.replace("🧠", "")
+	out = out.replace("✍️", "")
+	out = out.replace("✍", "")
+	return out
+
+## Preenche os 3 blocos da dica; esconde os vazios. No caso de "none", joga o
+## texto honesto no bloco do meio.
+func _populate_hint_blocks(hint: Dictionary) -> void:
+	var raw: Array = [
+		String(hint.get("bloco_onde", hint.get("onde_olhar", ""))),
+		String(hint.get("bloco_porque", hint.get("porque", ""))),
+		String(hint.get("bloco_jogada", hint.get("jogada", ""))),
+	]
+	var any_block := false
+	for i in range(3):
+		var txt: String = _hint_clean_text(String(raw[i])).strip_edges()
+		if i < _hint_block_bodies.size():
+			(_hint_block_bodies[i] as Label).text = txt
+		if i < _hint_block_panels.size():
+			(_hint_block_panels[i] as PanelContainer).visible = txt != ""
+		if txt != "":
+			any_block = true
+	if not any_block and _hint_block_bodies.size() >= 2:
+		var fallback: String = _hint_clean_text(String(hint.get("text", ""))).strip_edges()
+		(_hint_block_bodies[1] as Label).text = fallback
+		if _hint_block_panels.size() >= 2:
+			(_hint_block_panels[1] as PanelContainer).visible = fallback != ""
+
+func _rule_badge(rule: String, unit: String) -> String:
+	match rule:
+		"eliminacao_gato":
+			return "ELIMINAÇÃO PELO GATO"
+		"casa_unica":
+			return _unit_badge(unit)
+		"confinamento":
+			return "CONFINAMENTO LÓGICO"
+		"douglas":
+			return "REGRA DO DOUGLAS"
+		"escassez":
+			return "ESCASSEZ"
+		"ponto_contato":
+			return "PONTO DE CONTATO"
+		"escassez_celula":
+			return "ANÁLISE DE CÉLULA"
+		"conflito":
+			return "CONFLITO NO TABULEIRO"
+		_:
+			return _unit_badge(unit)
 
 func _unit_badge(unit: String) -> String:
 	match unit:
@@ -2508,7 +2786,7 @@ func _unit_badge(unit: String) -> String:
 		"region": return "REGRA DA REGIÃO"
 		"row": return "REGRA DA LINHA"
 		"col": return "REGRA DA COLUNA"
-		_: return "DICA DO GATO LÓGICO"
+		_: return "DICA DO MIATRIZ"
 
 func _hide_hint_overlay(enable_board: bool = true) -> void:
 	_hint_root.visible = false
@@ -2534,6 +2812,13 @@ func _on_hint_primary_pressed() -> void:
 		changed = int(result.get("changed", 0))
 	elif result_kind == "cat" or result_kind == "win" or result_kind == "wrong" or result_kind == "fail":
 		changed = 1
+	# A dica nova de gato traz também os X de eliminação calculados pelo motor.
+	if result_kind == "cat" or result_kind == "win":
+		var extra_marks: Array = hint.get("mark_cells", [])
+		if not extra_marks.is_empty():
+			var extra_result: Dictionary = _game.apply_hint({"type": "mark", "cells": extra_marks})
+			if String(extra_result.get("type", "")) == "mark_many":
+				changed += int(extra_result.get("changed", 0))
 	_hide_hint_overlay(true)
 	if changed <= 0:
 		_hint_label.text = "Nada mudou: essa dica já estava aplicada no tabuleiro."
