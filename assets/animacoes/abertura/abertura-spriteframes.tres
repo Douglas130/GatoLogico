@@ -1,0 +1,69 @@
+[gd_resource type="SpriteFrames" load_steps=31 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_000.png" id="1_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_001.png" id="2_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_002.png" id="3_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_003.png" id="4_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_004.png" id="5_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_005.png" id="6_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_006.png" id="7_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_007.png" id="8_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_008.png" id="9_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_009.png" id="10_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_010.png" id="11_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_011.png" id="12_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_012.png" id="13_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_013.png" id="14_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_014.png" id="15_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_015.png" id="16_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_016.png" id="17_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_017.png" id="18_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_018.png" id="19_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_019.png" id="20_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_020.png" id="21_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_021.png" id="22_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_022.png" id="23_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_023.png" id="24_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_024.png" id="25_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_025.png" id="26_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_026.png" id="27_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_027.png" id="28_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_028.png" id="29_abertura"]
+[ext_resource type="Texture2D" path="res://assets/animacoes/abertura/frames/abertura_029.png" id="30_abertura"]
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("1_abertura")},
+{"duration": 1.0, "texture": ExtResource("2_abertura")},
+{"duration": 1.0, "texture": ExtResource("3_abertura")},
+{"duration": 1.0, "texture": ExtResource("4_abertura")},
+{"duration": 1.0, "texture": ExtResource("5_abertura")},
+{"duration": 1.0, "texture": ExtResource("6_abertura")},
+{"duration": 1.0, "texture": ExtResource("7_abertura")},
+{"duration": 1.0, "texture": ExtResource("8_abertura")},
+{"duration": 1.0, "texture": ExtResource("9_abertura")},
+{"duration": 1.0, "texture": ExtResource("10_abertura")},
+{"duration": 1.0, "texture": ExtResource("11_abertura")},
+{"duration": 1.0, "texture": ExtResource("12_abertura")},
+{"duration": 1.0, "texture": ExtResource("13_abertura")},
+{"duration": 1.0, "texture": ExtResource("14_abertura")},
+{"duration": 1.0, "texture": ExtResource("15_abertura")},
+{"duration": 1.0, "texture": ExtResource("16_abertura")},
+{"duration": 1.0, "texture": ExtResource("17_abertura")},
+{"duration": 1.0, "texture": ExtResource("18_abertura")},
+{"duration": 1.0, "texture": ExtResource("19_abertura")},
+{"duration": 1.0, "texture": ExtResource("20_abertura")},
+{"duration": 1.0, "texture": ExtResource("21_abertura")},
+{"duration": 1.0, "texture": ExtResource("22_abertura")},
+{"duration": 1.0, "texture": ExtResource("23_abertura")},
+{"duration": 1.0, "texture": ExtResource("24_abertura")},
+{"duration": 1.0, "texture": ExtResource("25_abertura")},
+{"duration": 1.0, "texture": ExtResource("26_abertura")},
+{"duration": 1.0, "texture": ExtResource("27_abertura")},
+{"duration": 1.0, "texture": ExtResource("28_abertura")},
+{"duration": 1.0, "texture": ExtResource("29_abertura")},
+{"duration": 1.0, "texture": ExtResource("30_abertura")}],
+"loop": false,
+"name": &"abertura",
+"speed": 12.0
+}]

@@ -115,6 +115,8 @@ var _mc_locked: bool = false
 var _update_toast: Label = null
 var _update_toast_timer: Timer = null
 var _opening_root: Control = null
+var _howto_root: Control = null
+var _mascote_tex: TextureRect = null
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -142,6 +144,67 @@ func _ready() -> void:
 	_show_opening()
 	call_deferred("_start_background_update_check")
 
+
+func _show_howto_overlay() -> void:
+	if _howto_root == null:
+		_build_howto_overlay()
+	if _howto_root != null:
+		_howto_root.visible = true
+
+func _build_howto_overlay() -> void:
+	_howto_root = Control.new()
+	_howto_root.visible = false
+	_full_rect(_howto_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0.05,0.05,0.05,0.72)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_howto_root.add_child(dim)
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.custom_minimum_size = Vector2(520, 860)
+	panel.position = Vector2(-260, -430)
+	panel.anchor_left = 0.5; panel.anchor_right = 0.5; panel.anchor_top = 0.5; panel.anchor_bottom = 0.5
+	panel.offset_left = -260; panel.offset_right = 260; panel.offset_top = -460; panel.offset_bottom = 460
+	_howto_root.add_child(panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	panel.add_child(vb)
+	var title := Label.new()
+	title.text = "Como jogar"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 34)
+	vb.add_child(title)
+	var info := Label.new()
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.text = "• 1 toque marca X\n• 2 toques/segurar coloca gato\n• Arraste para marcar/apagar\n• Um gato por território, linha e coluna\n• Gatos não podem encostar (nem na diagonal)"
+	info.add_theme_font_size_override("font_size", 20)
+	vb.add_child(info)
+	# animação de frames se existir
+	var sf_path := "res://assets/animacoes/como-jogar/como-jogar-spriteframes.tres"
+	if ResourceLoader.exists(sf_path):
+		var sf = load(sf_path)
+		var anim := AnimatedSprite2D.new()
+		anim.sprite_frames = sf
+		anim.animation = "default"
+		anim.centered = true
+		anim.scale = Vector2(0.95, 0.95)
+		var holder := CenterContainer.new()
+		holder.custom_minimum_size = Vector2(480, 560)
+		var inner := Control.new()
+		inner.custom_minimum_size = Vector2(480, 560)
+		holder.add_child(inner)
+		anim.position = Vector2(240, 280)
+		inner.add_child(anim)
+		vb.add_child(holder)
+		anim.play()
+	var close := AppTheme.make_button("Fechar", true, 20)
+	close.custom_minimum_size = Vector2(0, 52)
+	close.pressed.connect(func(): _howto_root.visible = false)
+	vb.add_child(close)
+	dim.gui_input.connect(func(ev):
+		if (ev is InputEventScreenTouch and ev.pressed) or (ev is InputEventMouseButton and ev.pressed):
+			_howto_root.visible = false)
 func _build_opening_overlay() -> void:
 	if _opening_root != null:
 		return
@@ -424,6 +487,11 @@ func _build_home() -> void:
 	_daily_btn.pressed.connect(_on_daily_pressed)
 	vbox.add_child(_daily_btn)
 
+	var how_btn := AppTheme.make_button("Como jogar", false, 19, AppTheme.TEAL)
+	how_btn.custom_minimum_size = Vector2(0, 52)
+	how_btn.pressed.connect(_show_howto_overlay)
+	vbox.add_child(how_btn)
+
 	var levels_btn := AppTheme.make_button("Níveis", false, 19, AppTheme.TEAL)
 	levels_btn.custom_minimum_size = Vector2(0, 56)
 	levels_btn.pressed.connect(_on_levels_pressed)
@@ -438,6 +506,14 @@ func _build_home() -> void:
 	medal_label.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
 	vbox.add_child(medal_label)
 	_medal_label = medal_label
+
+	# Mascote evolutivo (1.3.0)
+	_mascote_tex = TextureRect.new()
+	_mascote_tex.custom_minimum_size = Vector2(180, 220)
+	_mascote_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_mascote_tex.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vbox.add_child(_mascote_tex)
+	_update_mascote_sprite()
 
 	var footer := Label.new()
 	footer.text = "Sem anúncios • Sem cadastro • Progresso salvo no aparelho"
@@ -1131,6 +1207,43 @@ func _build_levels_overlay() -> void:
 		btn.pressed.connect(_on_level_selected.bind(int(entry["level"])))
 		cv.add_child(btn)
 
+func _show_howto_overlay() -> void:
+	# Overlay simples com animação "Como jogar" (frames do pacote).
+	var dlg := AcceptDialog.new()
+	dlg.title = "Como jogar"
+	dlg.size = Vector2i(520, 760)
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 10)
+	dlg.add_child(root)
+	var info := Label.new()
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.text = "1 toque marca X. 2 toques (ou segurar) coloca gato. Arraste para marcar/apagar vários X.\nRegra: 1 gato por território, por linha e por coluna, e gatos não podem se encostar (nem na diagonal)."
+	info.add_theme_font_size_override("font_size", 16)
+	root.add_child(info)
+	if ResourceLoader.exists("res://assets/animacoes/como-jogar/como-jogar-spriteframes.tres"):
+		var anim := AnimatedSprite2D.new()
+		anim.sprite_frames = load("res://assets/animacoes/como-jogar/como-jogar-spriteframes.tres")
+		anim.animation = &"como_jogar"
+		anim.centered = true
+		var holder := CenterContainer.new()
+		holder.custom_minimum_size = Vector2(420, 520)
+		var inner := Control.new()
+		inner.custom_minimum_size = Vector2(420, 520)
+		holder.add_child(inner)
+		anim.position = Vector2(210, 260)
+		anim.scale = Vector2(0.75, 0.75)
+		inner.add_child(anim)
+		root.add_child(holder)
+		anim.play()
+	else:
+		var fallback := Label.new()
+		fallback.text = "(animação não encontrada)"
+		root.add_child(fallback)
+	add_child(dlg)
+	dlg.confirmed.connect(func(): dlg.queue_free())
+	dlg.canceled.connect(func(): dlg.queue_free())
+	dlg.popup_centered()
+
 func _on_levels_pressed() -> void:
 	if _home_root == null or not _home_root.visible:
 		return
@@ -1670,7 +1783,39 @@ func _show_home() -> void:
 	_refresh_profile_header()
 	_update_home_progress()
 
+
+func _mascote_sprite_for_progress(completed: int) -> String:
+	var idx := 1
+	if completed >= 350: idx = 8
+	elif completed >= 240: idx = 7
+	elif completed >= 165: idx = 6
+	elif completed >= 105: idx = 5
+	elif completed >= 60: idx = 4
+	elif completed >= 30: idx = 3
+	elif completed >= 12: idx = 2
+	else: idx = 1
+	var names := ["","mascote-01-bronze.png","mascote-02-prata.png","mascote-03-ouro.png","mascote-04-platina.png","mascote-05-diamante.png","mascote-06-elite.png","mascote-07-campeao.png","mascote-08-mestre-dos-gatos.png"]
+	return "res://assets/mascote/" + names[idx]
+
+func _mascote_scale_for_progress(completed: int) -> float:
+	# interpolação sutil por divisão dentro da medalha
+	var base := 0.86
+	var step := 0.02
+	var t := clampi(completed, 0, 450)
+	return base + float(t) * (0.18 / 450.0)
+
+func _update_mascote_sprite() -> void:
+	if _mascote_tex == null:
+		return
+	var completed: int = maxi(0, int(_profile.get("completed_levels", 0)))
+	var path := _mascote_sprite_for_progress(completed)
+	if ResourceLoader.exists(path):
+		_mascote_tex.texture = load(path)
+		var sc := _mascote_scale_for_progress(completed)
+		_mascote_tex.custom_minimum_size = Vector2(180.0 * sc, 220.0 * sc)
+
 func _update_home_progress() -> void:
+	_update_mascote_sprite()
 	_refresh_profile_header()
 	if _medal_label != null:
 		_medal_label.text = MedalRanks.rank_label(int(_profile.get("completed_levels", 0)))
