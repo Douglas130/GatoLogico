@@ -1460,7 +1460,7 @@ func _build_levels_overlay() -> void:
 	cv.add_child(sc)
 	var grid := GridContainer.new()
 	grid.name = "LevelsGrid"
-	grid.columns = 2
+	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	sc.add_child(grid)
