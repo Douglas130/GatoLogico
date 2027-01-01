@@ -33,6 +33,14 @@ secrets*
 .env
 .env.*
 
+# Artefatos e backups locais da sessão 1.3.0 (nunca commitar)
+backup-mascote-provisorio-*/
+prints-1.3.0/
+*.apk.bak
+*.apk.new
+*.apk.idsig
+*.cfg.bak
+
 # Sistema e editores
 .DS_Store
 Thumbs.db
