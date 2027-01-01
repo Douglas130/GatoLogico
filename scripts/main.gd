@@ -1,11 +1,13 @@
 extends Control
+
+const GameDialogScript := preload("res://scripts/game_dialog.gd")
 ## Interface e fluxo do Miatriz: tela inicial, tabuleiro com gestos,
 ## dica explicada, desafio de matemática, revelação de gato, vitória e falha.
 
 const COLOR_OK := Color("#2F8F5B")
 const COLOR_ERR := Color("#C24B4B")
-const APP_VERSION := "1.3.1"
-const APP_VERSION_CODE := 6
+const APP_VERSION := "1.3.2"
+const APP_VERSION_CODE := 7
 
 var _profile: Dictionary = {}
 var _game: GameLogic = null
@@ -44,6 +46,12 @@ var _profile_preview: AvatarArt
 var _profile_status: Label
 var _avatar_choice_buttons: Array = []
 var _frame_choice_buttons: Array = []
+var _bg_choice_buttons: Array = []
+var _colorblind_switch: CheckButton
+var _font_btn: Button
+var _medal_progress_label: Label
+var _medal_progress_bar: ProgressBar
+var _medal_progress_panel: PanelContainer
 var _terms_root: Control
 var _terms_scroll: ScrollContainer
 var _terms_label: Label
@@ -78,7 +86,6 @@ var _coords_panel: PanelContainer
 var _coords_label: Label
 var _overlay_primary: Button
 var _overlay_secondary: Button
-var _font_size_preset: int = 0
 
 # Sobreposição de dica explicada
 var _hint_root: Control
@@ -99,7 +106,7 @@ var _hint_space: Control = null
 var _hint_coord_note: Label = null
 var _hint_first_of_game: bool = true
 # 1.3.1: diálogo da verificação de atualização (mantido p/ testes).
-var _update_dialog: AcceptDialog = null
+var _update_dialog: Control = null
 
 # Sobreposição de desafio (conta ou múltipla escolha)
 var _challenge_root: Control
@@ -165,12 +172,54 @@ func _ready() -> void:
 	_build_terms_overlay()
 	_build_opening_overlay()
 	_wire_button_sounds(self)
+	_apply_font_scale_to_all()
+	_sync_board_colorblind()
+	_sync_board_colorblind()
+	_apply_font_scale_to_all()
 	_refresh_profile_header()
 	_update_home_progress()
 	_show_home()
 	_show_opening()
 	call_deferred("_start_background_update_check")
 
+
+## 1.3.2: fonte maior (acessibilidade) aplicada às telas principais e dicas.
+func _font_scale() -> float:
+	var settings: Dictionary = _profile.get("settings", {})
+	return 1.15 if bool(settings.get("large_font", false)) else 1.0
+
+func _apply_font_scale_to_all() -> void:
+	var roots: Array = [_home_root, _game_root, _overlay_root, _hint_root,
+		_challenge_root, _profile_root, _settings_root, _terms_root, _levels_root]
+	for r in roots:
+		if r is Control:
+			_apply_font_scale(r as Control)
+
+func _apply_font_scale(node: Control) -> void:
+	var scale_value: float = _font_scale()
+	if node.has_meta("fs_base"):
+		var base: int = int(node.get_meta("fs_base"))
+		node.add_theme_font_size_override("font_size", int(round(float(base) * scale_value)))
+	elif node.has_theme_font_size_override("font_size"):
+		var base: int = node.get_theme_font_size("font_size")
+		node.set_meta("fs_base", base)
+		node.add_theme_font_size_override("font_size", int(round(float(base) * scale_value)))
+	for child in node.get_children():
+		if child is Control:
+			_apply_font_scale(child as Control)
+
+func _sync_board_colorblind() -> void:
+	if _board == null:
+		return
+	var settings: Dictionary = _profile.get("settings", {})
+	_board.set_colorblind_mode(bool(settings.get("colorblind", false)))
+
+func _close_update_dialog() -> void:
+	if _update_dialog != null and is_instance_valid(_update_dialog):
+		var d: Control = _update_dialog
+		_update_dialog = null
+		d.hide()
+		d.queue_free()
 
 func _build_opening_overlay() -> void:
 	if _opening_root != null:
@@ -203,6 +252,14 @@ func _build_opening_overlay() -> void:
 		fallback.position = Vector2(30, 360)
 		fallback.size = Vector2(480, 180)
 		_opening_root.add_child(fallback)
+	# 1.3.2: entrada suave (fade + leve zoom), pulável como antes.
+	_opening_root.modulate = Color(1, 1, 1, 0)
+	_opening_root.scale = Vector2(1.035, 1.035)
+	_opening_root.pivot_offset = Vector2(270, 480)
+	var fade_in := create_tween()
+	fade_in.set_parallel(true)
+	fade_in.tween_property(_opening_root, "modulate:a", 1.0, 0.45).set_ease(Tween.EASE_OUT)
+	fade_in.tween_property(_opening_root, "scale", Vector2(1.0, 1.0), 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	# Pílula com "toque para começar" sobre a área clara inferior do quadro.
 	var hint := Label.new()
 	hint.text = "Toque para começar"
@@ -226,6 +283,7 @@ func _show_opening() -> void:
 	if _opening_root == null:
 		return
 	_opening_root.visible = true
+	_opening_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	_opening_root.modulate = Color(1, 1, 1, 1)
 	if _opening_anim != null and _opening_anim.sprite_frames != null:
 		_opening_anim.stop()
@@ -247,7 +305,12 @@ func _on_opening_input(event: InputEvent) -> void:
 func _hide_opening() -> void:
 	if _opening_root == null or not _opening_root.visible:
 		return
-	_opening_root.visible = false
+	# Libera toque imediatamente durante o fade-out (não bloqueia cliques).
+	_opening_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tw_out := create_tween()
+	tw_out.tween_property(_opening_root, "modulate:a", 0.0, 0.28)
+	tw_out.tween_callback(func() -> void:
+		_opening_root.visible = false)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), AppTheme.BG, true)
@@ -329,6 +392,7 @@ func _build_home() -> void:
 	_home_avatar = AvatarArt.new()
 	_home_avatar.animal = String(_profile.get("avatar", "cat"))
 	_home_avatar.frame = String(_profile.get("frame", "teal"))
+	_home_avatar.background = String(_profile.get("avatar_bg", "cream"))
 	_home_avatar.custom_minimum_size = Vector2(58, 58)
 	_home_avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	profile_row.add_child(_home_avatar)
@@ -451,6 +515,42 @@ func _build_home() -> void:
 	medal_label.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
 	vbox.add_child(medal_label)
 	_medal_label = medal_label
+
+	# 1.3.2: barra + texto de progresso para a próxima divisão/medalha.
+	_medal_progress_panel = PanelContainer.new()
+	_medal_progress_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var mp_sb := StyleBoxFlat.new()
+	mp_sb.bg_color = AppTheme.SURFACE
+	mp_sb.set_corner_radius_all(14)
+	mp_sb.border_color = AppTheme.BORDER
+	mp_sb.set_border_width_all(1)
+	mp_sb.content_margin_left = 14
+	mp_sb.content_margin_right = 14
+	mp_sb.content_margin_top = 6
+	mp_sb.content_margin_bottom = 6
+	_medal_progress_panel.add_theme_stylebox_override("panel", mp_sb)
+	var mp_vbox := VBoxContainer.new()
+	mp_vbox.add_theme_constant_override("separation", 3)
+	_medal_progress_panel.add_child(mp_vbox)
+	_medal_progress_label = Label.new()
+	_medal_progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_medal_progress_label.add_theme_font_size_override("font_size", 13)
+	_medal_progress_label.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	mp_vbox.add_child(_medal_progress_label)
+	_medal_progress_bar = ProgressBar.new()
+	_medal_progress_bar.custom_minimum_size = Vector2(300, 12)
+	_medal_progress_bar.max_value = 100.0
+	_medal_progress_bar.show_percentage = false
+	var bar_bg := StyleBoxFlat.new()
+	bar_bg.bg_color = AppTheme.FIELD
+	bar_bg.set_corner_radius_all(6)
+	var bar_fill := StyleBoxFlat.new()
+	bar_fill.bg_color = AppTheme.TEAL
+	bar_fill.set_corner_radius_all(6)
+	_medal_progress_bar.add_theme_stylebox_override("background", bar_bg)
+	_medal_progress_bar.add_theme_stylebox_override("fill", bar_fill)
+	mp_vbox.add_child(_medal_progress_bar)
+	vbox.add_child(_medal_progress_panel)
 
 	# Mascote evolutivo (1.3.0): retângulo de tamanho fixo no VBox; a textura
 	# ancora nos pés (pivô em ~97% da altura) e só escala sutilmente por
@@ -897,7 +997,11 @@ func _build_profile_overlay() -> void:
 	center.add_child(card)
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 9)
-	card.add_child(cv)
+	var pscroll := ScrollContainer.new()
+	pscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pscroll.custom_minimum_size = Vector2(0, 780)
+	card.add_child(pscroll)
+	pscroll.add_child(cv)
 
 	var title := Label.new()
 	title.text = "Seu perfil"
@@ -999,6 +1103,36 @@ func _build_profile_overlay() -> void:
 		frame_row.add_child(fbtn)
 		_frame_choice_buttons.append(fbtn)
 
+	var bg_caption := Label.new()
+	bg_caption.text = "Cor do fundo do bichinho"
+	bg_caption.add_theme_font_size_override("font_size", 15)
+	bg_caption.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	cv.add_child(bg_caption)
+	var bg_row := HBoxContainer.new()
+	bg_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	bg_row.add_theme_constant_override("separation", 10)
+	cv.add_child(bg_row)
+	for bg_id in AvatarArt.BACKGROUNDS:
+		var cbtn := Button.new()
+		cbtn.toggle_mode = true
+		cbtn.focus_mode = Control.FOCUS_NONE
+		cbtn.custom_minimum_size = Vector2(46, 46)
+		cbtn.set_meta("bg", bg_id)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = AvatarArt.BACKGROUND_COLORS[bg_id]
+		sb.set_corner_radius_all(23)
+		sb.border_color = Color.WHITE
+		sb.set_border_width_all(3)
+		cbtn.add_theme_stylebox_override("normal", sb)
+		var sb_pressed := sb.duplicate()
+		sb_pressed.border_color = AppTheme.INK
+		sb_pressed.set_border_width_all(4)
+		cbtn.add_theme_stylebox_override("pressed", sb_pressed)
+		cbtn.add_theme_stylebox_override("hover", sb_pressed)
+		cbtn.pressed.connect(_on_background_chosen.bind(bg_id))
+		bg_row.add_child(cbtn)
+		_bg_choice_buttons.append(cbtn)
+
 	var medal_caption := Label.new()
 	medal_caption.text = "Medalha atual"
 	medal_caption.add_theme_font_size_override("font_size", 15)
@@ -1069,11 +1203,36 @@ func _build_settings_overlay() -> void:
 	_music_switch = _make_setting_row(cv, "Música de fundo suave")
 	_sounds_switch = _make_setting_row(cv, "Sons dos toques e acertos")
 	_vibration_switch = _make_setting_row(cv, "Vibrar ao errar ou perder vida")
-_colorblind_switch = _make_setting_row(cv, "Modo daltônico")
+	_colorblind_switch = _make_setting_row(cv, "Modo daltônico (letras nas regiões)")
 	_music_switch.toggled.connect(_on_setting_toggled.bind("music"))
 	_sounds_switch.toggled.connect(_on_setting_toggled.bind("sounds"))
 	_vibration_switch.toggled.connect(_on_setting_toggled.bind("vibration"))
-_colorblind_switch.toggled.connect(_on_setting_toggled.bind("colorblind"))
+	_colorblind_switch.toggled.connect(_on_setting_toggled.bind("colorblind"))
+	var font_row := PanelContainer.new()
+	var fsb := StyleBoxFlat.new()
+	fsb.bg_color = AppTheme.FIELD
+	fsb.set_corner_radius_all(16)
+	fsb.border_color = AppTheme.BORDER
+	fsb.set_border_width_all(1)
+	fsb.content_margin_left = 16
+	fsb.content_margin_right = 12
+	fsb.content_margin_top = 8
+	fsb.content_margin_bottom = 8
+	font_row.add_theme_stylebox_override("panel", fsb)
+	cv.add_child(font_row)
+	var font_hbox := HBoxContainer.new()
+	font_hbox.add_theme_constant_override("separation", 10)
+	font_row.add_child(font_hbox)
+	var font_lbl := Label.new()
+	font_lbl.text = "Tamanho da fonte"
+	font_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	font_lbl.add_theme_font_size_override("font_size", 17)
+	font_lbl.add_theme_color_override("font_color", AppTheme.INK)
+	font_hbox.add_child(font_lbl)
+	_font_btn = AppTheme.make_toggle_button("Normal", 16)
+	_font_btn.custom_minimum_size = Vector2(110, 40)
+	_font_btn.toggled.connect(_on_font_toggled)
+	font_hbox.add_child(_font_btn)
 
 	# Rádio: próxima/anterior e volume separado (preferência salva).
 	var radio_panel := PanelContainer.new()
@@ -1286,23 +1445,41 @@ func _build_levels_overlay() -> void:
 	close_btn.pressed.connect(_close_levels_overlay)
 	header.add_child(close_btn)
 	var list_label := Label.new()
-	list_label.text = "Toque em um nível para jogar ou rejogar. Níveis concluídos podem ser rejogados."
+	list_label.text = "Toque em um nível para jogar ou rejogar. Estrelas = corações que sobraram."
 	list_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list_label.add_theme_font_size_override("font_size", 14)
 	list_label.add_theme_color_override("font_color", AppTheme.INK_SOFT)
 	cv.add_child(list_label)
+	# 1.3.2: grade com rolagem vertical até o nível mais alto liberado.
+	var sc := ScrollContainer.new()
+	sc.name = "LevelsScroll"
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
+	sc.custom_minimum_size = Vector2(460, 560)
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cv.add_child(sc)
+	var grid := GridContainer.new()
+	grid.name = "LevelsGrid"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	sc.add_child(grid)
 	for entry_variant in LevelSelection.build_list(_profile):
 		var entry: Dictionary = entry_variant
-		var btn := AppTheme.make_button("Nível %d • %dx%d" % [int(entry["level"]), int(entry["size"]), int(entry["size"])], false, 16)
-		btn.custom_minimum_size = Vector2(0, 52)
+		var lvl: int = int(entry["level"])
+		var btn := AppTheme.make_button("Nível %d • %dx%d" % [lvl, int(entry["size"]), int(entry["size"])], false, 15)
+		btn.custom_minimum_size = Vector2(0, 56)
+		var stars: int = SaveManager.stars_for_level(_profile, lvl)
 		var status: String = ""
-		if bool(entry["current"]):
-			status = " • Atual"
+		if stars > 0:
+			status = "\n" + "★".repeat(stars) + "☆".repeat(3 - stars)
 		elif bool(entry["completed"]):
-			status = " • Concluído"
+			status = "\nConcluído"
+		elif bool(entry["current"]):
+			status = "\nAtual"
 		btn.text = String(btn.text) + status
-		btn.pressed.connect(_on_level_selected.bind(int(entry["level"])))
-		cv.add_child(btn)
+		btn.pressed.connect(_on_level_selected.bind(lvl))
+		grid.add_child(btn)
 
 ## Início de cada cena do vídeo oficial (soma das durações aprovadas).
 func _howto_scene_start(scene_index: int) -> float:
@@ -1528,6 +1705,11 @@ func _sync_settings_switches() -> void:
 	_music_switch.set_pressed_no_signal(bool(settings.get("music", true)))
 	_sounds_switch.set_pressed_no_signal(bool(settings.get("sounds", true)))
 	_vibration_switch.set_pressed_no_signal(bool(settings.get("vibration", true)))
+	if _colorblind_switch != null:
+		_colorblind_switch.set_pressed_no_signal(bool(settings.get("colorblind", false)))
+	if _font_btn != null:
+		_font_btn.set_pressed_no_signal(bool(settings.get("large_font", false)))
+		_font_btn.text = "Grande" if bool(settings.get("large_font", false)) else "Normal"
 	if _radio_volume_slider != null:
 		_radio_volume_slider.set_value_no_signal(float(int(settings.get("radio_volume", 70))))
 	_refresh_radio_label()
@@ -1541,7 +1723,19 @@ func _on_setting_toggled(pressed: bool, key: String) -> void:
 		_sound.set_music_enabled(pressed)
 	elif key == "sounds" and _sound != null:
 		_sound.set_sfx_enabled(pressed)
+	elif key == "colorblind":
+		_sync_board_colorblind()
 	_refresh_radio_label()
+	if _settings_status != null:
+		_settings_status.text = "Configuração salva automaticamente."
+
+func _on_font_toggled(pressed: bool) -> void:
+	if typeof(_profile.get("settings", null)) != TYPE_DICTIONARY:
+		_profile["settings"] = SaveManager.DEFAULT_SETTINGS.duplicate()
+	(_profile["settings"] as Dictionary)["large_font"] = pressed
+	_font_btn.text = "Grande" if pressed else "Normal"
+	_apply_font_scale_to_all()
+	SaveManager.save_data(_profile)
 	if _settings_status != null:
 		_settings_status.text = "Configuração salva automaticamente."
 
@@ -1584,8 +1778,10 @@ func _open_profile_overlay() -> void:
 	_name_edit.text = String(_profile.get("player_name", "Jogador"))
 	_profile_preview.animal = String(_profile.get("avatar", "cat"))
 	_profile_preview.frame = String(_profile.get("frame", "teal"))
+	_profile_preview.background = String(_profile.get("avatar_bg", "cream"))
 	_sync_avatar_buttons()
 	_sync_frame_buttons()
+	_sync_bg_buttons()
 	_profile_status.text = ""
 	_profile_root.visible = true
 
@@ -1604,6 +1800,20 @@ func _sync_frame_buttons() -> void:
 	for btn_variant in _frame_choice_buttons:
 		var btn: Button = btn_variant
 		btn.button_pressed = String(btn.get_meta("frame", "")) == current
+
+func _sync_bg_buttons() -> void:
+	var current: String = String(_profile.get("avatar_bg", "cream"))
+	for btn_variant in _bg_choice_buttons:
+		var btn: Button = btn_variant
+		btn.button_pressed = String(btn.get_meta("bg", "")) == current
+
+func _on_background_chosen(bg_id: String) -> void:
+	_profile["avatar_bg"] = bg_id
+	SaveManager.save_data(_profile)
+	_profile_preview.background = bg_id
+	_refresh_profile_header()
+	_sync_bg_buttons()
+	_profile_status.text = "Cor do fundo salva automaticamente."
 
 func _on_name_changed(new_text: String) -> void:
 	_profile["player_name"] = SaveManager._sanitize_name(new_text)
@@ -1759,36 +1969,31 @@ func _finish_update_check(outcome: Dictionary) -> void:
 				_settings_status.text = "Não foi possível verificar agora. Confira a conexão e tente de novo."
 	_show_update_result(outcome)
 
+## 1.3.2: janela clara no padrão do jogo (GameDialog), fechamento pelo botão
+## e por toque fora; 3 retornos: versão nova / já está na mais nova / offline.
 func _show_update_result(outcome: Dictionary) -> void:
-	var dlg := AcceptDialog.new()
-	dlg.title = "Verificação de atualização"
+	_close_update_dialog()
 	var status: String = String(outcome.get("status", "error"))
-	if status == "newer":
-		var ver: String = String(outcome.get("version", ""))
-		dlg.dialog_text = "Versão %s disponível!\nNovidades:\n%s" % [ver, String(outcome.get("notes", ""))]
-		dlg.add_button("Baixar APK", true)
-		# 1.3.1: AcceptDialog não tem sinal "button_pressed" (esse é do
-		# Button); botões customizados emitem "custom_action(texto)".
-		dlg.custom_action.connect(func(action: String) -> void:
-			if action == "Baixar APK":
-				OS.shell_open(String(outcome.get("apk_url", ""))))
-		dlg.add_button("Continuar")
-	elif status == "same":
-		dlg.dialog_text = "Você já está na versão mais nova."
-		dlg.add_button("Entendi")
-	else:
-		dlg.dialog_text = "Não foi possível verificar atualizações agora.\nConfira a conexão e tente de novo."
-		dlg.add_button("Entendi")
-	# 1.3.1: esconde o OK padrão do AcceptDialog — os botões úteis são
-	# "Continuar"/"Entendi" e "Baixar APK"; três botões confundiam.
-	dlg.get_ok_button().visible = false
-	dlg.reset_size()
-	if _update_dialog != null and is_instance_valid(_update_dialog):
-		_update_dialog.hide()
-		_update_dialog.queue_free()
+	var dlg: Control = GameDialogScript.new()
+	dlg.title_text = "Verificação de atualização"
+	match status:
+		"newer":
+			var ver: String = String(outcome.get("version", ""))
+			dlg.dialog_text = "Versão %s disponível!\nNovidades:\n%s" % [ver, String(outcome.get("notes", ""))]
+			dlg.add_button("Baixar APK", false)
+			dlg.custom_action.connect(func(action: String) -> void:
+				if action == "Baixar APK":
+					OS.shell_open(String(outcome.get("apk_url", ""))))
+			dlg.add_button("Continuar", true)
+		"same":
+			dlg.dialog_text = "Você já está na versão mais nova.\n\nO Miatriz está atualizado."
+			dlg.add_button("Entendi", true)
+		_:
+			dlg.dialog_text = "Não foi possível verificar atualizações agora.\nConfira a conexão e tente de novo."
+			dlg.add_button("Entendi", true)
 	_update_dialog = dlg
 	add_child(dlg)
-	dlg.popup_centered(Vector2i(480, 280))
+	dlg.popup_centered(Vector2i(480, 300))
 
 func _current_medal_text() -> String:
 	var count: int = maxi(0, int(_profile.get("completed_levels", 0)))
@@ -1803,15 +2008,23 @@ func _show_rank_up_dialog(rank_label: String) -> void:
 	var dlg := AcceptDialog.new()
 	dlg.title = "Nova medalha!"
 	dlg.dialog_text = "Parabéns! Você alcançou %s.\nA medalha atual aparece no perfil e na tela inicial." % rank_label
-	var share_btn := dlg.add_button("Compartilhar conquista", true)
-	dlg.button_pressed.connect(func(button: Button) -> void:
-		_on_share_conquest_pressed())
+	# 1.3.2: AcceptDialog não emite "button_pressed" em Godot 4.8;
+	# botões customizados emitem "custom_action" (causa do botão morto).
+	dlg.add_button("Compartilhar conquista", true)
 	dlg.add_button("Continuar")
+	dlg.custom_action.connect(func(action: String) -> void:
+		dlg.hide()
+		dlg.queue_free()
+		if action == "Compartilhar conquista":
+			_on_share_conquest_pressed())
+	dlg.get_ok_button().visible = false
 	dlg.popup_centered(Vector2i(460, 260))
 
 func _on_share_conquest_pressed() -> void:
 	_do_share_conquest()
 
+## 1.3.2: share nativo Android sem plugin/risco não é confiável; salva PNG
+## em Downloads + user:// e mostra resultado VISÍVEL (sucesso com caminho ou erro).
 func _do_share_conquest() -> void:
 	var name: String = String(_profile.get("player_name", "Jogador"))
 	var medal_text: String = _current_medal_text()
@@ -1821,13 +2034,8 @@ func _do_share_conquest() -> void:
 	var card: ConquistaCard = ConquistaCard.new()
 	var img: Image = await card.capture(spec)
 	if img == null:
-		var dlg := AcceptDialog.new()
-		dlg.title = "Cartão de conquista"
-		dlg.dialog_text = "Não foi possível gerar o cartão agora."
-		dlg.add_button("Entendi")
-		dlg.popup_centered(Vector2i(420, 220))
+		_show_conquest_result(false, "Não foi possível gerar o cartão agora. Tente de novo.")
 		return
-	# Tenta salvar em Downloads (para aparecer na galeria) e também em user://.
 	var saved_paths: Array = []
 	var downloads: String = OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
 	if downloads != "":
@@ -1838,19 +2046,18 @@ func _do_share_conquest() -> void:
 	if img.save_png(p2) == OK:
 		saved_paths.append(p2)
 	if saved_paths.is_empty():
-		var dlg2 := AcceptDialog.new()
-		dlg2.title = "Cartão de conquista"
-		dlg2.dialog_text = "Falhou ao salvar o cartão."
-		dlg2.add_button("Entendi")
-		dlg2.popup_centered(Vector2i(420, 220))
+		_show_conquest_result(false, "Falhou ao salvar o cartão no aparelho. Verifique o espaço disponível.")
 		return
-	var msg: String = "Cartão salvo em:\n%s" % "\n".join(saved_paths)
-	msg += "\n\nAbra a imagem para compartilhar no story (WhatsApp/Instagram)."
-	var dlg := AcceptDialog.new()
-	dlg.title = "Cartão de conquista"
-	dlg.dialog_text = msg
-	dlg.add_button("Entendi")
-	dlg.popup_centered(Vector2i(500, 280))
+	var dest: String = "Downloads/Miatriz-conquista.png" if downloads != "" and saved_paths[0].begins_with(downloads) else saved_paths[0]
+	_show_conquest_result(true, "Cartão salvo em:\n%s\n\nAbra a imagem para compartilhar no story (WhatsApp/Instagram)." % dest)
+
+func _show_conquest_result(ok: bool, message: String) -> void:
+	var dlg: Control = GameDialogScript.new()
+	dlg.title_text = "Cartão de conquista"
+	dlg.dialog_text = message
+	dlg.add_button("Entendi", true)
+	add_child(dlg)
+	dlg.popup_centered(Vector2i(480, 260))
 
 func _haptic(duration_ms: int = 55) -> void:
 	if _profile.is_empty():
@@ -2129,8 +2336,20 @@ func _update_mascote_sprite() -> void:
 func _update_home_progress() -> void:
 	_update_mascote_sprite()
 	_refresh_profile_header()
+	var completed: int = maxi(0, int(_profile.get("completed_levels", 0)))
 	if _medal_label != null:
-		_medal_label.text = MedalRanks.rank_label(int(_profile.get("completed_levels", 0)))
+		_medal_label.text = MedalRanks.rank_label(completed)
+	var prog: Dictionary = MedalRanks.progress_for_count(completed)
+	if _medal_progress_label != null:
+		if int(prog["remaining"]) > 0:
+			var prev_threshold: int = int(MedalRanks.LADDER[MedalRanks.current_rank(completed)]["threshold"]) if MedalRanks.current_rank(completed) >= 0 else 0
+			var next_threshold: int = prev_threshold + int(prog["remaining"])
+			var frac: float = float(completed - prev_threshold) / float(maxi(1, next_threshold - prev_threshold))
+			_medal_progress_bar.value = clampf(frac * 100.0, 0.0, 100.0)
+			_medal_progress_label.text = "Faltam %d níveis para %s" % [int(prog["remaining"]), String(prog["next"])]
+		else:
+			_medal_progress_bar.value = 100.0
+			_medal_progress_label.text = "No topo da medalha! Máxima divisão alcançada."
 	var session: Variant = _profile.get("session", null)
 	var session_is_daily := false
 	if typeof(session) == TYPE_DICTIONARY:
@@ -2166,6 +2385,7 @@ func _refresh_profile_header() -> void:
 	if _home_avatar != null:
 		_home_avatar.animal = String(_profile.get("avatar", "cat"))
 		_home_avatar.frame = String(_profile.get("frame", "teal"))
+		_home_avatar.background = String(_profile.get("avatar_bg", "cream"))
 
 func _update_daily_button() -> void:
 	if _daily_btn == null:
@@ -2176,10 +2396,12 @@ func _update_daily_button() -> void:
 		_daily_btn.text = "🔒 Desafio diário • desbloqueia no nível %d" % need
 		_daily_btn.disabled = false  # Clique mostra o marco; o cadeado fica no texto.
 		return
+	var streak: int = DailyChallenge.streak_for_profile(_profile)
+	var streak_txt: String = "  🔥 %d dias seguidos" % streak if streak > 0 else ""
 	if DailyChallenge.is_completed(_profile, today):
-		_daily_btn.text = "✓ Desafio diário de hoje concluído • jogar de novo"
+		_daily_btn.text = "✓ Desafio diário de %s concluído • jogar de novo%s" % [_format_date_br(today), streak_txt]
 	else:
-		_daily_btn.text = "📅 Desafio diário de hoje • %s" % _format_date_br(today)
+		_daily_btn.text = "📅 Desafio diário de hoje • %s%s" % [_format_date_br(today), streak_txt]
 	_daily_btn.disabled = false
 
 func _open_game_screen() -> void:
@@ -2202,6 +2424,8 @@ func _open_game_screen() -> void:
 	_hint_first_of_game = true
 	_home_root.visible = false
 	_game_root.visible = true
+	_sync_board_colorblind()
+	_apply_font_scale_to_all()
 	_refresh_board_from_state()
 	_hint_label.text = _default_tip()
 	_update_hud()
@@ -2346,6 +2570,11 @@ func _save_session() -> void:
 	SaveManager.save_data(_profile)
 
 func _register_win() -> void:
+	if _game != null and _game.kind == "level":
+		# 1.3.2: estrelas = corações restantes (3/2/1); melhor marca nunca piora.
+		var earned: int = clampi(_game.hearts, 1, 3)
+		if SaveManager.record_level_stars(_profile, _game.level, earned):
+			SaveManager.save_data(_profile)
 	if _is_replay:
 		return
 	if _game.kind == "daily":

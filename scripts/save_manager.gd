@@ -6,7 +6,7 @@ extends RefCounted
 ## perfil (nome/avatar/moldura), configurações, desafio diário e partida.
 
 const SAVE_PATH := "user://gato_logico_save.json"
-const SAVE_VERSION := 6
+const SAVE_VERSION := 7
 
 ## Nivelamento adaptativo (documentado no README):
 ## janela = últimos 8 resultados; acerto rápido (até 10 s) vale +2,
@@ -27,17 +27,17 @@ const DEFAULT_SETTINGS := {
 	"sounds": true,
 	"vibration": true,
 	"radio_volume": 70,
+	"colorblind": false,
+	"large_font": false,
 }
 const DEFAULT_PROFILE := {
 	"player_name": "Jogador",
 	"avatar": "cat",
 	"frame": "teal",
-	"stars": {},
+	"avatar_bg": "cream",
 }
 
 static func default_data() -> Dictionary:
-	var s: Dictionary = DEFAULT_PROFILE.has("stars") and typeof(DEFAULT_PROFILE["stars"]) == TYPE_DICTIONARY \
-		? DEFAULT_PROFILE["stars"] : {}
 	return {
 		"version": SAVE_VERSION,
 		"current_level": 1,
@@ -54,7 +54,8 @@ static func default_data() -> Dictionary:
 		"player_name": DEFAULT_PROFILE["player_name"],
 		"avatar": DEFAULT_PROFILE["avatar"],
 		"frame": DEFAULT_PROFILE["frame"],
-		"stars": s,
+		"avatar_bg": DEFAULT_PROFILE["avatar_bg"],
+		"stars": {},
 		"settings": DEFAULT_SETTINGS.duplicate(),
 		"daily": {
 			"completed_dates": [],
@@ -105,6 +106,8 @@ static func load_data() -> Dictionary:
 	data["player_name"] = _sanitize_name(raw.get("player_name", DEFAULT_PROFILE["player_name"]))
 	data["avatar"] = _sanitize_avatar(raw.get("avatar", DEFAULT_PROFILE["avatar"]))
 	data["frame"] = _sanitize_frame(raw.get("frame", DEFAULT_PROFILE["frame"]))
+	data["avatar_bg"] = _sanitize_background(raw.get("avatar_bg", DEFAULT_PROFILE["avatar_bg"]))
+	data["stars"] = _sanitize_stars(raw.get("stars", {}))
 	data["settings"] = _sanitize_settings(raw.get("settings", {}))
 	data["daily"] = _sanitize_daily(raw.get("daily", {}))
 	data["level_seeds"] = _sanitize_level_seeds(raw.get("level_seeds", {}))
@@ -132,13 +135,12 @@ static func save_data(data: Dictionary) -> bool:
 	payload["player_name"] = _sanitize_name(payload.get("player_name", DEFAULT_PROFILE["player_name"]))
 	payload["avatar"] = _sanitize_avatar(payload.get("avatar", DEFAULT_PROFILE["avatar"]))
 	payload["frame"] = _sanitize_frame(payload.get("frame", DEFAULT_PROFILE["frame"]))
+	payload["avatar_bg"] = _sanitize_background(payload.get("avatar_bg", DEFAULT_PROFILE["avatar_bg"]))
+	payload["stars"] = _sanitize_stars(payload.get("stars", {}))
 	payload["settings"] = _sanitize_settings(payload.get("settings", {}))
 	payload["daily"] = _sanitize_daily(payload.get("daily", {}))
 	payload["level_seeds"] = _sanitize_level_seeds(payload.get("level_seeds", {}))
 	payload["last_notified_version"] = str(payload.get("last_notified_version", ""))
-	# Progresso de estrelas por nível (melhor marca).
-	payload["stars"] = payload.has("stars") && payload["stars"] is Dictionary \
-		? payload["stars"] : {}
 	var tmp_path := SAVE_PATH + ".tmp"
 	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:
@@ -204,6 +206,44 @@ static func _sanitize_frame(value: Variant) -> String:
 	if AvatarArt.FRAMES.has(frame):
 		return frame
 	return String(DEFAULT_PROFILE["frame"])
+
+static func _sanitize_background(value: Variant) -> String:
+	var bg: String = str(value)
+	return bg if AvatarArt.BACKGROUND_COLORS.has(bg) else String(DEFAULT_PROFILE["avatar_bg"])
+
+## Mapa { "nivel": melhor_estrelas(1..3) }.
+static func _sanitize_stars(raw: Variant) -> Dictionary:
+	var out: Dictionary = {}
+	if typeof(raw) != TYPE_DICTIONARY:
+		return out
+	for key in raw.keys():
+		var lvl: int = int(str(key))
+		if lvl < 1:
+			continue
+		var stars: int = clampi(int(raw[key]), 0, 3)
+		if stars > 0:
+			out[str(lvl)] = stars
+	return out
+
+static func stars_for_level(profile: Dictionary, level: int) -> int:
+	var map: Variant = profile.get("stars", {})
+	if typeof(map) != TYPE_DICTIONARY:
+		return 0
+	return int((map as Dictionary).get(str(level), 0))
+
+static func record_level_stars(profile: Dictionary, level: int, stars_value: int) -> bool:
+	if level < 1:
+		return false
+	var s: int = clampi(stars_value, 1, 3)
+	if typeof(profile.get("stars", null)) != TYPE_DICTIONARY:
+		profile["stars"] = {}
+	var map: Dictionary = profile["stars"]
+	var key := str(level)
+	var old: int = int(map.get(key, 0))
+	if s <= old:
+		return false
+	map[key] = s
+	return true
 
 static func _sanitize_settings(raw: Variant) -> Dictionary:
 	var out: Dictionary = DEFAULT_SETTINGS.duplicate()

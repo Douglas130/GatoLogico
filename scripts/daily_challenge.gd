@@ -85,8 +85,50 @@ static func record_completion(profile: Dictionary, key: String) -> bool:
 	daily["completed_dates"] = dates
 	daily["last_completed"] = key
 	daily["completed_count"] = dates.size()
+	daily["streak"] = current_streak(dates, key)
 	profile["daily"] = daily
 	return first_time
 
 static func completed_count(profile: Dictionary) -> int:
 	return completed_dates(profile).size()
+
+## Sequência de dias consecutivos concluídos até `today_key` (sem punição:
+## se hoje ainda não foi jogado, conta a sequência até ontem).
+static func current_streak(dates: Array, today_key: String) -> int:
+	if not valid_key(today_key):
+		return 0
+	var set_dates: Dictionary = {}
+	for item in dates:
+		var k: String = str(item)
+		if valid_key(k):
+			set_dates[k] = true
+	var cursor: String = today_key
+	if not set_dates.has(cursor):
+		cursor = prev_key(today_key)
+		if not set_dates.has(cursor):
+			return 0
+	var streak: int = 0
+	while set_dates.has(cursor):
+		streak += 1
+		cursor = prev_key(cursor)
+		if streak > 4000:
+			break
+	return streak
+
+## Dia anterior no formato AAAA-MM-DD (aritmética de calendário via Unix).
+static func prev_key(key: String) -> String:
+	if not valid_key(key):
+		return ""
+	var parts: PackedStringArray = key.split("-")
+	var dt := { "year": int(parts[0]), "month": int(parts[1]), "day": int(parts[2]), "hour": 12 }
+	var unix: int = int(Time.get_unix_time_from_datetime_dict(dt)) - 86400
+	var back: Dictionary = Time.get_datetime_dict_from_unix_time(unix)
+	return key_from_datetime(back)
+
+static func streak_for_profile(profile: Dictionary) -> int:
+	var daily: Variant = profile.get("daily", {})
+	if typeof(daily) != TYPE_DICTIONARY:
+		return 0
+	var raw_streak: int = int((daily as Dictionary).get("streak", 0))
+	var computed: int = current_streak(completed_dates(profile), today_key())
+	return maxi(raw_streak, computed)

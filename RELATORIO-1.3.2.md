@@ -72,6 +72,7 @@ Total: 364 checks "ok", 0 falhas em todas as suítes existentes.
 
 ## Prints (prints-1.3.2/)
 `01_home.png` — tela inicial com progresso da medalha e fundo do avatar
+`09_abertura_douglas.png` — frame da animação inicial Prof. Douglas (movimento suave, mascote entrando, título pulável)
 `02_update_janela_nova.png` — diálogo de atualização com visual do jogo
 `03_niveis_rolagem.png` — grade de níveis com rolagem vertical
 `04_perfil_fundo_avatar.png` — perfil com cor de fundo escolhida
@@ -83,7 +84,7 @@ Total: 364 checks "ok", 0 falhas em todas as suítes existentes.
 ## APK
 - Arquivo: `~/Projetos/GatoLogico/Miatriz-1.3.2.apk`
 - Tamanho: **62.178.913 bytes** (~59,3 MiB)
-- SHA-256: `afcf03abdfca13fdbd77a967ad61f32c4c069c82c413999e3b5ef5b4530a7df7`
+- SHA-256: `2048ca363cd04ebf05ae3aef59850574c9e6c3521c36ba69f9e606edede9c02a`
 - Pacote: `com.gatologico.app`, `versionName 1.3.2`, `versionCode 7`
 - Permissões: **somente `android.permission.INTERNET`**; **não debuggable**
 - Assinatura: mesma keystore, v2+v3 válidas; certificado `CN=Gato Logico, OU=Gato Logico, O=Gato Logico, L=Cuiaba, ST=MT, C=BR`

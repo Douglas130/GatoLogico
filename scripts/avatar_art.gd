@@ -21,14 +21,16 @@ const FRAME_COLORS := {
 	"blue": Color("#5B8FD6"),
 	"green": Color("#5FA86B"),
 }
-const BACKGROUND_COLORS := [
-	Color("#FFF8EC"),
-	Color("#F0F8FF"),
-	Color("#FFF8E1"),
-	Color("#E8F5E9"),
-	Color("#E3F2FD"),
-	Color("#F3E5F5"),
-]
+## 1.3.2: cores do FUNDO circular do avatar (independentes da moldura).
+const BACKGROUNDS := ["cream", "sky", "butter", "mint", "ice", "lavender"]
+const BACKGROUND_COLORS := {
+	"cream": Color("#FFF8EC"),
+	"sky": Color("#E6F4F1"),
+	"butter": Color("#FFF3D6"),
+	"mint": Color("#E7F5E9"),
+	"ice": Color("#E3F0FA"),
+	"lavender": Color("#F2E9F8"),
+}
 
 var animal: String = "cat":
 	set(value):
@@ -39,13 +41,9 @@ var frame: String = "teal":
 		frame = value if FRAMES.has(value) else "teal"
 		queue_redraw()
 var show_ring: bool = true
-var background: String = "default":
+var background: String = "cream":
 	set(value):
-		background = value if BACKGROUND_COLORS.has(value) else "default"
-		queue_redraw()
-var background: String = "default":
-	set(value):
-		background = value if BACKGROUND_COLORS.has(value) else "default"
+		background = value if BACKGROUND_COLORS.has(value) else "cream"
 		queue_redraw()
 
 func _ready() -> void:
@@ -60,9 +58,7 @@ func _draw() -> void:
 	var center: Vector2 = size * 0.5
 	var radius: float = s * 0.46
 	# Cor de fundo selecionada.
-	var bg_color: Color = Color("#FFF8EC")
-	if background != "default" and BACKGROUND_COLORS.has(background):
-		bg_color = BACKGROUND_COLORS[background]
+	var bg_color: Color = BACKGROUND_COLORS.get(background, BACKGROUND_COLORS["cream"])
 	# Sombra e fundo circular.
 	draw_circle(center + Vector2(0, s * 0.025), radius * 1.02, Color(0.25, 0.18, 0.12, 0.14))
 	draw_circle(center, radius, bg_color)

@@ -28,6 +28,14 @@ var cells: Array = []
 var palette: Array = []
 var highlight_cell: Vector2i = Vector2i(-1, -1)
 var input_enabled: bool = true
+## 1.3.2: modo daltônico — símbolo/letra distinto dentro de cada região,
+## além da cor, legível diretamente no tabuleiro.
+var colorblind_mode: bool = false
+const REGION_SYMBOLS := ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
+
+func set_colorblind_mode(enabled: bool) -> void:
+	colorblind_mode = enabled
+	queue_redraw()
 
 var _tile_styles: Array = []
 var _pending_single_active: bool = false
@@ -319,6 +327,9 @@ func _draw() -> void:
 			var style: StyleBoxFlat = _tile_styles[r][c]
 			style.bg_color = col
 			draw_style_box(style, tile_rect)
+	# Modo daltônico: letra/símbolo da região em cada casa, além da cor.
+	if colorblind_mode:
+		_draw_region_letters(origin, cs)
 	# Coordenadas: colunas no topo, linhas à esquerda.
 	_draw_coordinates(origin, cs, float(geo["margin"]))
 	# Conteúdo das casas (gatos, X, erros).
@@ -434,6 +445,25 @@ func _draw_reveal_flash(flash: Dictionary, origin: Vector2, cs: float, now: int)
 		var rad: float = cs * (0.38 + 0.10 * sin(u * 10.0 + i))
 		var sp: Vector2 = center + Vector2(cos(ang), sin(ang)) * rad
 		draw_circle(sp, maxf(1.4, cs * 0.045), Color(1, 1, 1, alpha * 0.9))
+
+func _draw_region_letters(origin: Vector2, cs: float) -> void:
+	var font: Font = ThemeDB.fallback_font
+	if font == null:
+		return
+	var font_size: int = clampi(int(cs * 0.28), 12, 22)
+	for r in range(board_n):
+		for c in range(board_n):
+			var reg: int = int(regions[r][c])
+			var symbol: String = REGION_SYMBOLS[reg % REGION_SYMBOLS.size()]
+			var pos: Vector2 = origin + Vector2((c + 0.5) * cs, (r + 0.5) * cs)
+			# Sombra clara + letra escura, no canto superior esquerdo da casa
+			# (não cobre gato nem X no centro).
+			var label_pos: Vector2 = origin + Vector2(c * cs + cs * 0.13, r * cs + cs * 0.36)
+			draw_string(font, label_pos + Vector2(1, 1), symbol, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1, 1, 1, 0.85))
+			draw_string(font, label_pos, symbol, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("#3A3029"))
+			# Borda discreta reforçando o contorno da região.
+			var cell_rect := Rect2(origin + Vector2(c * cs, r * cs), Vector2(cs, cs)).grow(-2.0)
+			draw_rect(cell_rect, Color("#4A3D33"), false, 1.0)
 
 func _draw_coordinates(origin: Vector2, cs: float, margin: float) -> void:
 	var font: Font = ThemeDB.fallback_font

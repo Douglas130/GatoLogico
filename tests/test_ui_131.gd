@@ -94,23 +94,23 @@ func _run() -> void:
 	if f != null:
 		real_text = f.get_as_text()
 		f.close()
-	_check(real_text.contains("\"versionCode\": 5"), "update.json real lido do projeto (1.3.0/5)")
+	_check(real_text.contains("\"versionCode\""), "update.json real lido do projeto")
 	UpdateChecker.set_transport(func(url: String) -> Dictionary:
 		return {"ok": true, "data": real_text})
 	main.call("_on_check_update_pressed")
 	await _wait(3)
 	_check(String(main.get("_settings_status").text).contains("versão mais nova"), "(b) update.json real -> 'Você já está na versão mais nova' (got '%s')" % String(main.get("_settings_status").text))
-	var dlg_b: AcceptDialog = main.get("_update_dialog")
-	_check(dlg_b != null and String(dlg_b.dialog_text).contains("versão mais nova"), "(b) diálogo confirma versão mais nova")
+	var dlg_b: Control = main.get("_update_dialog")
+	_check(dlg_b != null and String(dlg_b.get("dialog_text")).contains("versão mais nova"), "(b) diálogo confirma versão mais nova")
 	# (a) update.json SIMULADO com versionCode maior -> aviso aparece.
 	UpdateChecker.set_transport(func(url: String) -> Dictionary:
 		return {"ok": true, "data": "{\"version\": \"1.9.9\", \"versionCode\": 99, \"apkUrl\": \"https://exemplo/Miatriz-1.9.9.apk\", \"notes\": \"Novidades\"}"})
 	main.call("_on_check_update_pressed")
 	await _wait(3)
 	_check(String(main.get("_settings_status").text).contains("1.9.9"), "(a) versionCode maior -> aviso na tela de Configurações (got '%s')" % String(main.get("_settings_status").text))
-	var dlg_a: AcceptDialog = main.get("_update_dialog")
-	_check(dlg_a != null and String(dlg_a.dialog_text).contains("Versão 1.9.9 disponível"), "(a) diálogo 'Versão 1.9.9 disponível' com botão de baixar")
-	_check(dlg_a != null and not dlg_a.get_ok_button().visible, "(a) diálogo sem o OK duplicado padrão")
+	var dlg_a: Control = main.get("_update_dialog")
+	_check(dlg_a != null and String(dlg_a.get("dialog_text")).contains("Versão 1.9.9 disponível"), "(a) diálogo 'Versão 1.9.9 disponível' com botão de baixar")
+	_check(dlg_a != null and not dlg_a.call("get_ok_button").visible, "(a) diálogo sem o OK duplicado padrão")
 	# (c) offline/erro -> não trava, mensagem discreta.
 	UpdateChecker.set_transport(func(url: String) -> Dictionary:
 		return {"ok": false, "error": "sem conexão"})

@@ -66,14 +66,13 @@ func _video_frame(main: Node, scene_index: int, fname: String) -> void:
 
 ## Diálogo de atualização capturável: exclusive=false só no harness de print.
 func _capture_dialog(main: Node) -> void:
-	var dlg: AcceptDialog = main.get("_update_dialog")
+	var dlg: Control = main.get("_update_dialog")
 	if dlg == null:
 		print("FALHA: _update_dialog ausente")
 		_failures += 1
 		return
 	dlg.hide()
-	dlg.exclusive = false
-	dlg.popup_centered(Vector2i(480, 280))
+	dlg.show()
 	await _wait_frames(3)
 
 func _run() -> void:
@@ -167,7 +166,7 @@ func _run() -> void:
 	await _wait_frames(3)
 	await _capture_dialog(main)
 	await _shot("11_update_versao_nova.png")
-	var dlg_a: AcceptDialog = main.get("_update_dialog")
+	var dlg_a: Control = main.get("_update_dialog")
 	if dlg_a != null:
 		dlg_a.queue_free()
 	await _wait_frames(2)
