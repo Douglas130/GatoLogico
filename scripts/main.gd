@@ -6,8 +6,8 @@ const GameDialogScript := preload("res://scripts/game_dialog.gd")
 
 const COLOR_OK := Color("#2F8F5B")
 const COLOR_ERR := Color("#C24B4B")
-const APP_VERSION := "1.3.3"
-const APP_VERSION_CODE := 8
+const APP_VERSION := "1.3.8"
+const APP_VERSION_CODE := 13
 
 var _profile: Dictionary = {}
 var _game: GameLogic = null
@@ -408,6 +408,7 @@ func _build_home() -> void:
 	_home_name_label.text = String(_profile.get("player_name", "Jogador"))
 	_home_name_label.add_theme_font_size_override("font_size", 21)
 	_home_name_label.add_theme_color_override("font_color", AppTheme.INK)
+	_home_name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_box.add_child(_home_name_label)
 	var profile_hint := Label.new()
 	profile_hint.text = "Toque para editar perfil"
@@ -495,6 +496,7 @@ func _build_home() -> void:
 
 	_daily_btn = AppTheme.make_button("Desafio diário", false, 19, AppTheme.TEAL)
 	_daily_btn.custom_minimum_size = Vector2(0, 56)
+	_daily_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_daily_btn.pressed.connect(_on_daily_pressed)
 	vbox.add_child(_daily_btn)
 
@@ -640,12 +642,14 @@ func _build_game() -> void:
 	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_level_label.add_theme_font_size_override("font_size", 26)
 	_level_label.add_theme_color_override("font_color", AppTheme.INK)
+	_level_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_box.add_child(_level_label)
 	_size_label = Label.new()
 	_size_label.text = "Tabuleiro 5x5"
 	_size_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_size_label.add_theme_font_size_override("font_size", 14)
 	_size_label.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	_size_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_box.add_child(_size_label)
 	var hearts_box := HBoxContainer.new()
 	hearts_box.add_theme_constant_override("separation", 2)
@@ -687,6 +691,7 @@ func _build_game() -> void:
 	gesture_label.text = "Toque = X • Dois toques/Segure = gato • Arraste marca/apaga X"
 	gesture_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gesture_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	gesture_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	gesture_label.add_theme_font_size_override("font_size", 13)
 	gesture_label.add_theme_color_override("font_color", AppTheme.INK_SOFT)
 	hud_row.add_child(gesture_label)
@@ -1418,8 +1423,8 @@ func _build_levels_overlay() -> void:
 	_levels_root.add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 20)
-	margin.add_theme_constant_override("margin_right", 20)
+	margin.add_theme_constant_override("margin_left", 18)
+	margin.add_theme_constant_override("margin_right", 18)
 	margin.add_theme_constant_override("margin_top", 34)
 	margin.add_theme_constant_override("margin_bottom", 24)
 	_levels_root.add_child(margin)

@@ -41,8 +41,8 @@ func _run() -> void:
 	await _wait(8)
 
 	# 1) Versão.
-	_check(int(main.get("APP_VERSION_CODE")) == 8, "versionCode 8")
-	_check(String(main.get("APP_VERSION")) == "1.3.3", "versionName 1.3.3")
+	_check(int(main.get("APP_VERSION_CODE")) == 13, "versionCode 13")
+	_check(String(main.get("APP_VERSION")) == "1.3.8", "versionName 1.3.8")
 
 	# 2) Avatar background persiste.
 	var profile: Dictionary = SaveManager.default_data()
@@ -97,7 +97,7 @@ func _run() -> void:
 	main.set("_profile", p3)
 	main.call("_show_home")
 	var mp: String = String(main.get("_medal_progress_label").text)
-	_check(mp.contains("Faltam") and mp.contains("Bronze II"), "texto de progresso: %s" % mp)
+	_check(mp.contains("Falta") and mp.contains("Bronze II"), "texto de progresso: %s" % mp)
 	# Nota: versao 1.3.3 usa plural condicional "1 nível"/"N níveis" via main.gd
 	_check(main.get("_medal_progress_bar").value > 0.0, "barrinha de progresso preenchida")
 

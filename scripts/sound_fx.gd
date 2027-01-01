@@ -230,6 +230,7 @@ func _apply_radio_volume() -> void:
 	if _radio_player == null:
 		return
 	var duck_offset := -9.0 if _radio_ducked else 0.0
+	# Volume somente no player da rádio; nunca no bus Master (não afeta SFX).
 	_radio_player.volume_db = _radio_base_db + duck_offset
 
 func set_radio_volume_percent(percent: int) -> void:
