@@ -1,6 +1,6 @@
 {
-  "version": "1.3.3",
-  "versionCode": 8,
-  "apkUrl": "https://github.com/Douglas130/GatoLogico/releases/download/v1.3.3/Miatriz-1.3.3.apk",
-  "notes": "Miatriz 1.3.3: grade 4 colunas com rolagem vertical, plural condicional Falta 1/Faltam N níveis, ícone gato laranja em adaptive icon, menu centralizado sem corte em proporção alta, versionCode 8 exportado pelo preset Godot, 300 perguntas intacto, progresso preservado, APK assinado com keystore Miatriz, sem segredos."
+  "version": "1.3.4",
+  "versionCode": 9,
+  "apkUrl": "https://github.com/Douglas130/GatoLogico/releases/download/v1.3.4/Miatriz-1.3.4.apk",
+  "notes": "Miatriz 1.3.4: correção de tela bege em phones de alta razão de aspecto; stretch mode viewport + aspect ratio fix; ícone adaptive com gato laranja confirmado em V1+V2+V3; versionCode 9 exportado pelo preset Godot, sem segredos em commit. Tela de abertura otimizada, sem travamento em verificação de update em segundo plano. 300 perguntas intacto, progresso preservado, APK assinado com keystore Miatriz, certificado igual ao da 1.3.1."
 }
