@@ -49,5 +49,41 @@ func _init() -> void:
 	var r5: Dictionary = UpdateChecker.evaluate(null, current_version, current_code)
 	_check(String(r5.get("status", "")) == "error", "avaliar null dá erro")
 
+	# ---- Casos 1.3.1 (Douglas, 01/01): comparador e update.json real ----
+	# 6) update.json REAL do repo (1.3.0/5) rodando a 1.3.1/6 -> sem aviso
+	#    de versão nova ("versão mais nova" no fluxo da UI).
+	var real: Variant = null
+	var f := FileAccess.open("res://update.json", FileAccess.READ)
+	if f != null:
+		real = JSON.parse_string(f.get_as_text())
+		f.close()
+	_check(typeof(real) == TYPE_DICTIONARY, "update.json real parseia")
+	if typeof(real) == TYPE_DICTIONARY:
+		var r6: Dictionary = UpdateChecker.evaluate(real, "1.3.1", 6)
+		_check(String(r6.get("status", "")) == "same", "(b) 1.3.0/5 publicado rodando 1.3.1/6 -> sem atualização (status %s)" % String(r6.get("status", "")))
+	# 7) Simulado com versionCode maior -> "newer" (caso (a) do comparador).
+	var r7: Dictionary = UpdateChecker.evaluate({"version": "1.3.2", "versionCode": 7, "apkUrl": "u", "notes": "n"}, "1.3.1", 6)
+	_check(String(r7.get("status", "")) == "newer" and int(r7.get("version_code", 0)) == 7, "(a) versionCode 7 > 6 -> newer com código informado")
+	# 8) Mesmo versionCode, versão textual maior -> "newer".
+	var r8: Dictionary = UpdateChecker.evaluate({"version": "1.3.2", "versionCode": 6, "apkUrl": "u", "notes": "n"}, "1.3.1", 6)
+	_check(String(r8.get("status", "")) == "newer", "mesmo código + versão textual maior -> newer")
+	# 9) Publicado mais antigo que o instalado -> sem atualização.
+	var r9: Dictionary = UpdateChecker.evaluate({"version": "1.2.0", "versionCode": 4, "apkUrl": "u", "notes": "n"}, "1.3.1", 6)
+	_check(String(r9.get("status", "")) == "same", "publicado mais antigo -> same (não downgrada)")
+	# 10) compare_versions direto.
+	_check(UpdateChecker.compare_versions("1.0.0", 7, "1.3.1", 6) == "newer", "compare: código maior vence")
+	_check(UpdateChecker.compare_versions("1.4.0", 6, "1.3.1", 6) == "newer", "compare: versão maior desempata")
+	_check(UpdateChecker.compare_versions("1.3.1", 6, "1.3.1", 6) == "same", "compare: iguais -> same")
+	# 11) JSON inválido -> erro, sem travar.
+	_make_transport(func(url: String) -> Dictionary:
+		return {"ok": true, "data": "isso não é json"})
+	var r11: Dictionary = UpdateChecker.check("http://exemplo/update.json", "1.3.1", 6)
+	_check(String(r11.get("status", "")) == "error", "JSON inválido -> error")
+	# 12) Resposta HTTP 404 simulada (corpo vazio) -> erro.
+	_make_transport(func(url: String) -> Dictionary:
+		return {"ok": true, "data": ""})
+	var r12: Dictionary = UpdateChecker.check("http://exemplo/update.json", "1.3.1", 6)
+	_check(String(r12.get("status", "")) == "error", "corpo vazio -> error")
+
 	print("RESULTADO: %s" % ("TODOS OK" if _failures == 0 else "%d FALHAS" % _failures))
 	quit(0 if _failures == 0 else 1)

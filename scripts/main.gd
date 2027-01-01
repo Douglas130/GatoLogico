@@ -4,8 +4,8 @@ extends Control
 
 const COLOR_OK := Color("#2F8F5B")
 const COLOR_ERR := Color("#C24B4B")
-const APP_VERSION := "1.3.0"
-const APP_VERSION_CODE := 5
+const APP_VERSION := "1.3.1"
+const APP_VERSION_CODE := 6
 
 var _profile: Dictionary = {}
 var _game: GameLogic = null
@@ -90,6 +90,15 @@ var _hint_secondary: Button
 # Três blocos da dica nova: Onde olhar / Por quê / Sua jogada agora.
 var _hint_block_panels: Array = []
 var _hint_block_bodies: Array = []
+# 1.3.1: cartão da dica (para medir a altura), espaço reservado no layout do
+# jogo (o tabuleiro encolhe para a dica nunca tampar) e nota da coordenada
+# (x, y) exibida apenas na primeira dica da partida.
+var _hint_card: PanelContainer = null
+var _hint_space: Control = null
+var _hint_coord_note: Label = null
+var _hint_first_of_game: bool = true
+# 1.3.1: diálogo da verificação de atualização (mantido p/ testes).
+var _update_dialog: AcceptDialog = null
 
 # Sobreposição de desafio (conta ou múltipla escolha)
 var _challenge_root: Control
@@ -122,14 +131,15 @@ var _update_toast_timer: Timer = null
 var _opening_root: Control = null
 var _opening_anim: AnimatedSprite2D = null
 var _howto_root: Control = null
-var _howto_anim: AnimatedSprite2D = null
-var _howto_frame_rect: TextureRect = null
-var _howto_voice: AudioStreamPlayer = null
 var _howto_play_btn: Button = null
-var _howto_scene: int = 0
-var _howto_time: float = 0.0
-var _howto_playing: bool = false
-var _howto_textures: Array = []
+# 1.3.1 (regressão corrigida): o Como jogar volta a ser o vídeo aprovado
+# (como-jogar-v3: 9 cenas, voz Mayla sincronizada, música baixa) com movimento
+# contínuo — o que tinha entrado na 1.3.0 eram slides parados (1 PNG por cena)
+# com MP3 por cima. O vídeo final foi convertido para ogv (Theora+Vorbis) e
+# embutido; nada de frames estáticos.
+var _howto_video: VideoStreamPlayer = null
+var _howto_paused: bool = false
+var _howto_pause_pos: float = 0.0
 # Duração de cada cena da v3 (tabela oficial do vídeo, em segundos).
 const HOWTO_DURS := [3.85, 3.13, 2.97, 4.59, 4.57, 4.27, 5.19, 5.09, 3.28]
 var _mascote_tex: TextureRect = null
@@ -491,6 +501,32 @@ func _build_game() -> void:
 	home_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	home_btn.pressed.connect(_on_home_pressed)
 	top.add_child(home_btn)
+	# Engrenagem durante o jogo (1.3.1): abre as mesmas Configurações em
+	# overlay; fechar devolve a partida exatamente do mesmo ponto.
+	var gear_btn := Button.new()
+	gear_btn.name = "GameGearButton"
+	gear_btn.tooltip_text = "Configurações"
+	gear_btn.custom_minimum_size = Vector2(46, 46)
+	gear_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	gear_btn.focus_mode = Control.FOCUS_NONE
+	var gear_sb := StyleBoxFlat.new()
+	gear_sb.bg_color = AppTheme.SURFACE
+	gear_sb.set_corner_radius_all(14)
+	gear_sb.border_color = AppTheme.BORDER
+	gear_sb.set_border_width_all(2)
+	gear_btn.add_theme_stylebox_override("normal", gear_sb)
+	var gear_sb_hover := gear_sb.duplicate()
+	gear_sb_hover.bg_color = AppTheme.FIELD
+	gear_btn.add_theme_stylebox_override("hover", gear_sb_hover)
+	var gear_sb_pressed := gear_sb.duplicate()
+	gear_sb_pressed.bg_color = AppTheme.FIELD
+	gear_btn.add_theme_stylebox_override("pressed", gear_sb_pressed)
+	var gear_icon := GearArt.new()
+	gear_icon.custom_minimum_size = Vector2(30, 30)
+	gear_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	gear_btn.add_child(gear_icon)
+	gear_btn.pressed.connect(_on_game_gear_pressed)
+	top.add_child(gear_btn)
 	var title_box := VBoxContainer.new()
 	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -545,7 +581,7 @@ func _build_game() -> void:
 	hud_sep.add_theme_color_override("font_color", AppTheme.INK_SOFT)
 	hud_row.add_child(hud_sep)
 	var gesture_label := Label.new()
-	gesture_label.text = "Toque X • Duplo/Segure gato • Arraste marca/apaga X"
+	gesture_label.text = "Toque = X • Dois toques/Segure = gato • Arraste marca/apaga X"
 	gesture_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gesture_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	gesture_label.add_theme_font_size_override("font_size", 13)
@@ -610,6 +646,13 @@ func _build_game() -> void:
 	restart_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	restart_btn.pressed.connect(_on_restart_pressed)
 	actions.add_child(restart_btn)
+
+	# Espaço reservado para o cartão de dica (1.3.1): invisível por padrão;
+	# quando a dica abre, o tabuleiro encolhe e o cartão nunca o tampa.
+	_hint_space = Control.new()
+	_hint_space.visible = false
+	_hint_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_child(_hint_space)
 
 func _build_overlay() -> void:
 	_overlay_root = Control.new()
@@ -702,7 +745,9 @@ func _build_hint_overlay() -> void:
 	_hint_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	_full_rect(_hint_root)
 	var dim := ColorRect.new()
-	dim.color = Color(0.15, 0.11, 0.09, 0.58)
+	# 1.3.1: escurecimento mais leve — o tabuleiro encolhe e continua bem
+	# visível junto com a dica (casa destacada + texto ao mesmo tempo).
+	dim.color = Color(0.15, 0.11, 0.09, 0.35)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_hint_root.add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -726,6 +771,7 @@ func _build_hint_overlay() -> void:
 	card.size_flags_vertical = Control.SIZE_SHRINK_END
 	AppTheme.style_panel(card, AppTheme.SURFACE, 26, Color("#F0DFC8"), 2, true, 20, 16)
 	vbox.add_child(card)
+	_hint_card = card
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 8)
 	card.add_child(cv)
@@ -750,6 +796,15 @@ func _build_hint_overlay() -> void:
 	_hint_title.add_theme_font_size_override("font_size", 25)
 	_hint_title.add_theme_color_override("font_color", AppTheme.INK)
 	cv.add_child(_hint_title)
+	# Nota da coordenada (1.3.1): convenção (x, y) ensinada de forma curta na
+	# primeira dica de cada partida.
+	_hint_coord_note = Label.new()
+	_hint_coord_note.text = "Coordenada (x, y): x = coluna (→), y = linha (↓). Ex.: (3, 5) = coluna 3, linha 5. Casa livre = casa que ainda pode receber gato."
+	_hint_coord_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint_coord_note.add_theme_font_size_override("font_size", 13)
+	_hint_coord_note.add_theme_color_override("font_color", AppTheme.TEAL_DARK)
+	_hint_coord_note.visible = false
+	cv.add_child(_hint_coord_note)
 
 	# Texto completo legado: fica oculto, mas continua disponível para testes
 	# e para qualquer fluxo que leia _hint_text.text.
@@ -761,16 +816,12 @@ func _build_hint_overlay() -> void:
 	_hint_text.visible = false
 	cv.add_child(_hint_text)
 
-	# Dica nova em 3 blocos (Onde olhar / Por quê / Sua jogada agora), com rolagem.
-	var hint_scroll := ScrollContainer.new()
-	hint_scroll.custom_minimum_size = Vector2(0, 302)
-	hint_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hint_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	cv.add_child(hint_scroll)
+	# Dica nova em 3 blocos (Onde olhar / Por quê / Sua jogada agora).
+	# 1.3.1: sem rolagem — textos curtos e cartão dimensionado pelo conteúdo.
 	var blocks_box := VBoxContainer.new()
 	blocks_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	blocks_box.add_theme_constant_override("separation", 7)
-	hint_scroll.add_child(blocks_box)
+	cv.add_child(blocks_box)
 	var block_titles := ["ONDE OLHAR", "POR QUÊ", "SUA JOGADA AGORA"]
 	for block_i in range(3):
 		var block_panel := PanelContainer.new()
@@ -1250,26 +1301,31 @@ func _build_levels_overlay() -> void:
 		btn.pressed.connect(_on_level_selected.bind(int(entry["level"])))
 		cv.add_child(btn)
 
-func _process(delta: float) -> void:
-	if _howto_root != null and _howto_root.visible and _howto_playing:
-		_howto_time += delta
-		if _howto_scene >= 0 and _howto_scene < HOWTO_DURS.size():
-			if _howto_time >= float(HOWTO_DURS[_howto_scene]):
-				if _howto_scene < 8:
-					_howto_play_scene(_howto_scene + 1)
-				else:
-					_howto_playing = false
-					_howto_time = float(HOWTO_DURS[8])
-					if _howto_voice != null:
-						_howto_voice.stop()
+## Início de cada cena do vídeo oficial (soma das durações aprovadas).
+func _howto_scene_start(scene_index: int) -> float:
+	var t: float = 0.0
+	for k in range(clampi(scene_index, 0, 8)):
+		t += float(HOWTO_DURS[k])
+	return t
 
 func _show_howto_overlay() -> void:
 	_build_howto_v3()
+	if _howto_root == null:
+		return
 	_howto_root.visible = true
-	_howto_play_scene(0)
+	_howto_paused = false
+	if _sound != null:
+		_sound.start_music()
+		_sound.set_music_ducked(true)
+	if _howto_video != null:
+		_howto_video.stream_position = 0.0
+		_howto_video.play()
+	if _howto_play_btn != null:
+		_howto_play_btn.text = "Pausar"
 
-## Player "Como jogar" v3: frames das 9 cenas aprovadas (voz Mayla) +
-## narração MP3 por cena + música do rádio com ducking.
+## Player "Como jogar" v3 oficial: vídeo completo (9 cenas com movimento
+## contínuo, voz Mayla sincronizada e música baixa já mixadas), com ducking do
+## rádio do jogo durante a exibição.
 func _build_howto_v3() -> void:
 	if _howto_root != null:
 		return
@@ -1294,13 +1350,29 @@ func _build_howto_v3() -> void:
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 9)
 	card.add_child(cv)
-	# Frame da cena: a arte já traz título, indicadores de cena e legenda.
-	_howto_frame_rect = TextureRect.new()
-	_howto_frame_rect.custom_minimum_size = Vector2(360, 640)
-	_howto_frame_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_howto_frame_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_howto_frame_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cv.add_child(_howto_frame_rect)
+	# O vídeo aprovado (720x1280) ocupa a área do antigo slide.
+	_howto_video = VideoStreamPlayer.new()
+	_howto_video.custom_minimum_size = Vector2(360, 640)
+	# 1.3.1: expand obrigatório — sem ele o vídeo 720x1280 é desenhado no
+	# tamanho nativo, cortado e por cima do cartão/botões.
+	_howto_video.expand = true
+	_howto_video.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cv.add_child(_howto_video)
+	# Legenda de coordenadas (1.3.1, revisão do aluno de 14 anos): o vídeo
+	# aprovado não muda, mas o overlay já avisa a convenção das dicas.
+	var howto_coord := Label.new()
+	howto_coord.text = "As dicas mostram a casa como (x, y): x = coluna, y = linha. Ex.: (3, 5) = coluna 3, linha 5."
+	howto_coord.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	howto_coord.add_theme_font_size_override("font_size", 13)
+	howto_coord.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	howto_coord.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cv.add_child(howto_coord)
+	var video_stream: Variant = load("res://assets/animacoes/como-jogar-v3/como-jogar-v3-full.ogv")
+	if video_stream is VideoStream:
+		_howto_video.stream = video_stream as VideoStream
+		_howto_video.finished.connect(_on_howto_finished)
+	else:
+		push_warning("Miatriz: vídeo do como-jogar não carregou")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	cv.add_child(row)
@@ -1317,19 +1389,6 @@ func _build_howto_v3() -> void:
 	close_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	close_btn.pressed.connect(_close_howto_v3)
 	row.add_child(close_btn)
-	# Player de narração da Mayla.
-	_howto_voice = AudioStreamPlayer.new()
-	_howto_voice.bus = "Master"
-	_howto_voice.volume_db = -1.0
-	_howto_root.add_child(_howto_voice)
-	# Pré-carrega os 9 frames.
-	_howto_textures.clear()
-	for i in range(9):
-		var p := "res://assets/animacoes/como-jogar-v3/frames/cena-%02d.png" % (i + 1)
-		if ResourceLoader.exists(p):
-			_howto_textures.append(load(p))
-		else:
-			_howto_textures.append(null)
 
 func _on_howto_dim_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
@@ -1338,71 +1397,62 @@ func _on_howto_dim_input(event: InputEvent) -> void:
 		_close_howto_v3()
 
 func _on_howto_replay() -> void:
-	_howto_play_scene(0)
+	if _howto_video == null:
+		return
+	_howto_video.stream_position = 0.0
+	_howto_video.play()
+	_howto_paused = false
+	if _howto_play_btn != null:
+		_howto_play_btn.text = "Pausar"
 
 func _on_howto_pause_toggle() -> void:
-	if _howto_playing:
-		_howto_playing = false
-		if _howto_voice != null and _howto_voice.playing:
-			_howto_voice.stream_paused = true
+	if _howto_video == null:
+		return
+	if not _howto_paused:
+		_howto_pause_pos = _howto_video.get_stream_position()
+		_howto_video.stop()
+		_howto_paused = true
 		if _howto_play_btn != null:
 			_howto_play_btn.text = "Continuar"
 	else:
-		_howto_playing = true
-		if _howto_voice != null:
-			_howto_voice.stream_paused = false
+		_howto_video.stream_position = _howto_pause_pos
+		_howto_video.play()
+		_howto_paused = false
 		if _howto_play_btn != null:
 			_howto_play_btn.text = "Pausar"
 
-func _howto_play_scene(i: int) -> void:
-	_howto_scene = clampi(i, 0, 8)
-	_howto_time = 0.0
-	_howto_playing = true
+func _on_howto_finished() -> void:
+	_howto_paused = false
 	if _howto_play_btn != null:
-		_howto_play_btn.text = "Pausar"
-	if _howto_frame_rect != null and _howto_scene < _howto_textures.size():
-		var tex: Texture2D = _howto_textures[_howto_scene]
-		if tex != null:
-			_howto_frame_rect.texture = tex
-	if _sound != null:
-		_sound.start_music()
-		_sound.set_music_ducked(true)
-	if _howto_voice != null:
-		_howto_voice.stream_paused = false
-		_howto_voice.stop()
-		# A narração respeita a chave "Sons" das configurações.
-		if _sound != null and _sound.sfx_enabled:
-			var mp3 := "res://assets/animacoes/como-jogar-v3/audio/cena-%02d.mp3" % (_howto_scene + 1)
-			if ResourceLoader.exists(mp3):
-				_howto_voice.stream = load(mp3)
-				_howto_voice.play()
+		_howto_play_btn.text = "Repetir"
 
 func _close_howto_v3() -> void:
-	_howto_playing = false
-	if _howto_voice != null:
-		_howto_voice.stop()
+	if _howto_video != null:
+		_howto_video.stop()
+	_howto_paused = false
 	if _sound != null:
 		_sound.set_music_ducked(false)
 	if _howto_root != null:
 		_howto_root.visible = false
 
-## Estado estável para captura de tela: mostra a cena pedida, parada e sem áudio.
-func _howto_jump_scene(i: int) -> void:
+## Estado estável para captura de tela: busca o vídeo até o tempo pedido e
+## congela naquele quadro (movimento real do vídeo, não slide).
+func _howto_seek(seconds: float) -> void:
 	_build_howto_v3()
+	if _howto_root == null or _howto_video == null:
+		return
 	_howto_root.visible = true
-	_howto_scene = clampi(i, 0, 8)
-	_howto_time = 0.0
-	_howto_playing = false
-	if _howto_voice != null:
-		_howto_voice.stop()
+	_howto_video.stop()
+	_howto_video.stream_position = clampf(seconds, 0.0, 36.9)
+	_howto_paused = true
 	if _howto_play_btn != null:
-		_howto_play_btn.text = "Pausar"
-	if _howto_frame_rect != null and _howto_scene < _howto_textures.size():
-		var tex: Texture2D = _howto_textures[_howto_scene]
-		if tex != null:
-			_howto_frame_rect.texture = tex
+		_howto_play_btn.text = "Continuar"
 	if _sound != null:
 		_sound.set_music_ducked(false)
+
+## Compatibilidade: salta para o início de uma das 9 cenas aprovadas.
+func _howto_jump_scene(i: int) -> void:
+	_howto_seek(_howto_scene_start(clampi(i, 0, 8)) + 0.5)
 
 
 func _on_levels_pressed() -> void:
@@ -1461,6 +1511,14 @@ func _open_settings_overlay() -> void:
 
 func _close_settings_overlay() -> void:
 	_settings_root.visible = false
+
+## 1.3.1: engrenagem durante o jogo — abre as Configurações em overlay por
+## cima da partida; nada é reiniciado e fechar continua do mesmo ponto
+## (X, gatos, pontos, vidas e nível intactos).
+func _on_game_gear_pressed() -> void:
+	if _sound != null:
+		_sound.play_button()
+	_open_settings_overlay()
 
 func _sync_settings_switches() -> void:
 	var settings: Dictionary = _profile.get("settings", {})
@@ -1652,44 +1710,82 @@ func _show_update_toast(message: String) -> void:
 	if _update_toast_timer != null:
 		_update_toast_timer.start(8.0)
 
+## 1.3.1 (bugfix): o callback antigo tratava o primeiro argumento de
+## request_completed (result: int) como Dictionary (result.error,
+## result.response.body) e comparava o código HTTP com RESULT_SUCCESS (0);
+## na prática o retorno nunca aparecia. Agora o callback tem a assinatura
+## correta e todo caminho dá retorno claro ao jogador.
 func _on_check_update_pressed() -> void:
-	var url := UpdateChecker.DEFAULT_URL
+	if _settings_status != null:
+		_settings_status.text = "Verificando atualização..."
+	# Testes injetam UpdateChecker.set_transport(...); no aparelho o fluxo é
+	# o HTTPRequest real abaixo.
+	if UpdateChecker.transport.is_valid():
+		_finish_update_check(UpdateChecker.check(UpdateChecker.DEFAULT_URL, APP_VERSION, APP_VERSION_CODE))
+		return
 	var http := HTTPRequest.new()
-	http.use_threads = true
-	var done := func(result: Dictionary, code: int) -> void:
+	http.timeout = 8.0
+	add_child(http)
+	http.request_completed.connect(func(res: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 		var outcome: Dictionary
-		if result == null or result.error != OK or code != HTTPRequest.RESULT_SUCCESS:
-			outcome = {"status": "error", "message": "Não foi possível verificar atualizações agora."}
+		if res != HTTPRequest.RESULT_SUCCESS or code < 200 or code >= 300:
+			outcome = {"status": "error", "message": "sem conexão"}
 		else:
-			var text: String = String(result.response.body.get_string_from_utf8())
-			var parsed: Variant = JSON.parse_string(text)
+			var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
 			if typeof(parsed) != TYPE_DICTIONARY:
-				outcome = {"status": "error", "message": "Resposta inválida do servidor de atualizações."}
+				outcome = {"status": "error", "message": "resposta inválida"}
 			else:
 				outcome = UpdateChecker.evaluate(parsed, APP_VERSION, APP_VERSION_CODE)
-		_show_update_result(outcome)
+		_finish_update_check(outcome)
+		http.queue_free())
+	var err := http.request(UpdateChecker.DEFAULT_URL)
+	if err != OK:
+		_finish_update_check({"status": "error", "message": "falha ao iniciar a verificação"})
 		http.queue_free()
-	http.request_completed.connect(done)
-	add_child(http)
-	http.request(url)
+
+## Retorno claro da verificação: status na tela de Configurações + diálogo.
+func _finish_update_check(outcome: Dictionary) -> void:
+	var status: String = String(outcome.get("status", "error"))
+	if _settings_status != null:
+		match status:
+			"newer":
+				_settings_status.text = "Versão %s disponível. Toque em Baixar APK no aviso." % String(outcome.get("version", ""))
+			"same":
+				_settings_status.text = "Você já está na versão mais nova."
+			_:
+				_settings_status.text = "Não foi possível verificar agora. Confira a conexão e tente de novo."
+	_show_update_result(outcome)
 
 func _show_update_result(outcome: Dictionary) -> void:
 	var dlg := AcceptDialog.new()
 	dlg.title = "Verificação de atualização"
 	var status: String = String(outcome.get("status", "error"))
 	if status == "newer":
-		dlg.dialog_text = "Miatriz %s está disponível.\nNovidades:\n%s" % [String(outcome.get("version", "")), String(outcome.get("notes", ""))]
-		var open_btn := dlg.add_button("Abrir APK", true)
-		dlg.button_pressed.connect(func(button: Button) -> void:
-			OS.shell_open(String(outcome.get("apk_url", ""))))
+		var ver: String = String(outcome.get("version", ""))
+		dlg.dialog_text = "Versão %s disponível!\nNovidades:\n%s" % [ver, String(outcome.get("notes", ""))]
+		dlg.add_button("Baixar APK", true)
+		# 1.3.1: AcceptDialog não tem sinal "button_pressed" (esse é do
+		# Button); botões customizados emitem "custom_action(texto)".
+		dlg.custom_action.connect(func(action: String) -> void:
+			if action == "Baixar APK":
+				OS.shell_open(String(outcome.get("apk_url", ""))))
 		dlg.add_button("Continuar")
 	elif status == "same":
-		dlg.dialog_text = "Você já está na versão mais recente."
+		dlg.dialog_text = "Você já está na versão mais nova."
 		dlg.add_button("Entendi")
 	else:
-		dlg.dialog_text = "Não foi possível verificar atualizações agora."
+		dlg.dialog_text = "Não foi possível verificar atualizações agora.\nConfira a conexão e tente de novo."
 		dlg.add_button("Entendi")
-	dlg.popup_centered(Vector2i(480, 260))
+	# 1.3.1: esconde o OK padrão do AcceptDialog — os botões úteis são
+	# "Continuar"/"Entendi" e "Baixar APK"; três botões confundiam.
+	dlg.get_ok_button().visible = false
+	dlg.reset_size()
+	if _update_dialog != null and is_instance_valid(_update_dialog):
+		_update_dialog.hide()
+		_update_dialog.queue_free()
+	_update_dialog = dlg
+	add_child(dlg)
+	dlg.popup_centered(Vector2i(480, 280))
 
 func _current_medal_text() -> String:
 	var count: int = maxi(0, int(_profile.get("completed_levels", 0)))
@@ -1941,7 +2037,7 @@ func _build_challenge_overlay() -> void:
 # ---------------------------------------------------------------------------
 
 func _default_tip() -> String:
-	return "Toque = X • Duplo ou segurar = gato • Arraste marca X; começando no X, apaga. Dica e Revelar pedem pergunta."
+	return "Toque = marca X • Dois toques ou segurar = coloca o gato • Arraste = marca vários X (se começar em cima de um X, apaga) • Dica e Revelar = aparece uma conta; acertando, ganha a dica."
 
 func _has_blocking_overlay() -> bool:
 	return _overlay_root.visible or _hint_root.visible or _challenge_root.visible \
@@ -2099,6 +2195,8 @@ func _open_game_screen() -> void:
 		_terms_root.visible = false
 	_pending_hint = {}
 	_challenge_mode = ""
+	# Partida nova: a próxima dica volta a ensinar a coordenada (x, y).
+	_hint_first_of_game = true
 	_home_root.visible = false
 	_game_root.visible = true
 	_refresh_board_from_state()
@@ -2724,6 +2822,16 @@ func _open_hint_overlay(hint: Dictionary) -> void:
 		_hint_title.text = "Dica explicada"
 		_hint_primary.text = "Aplicar automaticamente"
 		_hint_secondary.text = "Fechar sem aplicar"
+	# Primeira dica da partida: ensina a convenção (x, y) de forma curta.
+	if kind != "none" and _hint_first_of_game:
+		_hint_first_of_game = false
+		_hint_coord_note.visible = true
+	else:
+		_hint_coord_note.visible = false
+	# Espera um quadro para o cartão medir o texto novo e reserva espaço em
+	# baixo: o tabuleiro encolhe e a casa destacada fica sempre visível.
+	await get_tree().process_frame
+	_sync_hint_space()
 
 ## Remove emojis que a fonte padrão do Godot pode não ter (evita quadradinhos).
 func _hint_clean_text(text: String) -> String:
@@ -2794,8 +2902,23 @@ func _hide_hint_overlay(enable_board: bool = true) -> void:
 	_hint_glow.clear_hint()
 	_pending_hint = {}
 	_hint_mode = ""
+	if _hint_space != null:
+		_hint_space.visible = false
 	if enable_board and _can_interact():
 		_board.set_input_enabled(true)
+
+## 1.3.1: reserva embaixo do tabuleiro um espaço da altura do cartão de dica;
+## assim o tabuleiro encolhe (AspectRatioContainer) e o cartão nunca o tampa.
+func _sync_hint_space() -> void:
+	if _hint_space == null or _hint_card == null:
+		return
+	var card_h: float = _hint_card.get_combined_minimum_size().y
+	# Já existe abaixo do tabuleiro: hint_panel (84) + separação (8) + ações
+	# (62) + separação (8) + margem inferior (12) = 174. A margem inferior do
+	# overlay da dica é 22. O espaço extra é o que falta para o cartão caber.
+	var needed: float = card_h + 22.0 - 174.0
+	_hint_space.custom_minimum_size = Vector2(0, maxf(0.0, needed))
+	_hint_space.visible = needed > 0.0
 
 func _on_hint_primary_pressed() -> void:
 	if not _hint_root.visible:

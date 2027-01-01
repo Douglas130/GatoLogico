@@ -448,6 +448,21 @@ func _draw_coordinates(origin: Vector2, cs: float, margin: float) -> void:
 		draw_string(font, Vector2(col_x, col_y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 		var row_y: float = origin.y + (i + 0.5) * cs + font_size * 0.36
 		draw_string(font, Vector2(origin.x - margin * 0.72, row_y), text, HORIZONTAL_ALIGNMENT_CENTER, margin * 0.52, font_size, color)
+	# Rótulos dos eixos (1.3.1): ensina a convenção (x, y) sem poluir.
+	# "x →" no canto do topo (eixo horizontal = colunas) e "y ↓" no fim do
+	# lado esquerdo (eixo vertical = linhas), nas margens livres.
+	var side: float = board_n * cs
+	var axis_size: int = maxi(10, font_size - 4)
+	var axis_color := Color("#8A7B6C")
+	var x_text := "x →"
+	var y_text := "y ↓"
+	# "x →" na margem direita, alinhado à linha dos números das colunas
+	# (fora do tabuleiro, sem encostar no número da última coluna).
+	draw_string(font, Vector2(origin.x + side + 2.0, origin.y - margin * 0.28), x_text, HORIZONTAL_ALIGNMENT_LEFT, -1, axis_size, axis_color)
+	# "y ↓" logo abaixo do último número de linha (colado aos números das
+	# linhas, não solto no canto como legenda de coluna).
+	var last_row_baseline: float = origin.y + (float(board_n) - 0.5) * cs + float(font_size) * 0.36
+	draw_string(font, Vector2(origin.x - margin * 0.86, last_row_baseline + float(axis_size) + 3.0), y_text, HORIZONTAL_ALIGNMENT_LEFT, -1, axis_size, axis_color)
 
 func _gui_input(event: InputEvent) -> void:
 	if not input_enabled:

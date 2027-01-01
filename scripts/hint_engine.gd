@@ -60,9 +60,12 @@ static func _p(key: String) -> Vector2i:
 	var parts: PackedStringArray = key.split(",")
 	return Vector2i(int(parts[0]), int(parts[1]))
 
+## Formato de exibição (x, y): x = coluna (horizontal, da esquerda para a
+## direita), y = linha (vertical, de cima para baixo). A chave interna continua
+## "col,row" 0-based; só a EXIBICAO é convertida para a convenção matemática.
 static func _casa(key: String) -> String:
 	var v: Vector2i = _p(key)
-	return "(%d, %d)" % [v.y + 1, v.x + 1]
+	return "(%d, %d)" % [v.x + 1, v.y + 1]
 
 static func _casas(keys: Array) -> String:
 	var arr: Array = keys.duplicate()
@@ -82,6 +85,13 @@ static func _juntar(itens: Array) -> String:
 		all_but.append(String(itens[i]))
 	return ", ".join(all_but) + " e " + String(itens[itens.size() - 1])
 
+## 1.3.1: maiúscula só na primeira letra da frase — o capitalize() nativo do
+## Godot põe a primeira letra de CADA palavra em maiúscula ("e 7" virava "E 7").
+static func _frase(s: String) -> String:
+	if s.is_empty():
+		return s
+	return s[0].to_upper() + s.substr(1)
+
 static func _fmt_linhas(eixo: int, valores: Array) -> String:
 	var vals: Array = valores.duplicate()
 	vals.sort()
@@ -93,8 +103,25 @@ static func _fmt_linhas(eixo: int, valores: Array) -> String:
 		nums.append(str(int(v)))
 	return "%ss %s" % [nome, _juntar(nums)]
 
+## Nomes reais da paleta de PuzzleGenerator.region_palette(), em português
+## simples (1.3.1): laranja, azul claro, verde, amarelo, azul, salmão, roxo,
+## cinza. Fora da paleta, cai no genérico "cor N".
+const CORES_NOMES := ["laranja", "azul claro", "verde", "amarelo", "azul", "salmão", "roxo", "cinza"]
+const CORES_NOMES_F := ["laranja", "azul claro", "verde", "amarela", "azul", "salmão", "roxa", "cinza"]
+
 static func _nome_cor(cor: int) -> String:
+	if cor >= 0 and cor < CORES_NOMES.size():
+		return String(CORES_NOMES[cor])
 	return "cor %d" % (cor + 1)
+
+## Forma feminina, para concordar com "região": "região amarela", "região roxa".
+static func _nome_cor_f(cor: int) -> String:
+	if cor >= 0 and cor < CORES_NOMES_F.size():
+		return String(CORES_NOMES_F[cor])
+	return "cor %d" % (cor + 1)
+
+static func _regiao(cor: int) -> String:
+	return "região %s" % _nome_cor_f(cor)
 
 static func _agrupar_por_cor(st: Dictionary, keys: Array) -> String:
 	var por: Dictionary = {}
@@ -567,19 +594,21 @@ static func _hipoteses_escassez(st: Dictionary) -> Dictionary:
 	)
 	return {"hipoteses": hipoteses, "impossiveis": impossiveis}
 
+## 1.3.1 (revisão do aluno): frases concretas e no condicional — sem jargão
+## ("o tabuleiro não fecha") e sem mistura de tempo verbal ("fosse ... fica").
 static func _descricao_gargalo(contradicao: Dictionary) -> String:
 	var tipo: String = String(contradicao.get("tipo", ""))
 	if tipo == "cor_sem_casa":
-		return "a região %s fica sem casa" % _nome_cor(int(contradicao["cor"]))
+		return "a %s ficaria sem nenhuma casa livre para o gato dela" % _regiao(int(contradicao["cor"]))
 	if tipo == "linha_sem_casa":
-		return "a linha %d fica sem casa para o gato dela" % int(contradicao["linha"])
+		return "a linha %d ficaria sem nenhuma casa para o gato dela" % int(contradicao["linha"])
 	if tipo == "coluna_sem_casa":
-		return "a coluna %d fica sem casa para o gato dela" % int(contradicao["coluna"])
+		return "a coluna %d ficaria sem nenhuma casa para o gato dela" % int(contradicao["coluna"])
 	if tipo == "gatos_em_conflito":
 		var casas: Array = contradicao.get("casas", [])
 		if casas.size() >= 2:
-			return "os gatos %s e %s entram em conflito (%s)" % [_casa(String(casas[0])), _casa(String(casas[1])), _juntar(contradicao.get("motivos", []))]
-	return "o tabuleiro não fecha"
+			return "os gatos %s e %s entrariam em conflito (%s)" % [_casa(String(casas[0])), _casa(String(casas[1])), _juntar(contradicao.get("motivos", []))]
+	return "não sobraria casa para nenhum gato"
 
 static func _descricao_fora(h: Dictionary) -> String:
 	var eixo: int = int(h["eixo"])
@@ -592,12 +621,16 @@ static func _descricao_fora(h: Dictionary) -> String:
 		vals[i] = int(vals[i]) + 1
 	vals.sort()
 	var nome: String = "linha" if eixo == 0 else "coluna"
+	# 1.3.1: preposição "para" combina com "Se o gato fosse..." (antes ficava
+	# "fosse na linha 2", que soa errado).
 	if vals.size() == 1:
-		return "na %s %d" % [nome, int(vals[0])]
+		return "para a %s %d" % [nome, int(vals[0])]
 	var nums: Array = []
 	for v in vals: nums.append(str(int(v)))
-	return "nas %ss %s" % [nome, _juntar(nums)]
+	return "para as %ss %s" % [nome, _juntar(nums)]
 
+## Motivo curto da escassez: hipótese -> gargalo -> conclusão.
+## (1.3.1: texto enxuto para caber na tela sem rolagem; a lógica não muda.)
 static func _porque_escassez(st: Dictionary, h: Dictionary, impossiveis: Dictionary) -> String:
 	var cor: int = int(h["cor"])
 	var eixo: int = int(h["eixo"])
@@ -605,47 +638,24 @@ static func _porque_escassez(st: Dictionary, h: Dictionary, impossiveis: Diction
 	var b: int = int(h["banda_b"])
 	var restantes: Array = h["restantes"]
 	var fora: Array = h["fora"]
-	var nome_eixo: String = "linhas" if eixo == 0 else "colunas"
-	var frases: Array = []
-	if bool(h.get("apertado", false)) and (b - a + 1) >= 2:
-		var nums: Array = []
-		for i in range(a, b + 1):
-			nums.append(str(i + 1))
-		var cores_nomes: Array = []
-		var cg: Array = (h["cores_grupo"] as Array).duplicate()
-		cg.sort()
-		for cc in cg:
-			cores_nomes.append(_nome_cor(int(cc)))
-		var m: int = b - a + 1
-		frases.append("Se o gato %s ficasse %s, as %s %s teriam de ser preenchidas só com %s: são %d cores para %d %s, sem folga — qualquer casa bloqueada quebra a conta." % [_nome_cor(cor), _descricao_fora(h), nome_eixo, _juntar(nums), _juntar(cores_nomes), m, m, nome_eixo])
-	elif bool(h.get("apertado", false)) and (h["cores_grupo"] as Array).size() == 1:
-		var unica: int = int((h["cores_grupo"] as Array)[0])
-		frases.append("Se o gato %s ficasse %s, a %s só poderia ser preenchida pela região %s." % [_nome_cor(cor), _descricao_fora(h), _fmt_linhas(eixo, [a+1]), _nome_cor(unica)])
-	else:
-		frases.append("Se o gato %s ficasse %s (%s), o tabuleiro não fecharia." % [_nome_cor(cor), _descricao_fora(h), _casas(fora)])
-	# gargalos
-	var gargalos: Array = []
+	var gargalo: String = ""
 	for c in fora:
 		var info: Dictionary = impossiveis.get(String(c), {})
-		var contra: Dictionary = info.get("contradicao", {})
-		var desc: String = _descricao_gargalo(contra)
-		if desc != "" and not gargalos.has(desc):
-			gargalos.append(desc)
-	if gargalos.size() == 1:
-		frases.append("No fim, %s." % String(gargalos[0]))
-	elif gargalos.size() > 1:
-		frases.append("Conforme a casa, o gargalo muda (%s), mas o resultado é o mesmo: não há como fechar o tabuleiro assim." % "; ".join(gargalos))
-	# conclusão
-	if restantes.size() == 1:
-		frases.append("Logo, o gato %s não pode ficar %s e só sobra %s." % [_nome_cor(cor), _descricao_fora(h), _casa(String(restantes[0]))])
+		var desc: String = _descricao_gargalo(info.get("contradicao", {}))
+		if desc != "" and gargalo == "":
+			gargalo = desc
+	var porque: String = "Se o gato %s fosse %s, " % [_nome_cor(cor), _descricao_fora(h)]
+	if gargalo != "":
+		porque += "%s." % gargalo
 	else:
-		var nums2: Array = []
-		for i in range(a, b+1): nums2.append(str(i+1))
-		if b > a:
-			frases.append("Logo, o gato %s fica obrigatoriamente nas %s %s." % [_nome_cor(cor), nome_eixo, _juntar(nums2)])
-		else:
-			frases.append("Logo, o gato %s fica obrigatoriamente na %s." % [_nome_cor(cor), _fmt_linhas(eixo, [a+1])])
-	return " ".join(frases)
+		porque += "faltariam casas para as outras cores."
+	if restantes.size() == 1:
+		porque += " Por isso, o gato %s só pode nascer em %s." % [_nome_cor(cor), _casa(String(restantes[0]))]
+	elif b > a:
+		porque += " Por isso, o gato %s fica nas %s %d a %d." % [_nome_cor(cor), "linhas" if eixo == 0 else "colunas", a + 1, b + 1]
+	else:
+		porque += " Por isso, o gato %s fica obrigatoriamente na %s %d." % [_nome_cor(cor), "linha" if eixo == 0 else "coluna", a + 1]
+	return porque
 
 static func _passo_escassez(st: Dictionary) -> Dictionary:
 	var info: Dictionary = _hipoteses_escassez(st)
@@ -693,16 +703,18 @@ static func _dica_escassez(st: Dictionary) -> Dictionary:
 		var vals_fora: Array = vals_fora_set.keys()
 		for i in range(vals_fora.size()): vals_fora[i] = int(vals_fora[i]) + 1
 		vals_fora.sort()
-		onde = "A região %s e %s." % [_nome_cor(cor), ("as %s" % _fmt_linhas(eixo, vals_fora)) if vals_fora.size() > 1 else ("a %s" % _fmt_linhas(eixo, vals_fora))]
+		onde = "%s e %s." % [_frase(_regiao(cor)), ("as %s" % _fmt_linhas(eixo, vals_fora)) if vals_fora.size() > 1 else ("a %s" % _fmt_linhas(eixo, vals_fora))]
 		var gato: String = String(restantes[0])
-		var gv: Vector2i = _p(gato)
-		jogada = "Marque ❌ em %s (%s). Depois coloque 🐱 em %s (%s) e marque ❌ na linha %d, na coluna %d, no resto da região %s e nas casas vizinhas: %s." % [_casas(fora), _nome_cor(cor), _casa(gato), _nome_cor(cor), gv.y + 1, gv.x + 1, _nome_cor(cor), _agrupar_por_cor(st, xs_out)]
+		if xs_out.is_empty():
+			jogada = "Coloque o gato %s em %s." % [_nome_cor(cor), _casa(gato)]
+		else:
+			jogada = "1) Coloque o gato %s em %s. 2) Marque X nas casas que estão piscando." % [_nome_cor(cor), _casa(gato)]
 		return {"regra":"escassez","onde_olhar":onde,"porque":porque,"jogada":jogada,"xs":xs_out,"gatos":gatos_out,"destaque":fora + restantes,"dados":h}
 	else:
 		var nums: Array = []
 		for i in range(a, b+1): nums.append(i+1)
-		onde = "A região %s e as %s (e as casas dela %s)." % [_nome_cor(cor), _fmt_linhas(eixo, nums), _descricao_fora(h)] if b>a else "A região %s e a %s (e as casas dela %s)." % [_nome_cor(cor), _fmt_linhas(eixo, nums), _descricao_fora(h)]
-		jogada = "Marque ❌ em %s (%s)." % [_casas(fora), _nome_cor(cor)]
+		onde = "%s e as %s." % [_frase(_regiao(cor)), _fmt_linhas(eixo, nums)] if b > a else "%s e a %s." % [_frase(_regiao(cor)), _fmt_linhas(eixo, nums)]
+		jogada = "Marque X nas casas que estão piscando no tabuleiro."
 		return {"regra":"escassez","onde_olhar":onde,"porque":porque,"jogada":jogada,"xs":xs_out,"gatos":[],"destaque":fora + restantes,"dados":h}
 
 # ----------------- dicas de texto -----------------
@@ -715,8 +727,8 @@ static func _dica_eliminacao(st: Dictionary) -> Dictionary:
 	var cor: int = int(st["cor_da_casa"][gato])
 	var xs: Array = passo["xs"]
 	return {"regra":"eliminacao_gato","onde_olhar":"O gato %s em %s." % [_nome_cor(cor), _casa(gato)],
-		"porque":"Esse gato já ocupa a linha %d, a coluna %d e a região %s, e nenhum outro gato pode encostar nele, nem na diagonal. Todas essas casas estão bloqueadas." % [gv.y+1, gv.x+1, _nome_cor(cor)],
-		"jogada":"Marque ❌ em %s." % _agrupar_por_cor(st, xs),
+		"porque":"Nenhum gato pode encostar nele: nem na linha %d, nem na coluna %d, nem na vizinhança (nem na diagonal). Todas essas casas ficam bloqueadas." % [gv.y+1, gv.x+1],
+		"jogada":"Marque X nas casas que estão piscando no tabuleiro.",
 		"xs":xs,"gatos":[],"destaque":[gato] + xs,"dados":passo["dados"]}
 
 static func _dica_casa_unica(st: Dictionary) -> Dictionary:
@@ -729,19 +741,20 @@ static func _dica_casa_unica(st: Dictionary) -> Dictionary:
 	var onde: String
 	var porque: String
 	if String(dados.get("motivo","")) == "cor":
-		onde = "A região %s." % _nome_cor(cor)
-		porque = "A região %s só tem 1 casa livre: %s. O gato dela só pode ir ali." % [_nome_cor(cor), _casa(casa)]
+		onde = "A %s." % _regiao(cor)
+		porque = "Ela só tem 1 casa livre: %s. O gato dela só pode nascer ali." % _casa(casa)
 	else:
 		var eixo: int = int(dados.get("eixo",0))
 		var indice: int = int(dados.get("indice",1))
 		var nome: String = "linha" if eixo == 0 else "coluna"
 		onde = "A %s %d." % [nome, indice]
-		porque = "Nessa %s só resta 1 casa livre: %s (%s). Como a %s precisa de 1 gato, ele só pode ir ali." % [nome, _casa(casa), _nome_cor(cor), nome]
+		porque = "Nessa %s só resta 1 casa livre: %s. Como ela só tem 1 gato, ele vai ali." % [nome, _casa(casa)]
 	var xs: Array = passo["xs"]
-	var gv: Vector2i = _p(casa)
-	var jogada: String = "Coloque 🐱 em %s (%s)." % [_casa(casa), _nome_cor(cor)]
+	# 1.3.1 (revisão do aluno): ações numeradas, uma por vez, e "casas que
+	# estão piscando" em vez do vago "destacadas".
+	var jogada: String = "Coloque o gato em %s." % _casa(casa)
 	if not xs.is_empty():
-		jogada += " Depois marque ❌ na linha %d, na coluna %d, no resto da região %s e nas casas vizinhas: %s." % [gv.y+1, gv.x+1, _nome_cor(cor), _agrupar_por_cor(st, xs)]
+		jogada = "1) Coloque o gato em %s. 2) Marque X nas casas que estão piscando." % _casa(casa)
 	return {"regra":"casa_unica","onde_olhar":onde,"porque":porque,"jogada":jogada,"xs":xs,"gatos":[casa],"destaque":[casa],"dados":dados}
 
 static func _dica_confinamento(st: Dictionary) -> Dictionary:
@@ -754,12 +767,22 @@ static func _dica_confinamento(st: Dictionary) -> Dictionary:
 	var linhas: Array = dados["linhas"]
 	var kcount: int = cores.size()
 	var nome_eixo: String = "linhas" if eixo == 0 else "colunas"
+	var nome_eixo_s: String = "linha" if eixo == 0 else "coluna"
 	var nomes: Array = []
-	for c in cores: nomes.append(_nome_cor(int(c)))
-	var onde: String = "%s e as regiões %s." % [_fmt_linhas(eixo, linhas).capitalize(), _juntar(nomes)]
-	var porque: String = "As regiões %s estão 100%% presas dentro dessas %d %s: nenhuma casa livre delas fica fora. Como são %d cores para %d %s, cada uma dessas %s já tem dono — nenhuma outra cor pode ocupar casa ali." % [_juntar(nomes), kcount, nome_eixo, kcount, kcount, nome_eixo, nome_eixo]
+	for c in cores: nomes.append(_nome_cor_f(int(c)))
+	var onde: String = "%s (%s)." % [_frase(_fmt_linhas(eixo, linhas)), "regiões " + _juntar(nomes)]
+	# 1.3.1 (revisão do aluno): dizer o motivo de verdade — essas cores só
+	# têm casas livres dentro dessas linhas/colunas — e variar a frase
+	# conforme a quantidade, para não parecer texto decorado.
+	var porque: String = ""
+	if kcount == 2:
+		porque = "As regiões %s só têm casas livres nessas 2 %s. São 2 gatos para 2 %s: cada %s fica com uma dessas cores — nenhuma outra cor cabe aqui." % [_juntar(nomes), nome_eixo, nome_eixo, nome_eixo_s]
+	elif kcount == 3:
+		porque = "Essas 3 cores só podem ocupar casas dentro dessas 3 %s. Um gato por %s: não sobra espaço para outra cor." % [nome_eixo, nome_eixo_s]
+	else:
+		porque = "As regiões %s só aparecem nessas %d %s. São %d cores para %d %s: um gato de cada uma, e nenhuma outra cor entra aqui." % [_juntar(nomes), kcount, nome_eixo, kcount, kcount, nome_eixo]
 	var xs: Array = passo["xs"]
-	var jogada: String = "Marque ❌ nas casas invasoras dessas %s: %s." % [nome_eixo, _agrupar_por_cor(st, xs)]
+	var jogada: String = "Marque X nas casas que estão piscando no tabuleiro."
 	return {"regra":"confinamento","onde_olhar":onde,"porque":porque,"jogada":jogada,"xs":xs,"gatos":[],"destaque":xs,"dados":dados}
 
 static func _dica_douglas(st: Dictionary) -> Dictionary:
@@ -774,9 +797,9 @@ static func _dica_douglas(st: Dictionary) -> Dictionary:
 	var casas: Array = (_candidatos_por_cor(st)[cor] as Array).duplicate()
 	casas.sort()
 	var xs: Array = passo["xs"]
-	var onde: String = "A região %s e a %s %d." % [_nome_cor(cor), nome, linha]
-	var porque: String = "Todas as casas livres da região %s (%s) estão na %s %d: o gato %s vai ocupar essa %s obrigatoriamente. Como cada %s só tem 1 gato, nenhuma outra cor pode ficar nela, e o resto da região %s fora dela também recebe ❌." % [_nome_cor(cor), _casas(casas), nome, linha, _nome_cor(cor), nome, nome, _nome_cor(cor)]
-	var jogada: String = "Marque ❌ em %s." % _agrupar_por_cor(st, xs)
+	var onde: String = "A %s e a %s %d." % [_regiao(cor), nome, linha]
+	var porque: String = "Todas as casas livres da %s estão na %s %d: o gato %s nasce aí obrigatoriamente. Como cada %s só tem 1 gato, nenhuma outra cor pode ficar nela." % [_regiao(cor), nome, linha, _nome_cor(cor), nome]
+	var jogada: String = "Marque X nas casas que estão piscando no tabuleiro."
 	return {"regra":"douglas","onde_olhar":onde,"porque":porque,"jogada":jogada,"xs":xs,"gatos":[],"destaque":casas+xs,"dados":dados}
 
 static func _dica_ponto_contato(st: Dictionary) -> Dictionary:
@@ -787,9 +810,13 @@ static func _dica_ponto_contato(st: Dictionary) -> Dictionary:
 	var cor: int = int(dados["cor"])
 	var casas: Array = dados["casas_da_cor"]
 	var xs: Array = passo["xs"]
-	var onde: String = "A região %s e %s %s." % [_nome_cor(cor), "a casa" if xs.size()==1 else "as casas", _agrupar_por_cor(st, xs)]
-	var porque: String = "As casas livres da região %s são %s. Todas são vizinhas de %s: onde quer que o gato %s fique, ele bloqueia %s pela vizinhança, incluindo a diagonal." % [_nome_cor(cor), _casas(casas), _casas(xs), _nome_cor(cor), "essa casa" if xs.size()==1 else "essas casas"]
-	var jogada: String = "Marque ❌ em %s." % _agrupar_por_cor(st, xs)
+	var onde: String
+	if xs.size() == 1:
+		onde = "A %s e a casa %s." % [_regiao(cor), _casa(String(xs[0]))]
+	else:
+		onde = "A %s e %d casas destacadas." % [_regiao(cor), xs.size()]
+	var porque: String = "As casas livres da %s tocam %s (de lado ou na diagonal). Onde o gato %s ficar, ele bloqueia %s." % [_regiao(cor), "a casa destacada" if xs.size()==1 else "essas casas", _nome_cor(cor), "essa casa" if xs.size()==1 else "essas casas"]
+	var jogada: String = "Marque X nas casas que estão piscando no tabuleiro."
 	return {"regra":"ponto_contato","onde_olhar":onde,"porque":porque,"jogada":jogada,"xs":xs,"gatos":[],"destaque":casas+xs,"dados":dados}
 
 static func _dica_escassez_celula(st: Dictionary) -> Dictionary:
@@ -810,10 +837,10 @@ static func _dica_escassez_celula(st: Dictionary) -> Dictionary:
 	var info: Dictionary = impossiveis[melhor]
 	var contra: Dictionary = info.get("contradicao", {})
 	var cor: int = int(st["cor_da_casa"][melhor])
-	var porque: String = "Se o gato %s ficasse em %s, as regras elementares levariam a uma contradição: %s. Logo, %s não pode ter gato." % [_nome_cor(cor), _casa(melhor), _descricao_gargalo(contra), _casa(melhor)]
-	return {"regra":"escassez","onde_olhar":"A região %s, casa %s." % [_nome_cor(cor), _casa(melhor)],
+	var porque: String = "Se o gato %s fosse para %s, as regras levariam a contradição: %s. Logo, essa casa não pode ter gato." % [_nome_cor(cor), _casa(melhor), _descricao_gargalo(contra)]
+	return {"regra":"escassez","onde_olhar":"A %s, casa %s." % [_regiao(cor), _casa(melhor)],
 		"porque":porque,
-		"jogada":"Marque ❌ em %s (%s)." % [_casa(melhor), _nome_cor(cor)],
+		"jogada":"Marque X em %s." % _casa(melhor),
 		"xs":[melhor],"gatos":[],"destaque":[melhor],"dados":{"cor":cor,"subtipo":"celula"}}
 
 # ----------------- seleção da próxima dica -----------------

@@ -115,40 +115,51 @@ func _setup_radio() -> void:
 	if music_enabled:
 		start_music()
 
+## Nomes reais dos arquivos (sem extensão), na ordem preferida 01..10.
+## BUGFIX 1.3.1: a lista antiga usava nomes abreviados ("01-piano", "04-violao")
+## que não existiam; só "03-caixa-de-musica" casava e a playlist ficava com 1
+## faixa — next/prev ciclavam sempre na mesma faixa.
+const RADIO_PREFERRED := [
+	"01-piano-calmo", "03-caixa-de-musica", "04-violao-dedilhado",
+	"06-marimba-fofa", "07-jazz-leve", "09-chiptune-calmo", "10-bossa-nova-leve",
+]
+
+static func _radio_path_for(base_name: String) -> String:
+	for ext: String in RADIO_EXTENSIONS:
+		var path: String = RADIO_DIR + "/" + base_name + ext
+		if ResourceLoader.exists(path):
+			return path
+	return ""
+
 func _discover_radio_tracks() -> Array:
 	var tracks: Array = []
-	# Nomes esperados (ordem preferida); aceita .ogg/.mp3/.wav.
-	var preferred := [
-		"01-piano", "03-caixa-de-musica", "04-violao", "06-marimba",
-		"07-jazz", "09-chiptune", "10-bossa",
-	]
-	for base_name: String in preferred:
-		for ext: String in RADIO_EXTENSIONS:
-			var path: String = RADIO_DIR + "/" + base_name + ext
-			if ResourceLoader.exists(path):
-				tracks.append(path)
-				break
-	if not tracks.is_empty():
-		return tracks
-	# Fallback: qualquer faixa suportada na pasta, em ordem alfabética.
+	# 1) Nomes preferidos exatos, na ordem.
+	for base_name: String in RADIO_PREFERRED:
+		var path := _radio_path_for(base_name)
+		if path != "":
+			tracks.append(path)
+	# 2) Rede de segurança: qualquer faixa suportada na pasta que ainda não
+	#    entrou (ordem alfabética = 01,03,04,06,07,09,10). Assim next/prev nunca
+	#    fica preso numa playlist curta por renomeação futura.
 	var dir := DirAccess.open(RADIO_DIR)
-	if dir == null:
-		return tracks
-	var names: Array = []
-	dir.list_dir_begin()
-	var fname := dir.get_next()
-	while fname != "":
-		if not dir.current_is_dir():
-			var lower := String(fname).to_lower()
-			for ext: String in RADIO_EXTENSIONS:
-				if lower.ends_with(ext):
-					names.append(String(fname))
-					break
-		fname = dir.get_next()
-	dir.list_dir_end()
-	names.sort()
-	for n in names:
-		tracks.append(RADIO_DIR + "/" + String(n))
+	if dir != null:
+		var names: Array = []
+		dir.list_dir_begin()
+		var fname := dir.get_next()
+		while fname != "":
+			if not dir.current_is_dir():
+				var lower := String(fname).to_lower()
+				for ext: String in RADIO_EXTENSIONS:
+					if lower.ends_with(ext):
+						names.append(String(fname))
+						break
+			fname = dir.get_next()
+		dir.list_dir_end()
+		names.sort()
+		for n in names:
+			var path2: String = RADIO_DIR + "/" + String(n)
+			if not tracks.has(path2):
+				tracks.append(path2)
 	return tracks
 
 func _on_radio_finished() -> void:
@@ -279,3 +290,25 @@ func sounds_present() -> bool:
 
 func radio_track_count() -> int:
 	return _radio_playlist.size()
+
+## Estado da rádio somente para leitura (testes automatizados 1.3.1).
+func get_radio_index() -> int:
+	return _radio_index
+
+func radio_track_names() -> Array:
+	var out: Array = []
+	for p in _radio_playlist:
+		out.append(String(p).get_file().get_basename())
+	return out
+
+## Caminho da faixa selecionada no momento, mesmo se a rádio estiver desligada.
+func current_track_path() -> String:
+	if _radio_playlist.is_empty() or _radio_index < 0 or _radio_index >= _radio_playlist.size():
+		return ""
+	return String(_radio_playlist[_radio_index])
+
+## Caminho do stream que está de fato carregado no player (prova a troca).
+func radio_playing_stream_path() -> String:
+	if _radio_player == null or _radio_player.stream == null:
+		return ""
+	return String(_radio_player.stream.resource_path)
