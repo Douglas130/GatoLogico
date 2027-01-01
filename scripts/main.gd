@@ -6,8 +6,8 @@ const GameDialogScript := preload("res://scripts/game_dialog.gd")
 
 const COLOR_OK := Color("#2F8F5B")
 const COLOR_ERR := Color("#C24B4B")
-const APP_VERSION := "1.3.2"
-const APP_VERSION_CODE := 7
+const APP_VERSION := "1.3.3"
+const APP_VERSION_CODE := 8
 
 var _profile: Dictionary = {}
 var _game: GameLogic = null
@@ -363,12 +363,14 @@ func _play_button_sound() -> void:
 func _build_home() -> void:
 	_home_root = MarginContainer.new()
 	_full_rect(_home_root)
-	_home_root.add_theme_constant_override("margin_left", 24)
-	_home_root.add_theme_constant_override("margin_right", 24)
-	_home_root.add_theme_constant_override("margin_top", 20)
-	_home_root.add_theme_constant_override("margin_bottom", 16)
+	_home_root.add_theme_constant_override("margin_left", 32)
+	_home_root.add_theme_constant_override("margin_right", 32)
+	_home_root.add_theme_constant_override("margin_top", 32)
+	_home_root.add_theme_constant_override("margin_bottom", 32)
 	var vbox := VBoxContainer.new()
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vbox.add_theme_constant_override("separation", 7)
 	_home_root.add_child(vbox)
 
@@ -2346,7 +2348,8 @@ func _update_home_progress() -> void:
 			var next_threshold: int = prev_threshold + int(prog["remaining"])
 			var frac: float = float(completed - prev_threshold) / float(maxi(1, next_threshold - prev_threshold))
 			_medal_progress_bar.value = clampf(frac * 100.0, 0.0, 100.0)
-			_medal_progress_label.text = "Faltam %d níveis para %s" % [int(prog["remaining"]), String(prog["next"])]
+			var remaining_text: String = int(prog["remaining"]) == 1 ? "1 nível" : "%d níveis" % int(prog["remaining"])
+	_medal_progress_label.text = "Faltam %s para %s" % [remaining_text, String(prog["next"])]
 		else:
 			_medal_progress_bar.value = 100.0
 			_medal_progress_label.text = "No topo da medalha! Máxima divisão alcançada."
@@ -3483,3 +3486,4 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif keycode == KEY_ENTER or keycode == KEY_KP_ENTER:
 		_on_math_check_pressed()
 		get_viewport().set_input_as_handled()
+                    

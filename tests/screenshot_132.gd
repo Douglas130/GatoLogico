@@ -2,7 +2,7 @@ extends SceneTree
 ## Prints REAIS 1.3.2 (540x960, captura do viewport com display X).
 ## Uso: DISPLAY=:0 godot --path . -s tests/screenshot_132.gd
 
-const OUT_DIR := "res://prints-1.3.2/"
+const OUT_DIR := "res://prints-1.3.3/"
 
 var _failures: int = 0
 
