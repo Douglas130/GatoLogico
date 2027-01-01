@@ -32,9 +32,12 @@ const DEFAULT_PROFILE := {
 	"player_name": "Jogador",
 	"avatar": "cat",
 	"frame": "teal",
+	"stars": {},
 }
 
 static func default_data() -> Dictionary:
+	var s: Dictionary = DEFAULT_PROFILE.has("stars") and typeof(DEFAULT_PROFILE["stars"]) == TYPE_DICTIONARY \
+		? DEFAULT_PROFILE["stars"] : {}
 	return {
 		"version": SAVE_VERSION,
 		"current_level": 1,
@@ -51,6 +54,7 @@ static func default_data() -> Dictionary:
 		"player_name": DEFAULT_PROFILE["player_name"],
 		"avatar": DEFAULT_PROFILE["avatar"],
 		"frame": DEFAULT_PROFILE["frame"],
+		"stars": s,
 		"settings": DEFAULT_SETTINGS.duplicate(),
 		"daily": {
 			"completed_dates": [],
@@ -132,6 +136,9 @@ static func save_data(data: Dictionary) -> bool:
 	payload["daily"] = _sanitize_daily(payload.get("daily", {}))
 	payload["level_seeds"] = _sanitize_level_seeds(payload.get("level_seeds", {}))
 	payload["last_notified_version"] = str(payload.get("last_notified_version", ""))
+	# Progresso de estrelas por nível (melhor marca).
+	payload["stars"] = payload.has("stars") && payload["stars"] is Dictionary \
+		? payload["stars"] : {}
 	var tmp_path := SAVE_PATH + ".tmp"
 	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:

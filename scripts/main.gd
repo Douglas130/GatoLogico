@@ -78,6 +78,7 @@ var _coords_panel: PanelContainer
 var _coords_label: Label
 var _overlay_primary: Button
 var _overlay_secondary: Button
+var _font_size_preset: int = 0
 
 # Sobreposição de dica explicada
 var _hint_root: Control
@@ -1068,9 +1069,11 @@ func _build_settings_overlay() -> void:
 	_music_switch = _make_setting_row(cv, "Música de fundo suave")
 	_sounds_switch = _make_setting_row(cv, "Sons dos toques e acertos")
 	_vibration_switch = _make_setting_row(cv, "Vibrar ao errar ou perder vida")
+_colorblind_switch = _make_setting_row(cv, "Modo daltônico")
 	_music_switch.toggled.connect(_on_setting_toggled.bind("music"))
 	_sounds_switch.toggled.connect(_on_setting_toggled.bind("sounds"))
 	_vibration_switch.toggled.connect(_on_setting_toggled.bind("vibration"))
+_colorblind_switch.toggled.connect(_on_setting_toggled.bind("colorblind"))
 
 	# Rádio: próxima/anterior e volume separado (preferência salva).
 	var radio_panel := PanelContainer.new()
