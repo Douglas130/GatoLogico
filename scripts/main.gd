@@ -2348,8 +2348,8 @@ func _update_home_progress() -> void:
 			var next_threshold: int = prev_threshold + int(prog["remaining"])
 			var frac: float = float(completed - prev_threshold) / float(maxi(1, next_threshold - prev_threshold))
 			_medal_progress_bar.value = clampf(frac * 100.0, 0.0, 100.0)
-			var remaining_text: String = if int(prog["remaining"]) == 1: "1 nível" else: "%d níveis" % int(prog["remaining"])
-			_medal_progress_label.text = "Faltam %s para %s" % [remaining_text, String(prog["next"])]
+			var remaining_text: String = "1 nivel" if int(prog["remaining"]) == 1 else "%d niveis" % int(prog["remaining"])
+			_medal_progress_label.text = ("Falta %s para %s" if int(prog["remaining"]) == 1 else "Faltam %s para %s") % [remaining_text, String(prog["next"])]
 		else:
 			_medal_progress_bar.value = 100.0
 			_medal_progress_label.text = "No topo da medalha! Máxima divisão alcançada."

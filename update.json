@@ -1,6 +1,6 @@
 {
-  "version": "1.3.6",
-  "versionCode": 11,
-  "apkUrl": "https://github.com/Douglas130/GatoLogico/releases/download/v1.3.6/Miatriz-1.3.6.apk",
-  "notes": "Miatriz 1.3.6: correcao de sintaxe GDScript em _update_home_progress (terrairo ? : substituido por if/else); tela bege resolvida com parse limpo; stretch mode viewport + aspect ratio fix; icone adaptive com gato laranja confirmado em V1+V2+V3; versionCode 11 exportado pelo preset Godot, sem segredos em commit. Parse check e headless testados; 300 perguntas intacto, progresso preservado, APK assinado com keystore Miatriz, certificado igual ao da 1.3.1. Aguarda feedback IRIS e aluno-14-anos antes de declarar pronto."
+  "version": "1.3.7",
+  "versionCode": 12,
+  "apkUrl": "https://github.com/Douglas130/GatoLogico/releases/download/v1.3.7/Miatriz-1.3.7.apk",
+  "notes": "Miatriz 1.3.7: correcao de sintaxe GDScript no _update_home_progress usando ternary nativo GDScript \"1 nivel\" if int(prog[remaining])==1 else \"%d niveis\" % int(prog[remaining]); label tambem com ternary: (\"Falta %s para %s\" if int(prog[remaining])==1 else \"Faltam %s para %s\") % [remaining_text, String(prog[next])]; tela verde resolvida com parse limpo; stretch mode viewport + aspect ratio fix; icone adaptive com gato laranja confirmado em V1+V2+V3; versionCode 12 exportado pelo preset Godot, sem segredos em commit. Parse check e headless testados; 300 perguntas intacto, progresso preservado, APK assinado com keystore Miatriz, certificado igual ao da 1.3.1. Aguarda feedback IRIS e aluno-14-anos antes de declarar pronto."
 }
