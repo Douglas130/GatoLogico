@@ -94,13 +94,13 @@ conferidos visualmente um a um:
 
 | Arquivo | Tamanho | Conteúdo |
 |---------|---------|----------|
-| `01_menu_progresso_medalha.png` | 82.963 bytes | Menu com barrinha "Faltam 1 níveis para Bronze II", avatar com fundo lavender e streak |
-| `02_update_janela_nova.png` | 76.360 bytes | Janela clara arredondada GameDialog, "Versão 1.9.9 disponível!", botões Baixar APK/Continuar, X e toque fora |
-| `03_grade_niveis_estrelas.png` | 74.976 bytes | Grade de níveis com estrelas ★★★/★★☆, "Concluído" sem estrela inventada e barra de rolagem vertical |
-| `04_perfil_fundo_avatar.png` | 82.440 bytes | Perfil com 6 cores de fundo do bichinho, lavender selecionado |
-| `05_tabuleiro_daltonico.png` | 68.133 bytes | Tabuleiro com letras A–E distintas por região, além da cor |
-| `06_fonte_grande.png` | 89.843 bytes | Configurações com "Modo daltônico" e "Tamanho da fonte: Grande" aplicado |
-| `07_abertura_douglas.png` | 89.710 bytes | Frame da abertura Prof. Douglas (fade-in suave, botão "Pular ›") |
+| `01_menu_progresso_medalha.png` | 91,518 bytes | Menu com barrinha "Faltam 1 níveis para Bronze II", avatar com fundo lavender e streak |
+| `02_update_janela_nova.png` | 92,258 bytes | Janela clara arredondada GameDialog, "Versão 1.9.9 disponível!", botões Baixar APK/Continuar, X e toque fora |
+| `03_grade_niveis_estrelas.png` | 82,003 bytes | Grade de níveis com estrelas ★★★/★★☆, "Concluído" sem estrela inventada e barra de rolagem vertical |
+| `04_perfil_fundo_avatar.png` | 89,140 bytes | Perfil com 6 cores de fundo do bichinho, lavender selecionado |
+| `05_tabuleiro_daltonico.png` | 76,370 bytes | Tabuleiro com letras A–E distintas por região, além da cor |
+| `06_fonte_grande.png` | 93,045 bytes | Configurações com "Modo daltônico" e "Tamanho da fonte: Grande" aplicado |
+| `07_abertura_douglas.png` | 89,710 bytes | Frame da abertura Prof. Douglas (fade-in suave, botão "Pular ›") |
 
 ## APK
 - Arquivo: `~/Projetos/GatoLogico/Miatriz-1.3.2.apk`
